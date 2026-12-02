@@ -345,5 +345,9 @@
   "codex.power.meridian_brewing.brewing_basics": "摸透灶膛黑白红三层柴灰的温凉，以木勺顺着锅沿细槽分三次调停火候熬药。",
   "codex.source.meridian_brewing.brewing_basics": "沼泽女巫小屋墙角的箱里偶有夹带，胜过修出真炁的女巫，身上有时也能摸到。",
   "status_group.meridian_brewing.pill_toxin": "丹毒",
-  "status_group.meridian_brewing.brew": "药性"
+  "status_group.meridian_brewing.brew": "药性",
+  "technique.meridian_brewing.brewing_basics.studied.1": "药气顺着呼吸沉入丹田，掌心微温，总算摸准了文武火的门道。",
+  "technique.meridian_brewing.brewing_basics.studied.2": "这几页泛黄纸角还沾着药渍，多半是前人守炉多年记下的心血。",
+  "technique.meridian_brewing.brewing_basics.studied.3": "听着砂罐里药汤轻沸，往日胸口那股闷气竟也跟着散了大半。",
+  "technique.meridian_brewing.brewing_basics.studied.4": "如今一嗅苦香便知药性深浅，连指尖都似有股温热气脉在流转。"
 }

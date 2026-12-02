@@ -345,5 +345,9 @@
   "codex.power.meridian_brewing.brewing_basics": "Know the warmth held within the black, white, and red ash beneath the stove. Run a wooden spoon along the pot's rim groove, balancing the heat in three steady turns.",
   "codex.source.meridian_brewing.brewing_basics": "Tucked occasionally into corner chests within witch huts of the marsh; overcome a witch who has cultivated True Qi, and it may sometimes be found on her.",
   "status_group.meridian_brewing.pill_toxin": "Pill Toxins",
-  "status_group.meridian_brewing.brew": "Brews"
+  "status_group.meridian_brewing.brew": "Brews",
+  "technique.meridian_brewing.brewing_basics.studied.1": "Herbal steam settles into my dantian; with warm palms, I finally know the flame's rhythm.",
+  "technique.meridian_brewing.brewing_basics.studied.2": "These yellowed pages still bear old brew stains, notes from someone who tended the stove for years.",
+  "technique.meridian_brewing.brewing_basics.studied.3": "Listening to the clay pot gently simmer, the tightness in my chest drifts away with the mist.",
+  "technique.meridian_brewing.brewing_basics.studied.4": "Now one whiff reveals a brew's depth, and a warm current stirs right down to my fingertips."
 }
