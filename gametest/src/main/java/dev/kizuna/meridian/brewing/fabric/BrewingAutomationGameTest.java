@@ -314,6 +314,67 @@ public final class BrewingAutomationGameTest {
     }
 
     /** 下主料和底料，起熬后冷熬 30 秒：火候一直不在带里，熬成的是一锅药渣。 */
+    @GameTest(maxTicks = TIMEOUT)
+    public void rawCauldronRemovedWithoutPlayerDropsItsHerbs(GameTestHelper context) {
+        // 爆炸把釜换成空气、/setblock destroy 拆釜：下了锅还没开熬的生药和暂存格里那一件都掉出来，不吞。
+        ServerPlayer player = BrewingTestPlayers.create(context);
+        BlockPos blastPos = new BlockPos(1, 2, 1);
+        BlockPos commandPos = new BlockPos(1, 2, 4);
+        Item primary = rawCauldron(context, blastPos, player);
+        Item primaryAgain = rawCauldron(context, commandPos, player);
+        BrewingTestPlayers.close(player);
+        ServerLevel level = context.getLevel();
+        level.setBlock(context.absolutePos(blastPos), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        level.destroyBlock(context.absolutePos(commandPos), true);
+        context.runAfterDelay(1, () -> {
+            context.assertTrue(droppedNear(context, blastPos, primary) == 1,
+                    "釜被炸掉，锅里的生药没掉出来：" + droppedNear(context, blastPos, primary));
+            context.assertTrue(droppedNear(context, blastPos, Items.REDSTONE) == 1, "釜被炸掉，暂存格那一件没掉出来");
+            context.assertTrue(droppedNear(context, commandPos, primaryAgain) == 1,
+                    "釜被指令拆掉，锅里的生药没掉出来：" + droppedNear(context, commandPos, primaryAgain));
+            context.assertTrue(droppedNear(context, commandPos, Items.REDSTONE) == 1, "釜被指令拆掉，暂存格那一件没掉出来");
+            context.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = TIMEOUT)
+    public void rawCauldronBrokenByPlayerDropsHerbsOnce(GameTestHelper context) {
+        // 玩家亲手拆釜：生药和暂存格那一件各掉一次，不因掉落挪到通用钩子而掉两份。
+        ServerPlayer player = BrewingTestPlayers.create(context);
+        BlockPos pos = new BlockPos(1, 2, 1);
+        Item primary = rawCauldron(context, pos, player);
+        BlockPos absolute = context.absolutePos(pos);
+        context.assertTrue(player.gameMode.destroyBlock(absolute), "生存玩家没能拆掉釜");
+        context.runAfterDelay(1, () -> {
+            // 原版容器掉出的东西没有拾取延迟，站在旁边的玩家当 tick 就会捡走。
+            int herbs = droppedNear(context, pos, primary) + player.getInventory().countItem(primary);
+            int stagedDrop = droppedNear(context, pos, Items.REDSTONE) + player.getInventory().countItem(Items.REDSTONE);
+            context.assertTrue(herbs == 1, "玩家拆釜掉的生药不是一份：" + herbs);
+            context.assertTrue(stagedDrop == 1, "玩家拆釜掉的暂存件不是一件：" + stagedDrop);
+            BrewingTestPlayers.close(player);
+            context.succeed();
+        });
+    }
+
+    /** 放一口有水的釜，下一味主药停在生药阶段，再往暂存格塞一件还没下锅的东西。 */
+    private static Item rawCauldron(GameTestHelper context, BlockPos pos, ServerPlayer player) {
+        BrewCauldronBlockEntity entity = place(context, pos, block(CAULDRON), BrewCauldronBlockEntity.class);
+        entity.cauldron().addWater(WITCH_CAULDRON_WATER);
+        Item primary = BrewingItems.item(BrewRecipes.require(BrewKind.QI_GATHER).ingredients().preparedPrimary());
+        use(entity, player, new ItemStack(primary));
+        context.assertTrue(entity.cauldron().state() == BrewCauldronState.RAW, "主药没有下锅：" + entity.cauldron().state());
+        entity.setItem(0, new ItemStack(Items.REDSTONE));
+        return primary;
+    }
+
+    private static int droppedNear(GameTestHelper context, BlockPos pos, Item item) {
+        AABB area = new AABB(context.absolutePos(pos)).inflate(1);
+        return context.getLevel().getEntitiesOfClass(ItemEntity.class, area).stream()
+                .filter(entity -> entity.getItem().is(item))
+                .mapToInt(entity -> entity.getItem().getCount())
+                .sum();
+    }
+
     private static void brewCold(BrewCauldronBlockEntity entity, ServerPlayer player, BrewKind kind) {
         BrewRecipe recipe = BrewRecipes.require(kind);
         use(entity, player, new ItemStack(BrewingItems.item(recipe.ingredients().preparedPrimary())));

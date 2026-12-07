@@ -97,13 +97,4 @@ class BrewCauldronBlock extends Block implements EntityBlock {
         }
         return cauldron.use(player, InteractionHand.MAIN_HAND);
     }
-
-    @Override
-    public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state,
-                              BlockEntity blockEntity, ItemStack tool) {
-        if (blockEntity instanceof BrewCauldronBlockEntity cauldron) {
-            cauldron.dropStoredIngredients();
-        }
-        super.playerDestroy(level, player, pos, state, blockEntity, tool);
-    }
 }

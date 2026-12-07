@@ -283,7 +283,15 @@ public final class BrewCauldronBlockEntity extends BlockEntity implements Worldl
         return interruptTechnique(BrewText.message("technique.stopped"));
     }
 
-    public void dropStoredIngredients() {
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        // 釜被拆掉的各条路（玩家挖、爆炸、/setblock destroy、指令或别的模组换方块）都经过这里：
+        // 下了锅、还没开熬的生药掉出来；暂存格里漏斗刚放进来的那一件由原版容器掉落带出。
+        dropStoredIngredients();
+        super.preRemoveSideEffects(pos, state);
+    }
+
+    private void dropStoredIngredients() {
         if (level == null || level.isClientSide()) {
             return;
         }
