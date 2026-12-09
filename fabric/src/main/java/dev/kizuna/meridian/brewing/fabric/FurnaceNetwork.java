@@ -2,6 +2,8 @@ package dev.kizuna.meridian.brewing.fabric;
 
 import com.google.protobuf.InvalidProtocolBufferException;
 import dev.kizuna.meridian.brewing.protocol.pb.BrewTimeline;
+import dev.kizuna.meridian.brewing.protocol.pb.FurnaceBlueprint;
+import dev.kizuna.meridian.brewing.protocol.pb.FurnaceCell;
 import dev.kizuna.meridian.brewing.protocol.pb.FurnaceRequest;
 import dev.kizuna.meridian.brewing.protocol.pb.FurnaceView;
 import dev.kizuna.meridian.brewing.server.BrewRecipes;
@@ -20,6 +22,7 @@ public final class FurnaceNetwork {
     public static final ProtobufChannel REQUEST = channel("furnace_request", REQUEST_BYTES);
     public static final ProtobufChannel VIEW = channel("furnace_view", STATE_BYTES);
     public static final ProtobufChannel STEPS = channel("brew_steps", STATE_BYTES);
+    public static final ProtobufChannel BLUEPRINT = channel("furnace_blueprint", STATE_BYTES);
 
     private FurnaceNetwork() {}
 
@@ -31,6 +34,7 @@ public final class FurnaceNetwork {
         REQUEST.registerServerbound();
         VIEW.registerClientbound();
         STEPS.registerClientbound();
+        BLUEPRINT.registerClientbound();
         ServerPlayNetworking.registerGlobalReceiver(REQUEST.type(), (payload, context) -> {
             try {
                 handle(context.player(), FurnaceRequest.parseFrom(payload.bytes()));
@@ -73,6 +77,21 @@ public final class FurnaceNetwork {
         if (ServerPlayNetworking.canSend(player, VIEW.type())) {
             ServerPlayNetworking.send(player, VIEW.payload(view.toByteArray()));
         }
+    }
+
+    static void sendBlueprint(ServerPlayer player, FurnacePatterns.Pattern pattern, FurnaceLayout.Check check) {
+        // 没装客户端模组的玩家收不了，他们照旧只看世界里的方块标记。
+        if (!ServerPlayNetworking.canSend(player, BLUEPRINT.type())) {
+            return;
+        }
+        var blueprint = FurnaceBlueprint.newBuilder()
+                .setStructure(pattern.id().toString())
+                .setTier(pattern.tier())
+                .setFaultCount(check.faults());
+        for (var cell : check.cells()) {
+            blueprint.addFaults(FurnaceCell.newBuilder().setX(cell.getX()).setY(cell.getY()).setZ(cell.getZ()));
+        }
+        ServerPlayNetworking.send(player, BLUEPRINT.payload(blueprint.build().toByteArray()));
     }
 
     static void sendSteps(ServerPlayer player, BrewTimeline steps) {

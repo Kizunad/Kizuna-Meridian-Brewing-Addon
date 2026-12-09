@@ -3,6 +3,7 @@ package dev.kizuna.meridian.brewing.client;
 import com.google.protobuf.InvalidProtocolBufferException;
 import dev.kizuna.meridian.brewing.fabric.FurnaceNetwork;
 import dev.kizuna.meridian.brewing.protocol.pb.BrewTimeline;
+import dev.kizuna.meridian.brewing.protocol.pb.FurnaceBlueprint;
 import dev.kizuna.meridian.brewing.protocol.pb.FurnaceRequest;
 import dev.kizuna.meridian.brewing.protocol.pb.FurnaceView;
 import java.util.Optional;
@@ -29,6 +30,17 @@ public final class FurnaceClientData {
                     listener.changed(view);
                 }
             });
+    @FunctionalInterface
+    public interface BlueprintListener {
+        void received(FurnaceBlueprint blueprint);
+    }
+
+    public static final Event<BlueprintListener> BLUEPRINT = EventFactory.createArrayBacked(
+            BlueprintListener.class, listeners -> blueprint -> {
+                for (var listener : listeners) {
+                    listener.received(blueprint);
+                }
+            });
     public static final Event<StepListener> STEPS = EventFactory.createArrayBacked(StepListener.class,
             listeners -> steps -> {
                 for (var listener : listeners) {
@@ -52,6 +64,13 @@ public final class FurnaceClientData {
                 STEPS.invoker().received(BrewTimeline.parseFrom(packet.bytes()));
             } catch (InvalidProtocolBufferException invalid) {
                 throw new IllegalArgumentException("药方步骤无法解码", invalid);
+            }
+        });
+        ClientPlayNetworking.registerGlobalReceiver(FurnaceNetwork.BLUEPRINT.type(), (packet, context) -> {
+            try {
+                BLUEPRINT.invoker().received(FurnaceBlueprint.parseFrom(packet.bytes()));
+            } catch (InvalidProtocolBufferException invalid) {
+                throw new IllegalArgumentException("药炉图样无法解码", invalid);
             }
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> current = null);

@@ -61,6 +61,17 @@ message FurnaceView {
   FurnaceOrders orders = 4;
   FurnaceClock clock = 5;
 }
+// 点到没成形的药炉时发给点击者：这是哪一种炉、哪些格子不对。格子坐标相对结构模板的西北底角，
+// 和模板文件里的坐标是同一套，不随炉子在世界里的朝向变。
+message FurnaceBlueprint {
+  string structure = 1;
+  int32 tier = 2;
+  // 不对的格子，最多带前 64 格。
+  repeated FurnaceCell faults = 3;
+  // 不对的格子一共多少。
+  int32 fault_count = 4;
+}
+message FurnaceCell { int32 x = 1; int32 y = 2; int32 z = 3; }
 message BrewStep {
   string action = 1;
   string condition = 2;

@@ -192,7 +192,7 @@ public final class FurnaceWindowClientTest implements FabricClientGameTest {
     }
 
     private static void steps(Play play) {
-        // 炼法：窗口换成步骤，炉里真正走到辅料那一步，演示游标从头自己放；暂停、重播、点行跳步、返回和 Esc 都试一遍。
+        // 炼法：窗口换成步骤，炉里真正走到辅料那一步，演示游标从头自己放；空格暂停、R 重播、点行跳步、返回和 Esc 都试一遍。
         play.stage().clickButton(KEY + "furnace.steps");
         play.context().waitFor(client -> screen(client).steps().isPresent(), ACTION_TIMEOUT);
         expect(pane(play, pane -> pane.sentences().size()) == DRINK_STEPS, "饮用苦黄膏应有十步");
@@ -208,13 +208,14 @@ public final class FurnaceWindowClientTest implements FabricClientGameTest {
                 "演示游标应自己往下放、还没追上炉里的进度，现在停在 " + demo);
         play.context().getInput().setCursorPos(0, 0);
         shoot(play, "window_05_steps");
-        play.stage().clickButton(KEY + "steps.pause");
+        play.context().getInput().pressKey(InputConstants.KEY_SPACE);
         play.stage().pause(PAUSE_CHECK_TICKS);
         expect(pane(play, BrewStepsPane::demoStep) == demo && !pane(play, BrewStepsPane::playing), "暂停后游标还在走");
         play.stage().click(pane(play, pane -> pane.rowCenter(JUMP_STEP).orElseThrow()));
         expect(pane(play, BrewStepsPane::demoStep) == JUMP_STEP, "点第六行没有跳过去");
         shoot(play, "window_05b_steps_paused");
-        play.stage().clickButton(KEY + "steps.replay");
+        play.context().getInput().pressKey(InputConstants.KEY_R);
+        play.stage().pause(2);
         expect(pane(play, BrewStepsPane::demoStep) == 0 && pane(play, BrewStepsPane::playing), "重播没有从头放");
         FurnaceView live = play.context().computeOnClient(FurnaceWindowClientTest::view);
         expect(pane(play, pane -> pane.timeline().getSteps(pane.realStep()).getAction())

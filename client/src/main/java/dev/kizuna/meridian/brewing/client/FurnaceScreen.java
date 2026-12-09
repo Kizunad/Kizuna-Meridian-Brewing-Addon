@@ -12,6 +12,7 @@ import dev.kizuna.meridian.brewing.server.RecipeKnowledge;
 import dev.kizuna.meridian.brewing.server.VesselKind;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -47,6 +48,7 @@ public final class FurnaceScreen extends AbstractContainerScreen<FurnaceMenu> {
     private static final int BUTTON_HEIGHT = 16;
     private static final int STEPS_WIDTH = 72;
     private static final int RECLAIM_WIDTH = 88;
+    private static final int BUILD_WIDTH = 56;
     private static final int SCROLLBAR = 2;
     private static final int HINT_LINES = 6;
     private static final int LINE_STEP = 10;
@@ -57,6 +59,7 @@ public final class FurnaceScreen extends AbstractContainerScreen<FurnaceMenu> {
     /** 还没选方时手上点着的剂型；选了方以后剂型钮跟服务端记下的下一方走。 */
     private BrewForm preferred = BrewForm.DRINK;
     private BrewStepsPane pane;
+    private FurnaceBuildPane build;
     private List<GlassButton> paneButtons = List.of();
     private long requestedSteps = NOT_REQUESTED;
     private boolean wantsSteps;
@@ -65,6 +68,7 @@ public final class FurnaceScreen extends AbstractContainerScreen<FurnaceMenu> {
     private GlassButton splashButton;
     private GlassButton stepsButton;
     private GlassButton reclaimButton;
+    private GlassButton buildButton;
 
     /** 画面上现在有什么，客户端场景拿它核对；和画的是同一份判断。 */
     public record Shown(List<String> recipes, Optional<String> highlighted, boolean concealed, int doses,
@@ -108,11 +112,16 @@ public final class FurnaceScreen extends AbstractContainerScreen<FurnaceMenu> {
         reclaimButton = addRenderableWidget(new GlassButton(
                 new Glass.Box(stepsX - GAP - RECLAIM_WIDTH, buttonY, RECLAIM_WIDTH, BUTTON_HEIGHT),
                 Component.translatable(KEY + "reclaim"), pressed -> send(request().setReclaim(true /* reclaim */))));
+        int buildX = stepsX - GAP - RECLAIM_WIDTH - GAP - BUILD_WIDTH;
+        buildButton = addRenderableWidget(new GlassButton(
+                new Glass.Box(buildX, buttonY, BUILD_WIDTH, BUTTON_HEIGHT),
+                Component.translatable(BrewNames.SCREEN + "demo.build.open"), pressed -> showBuild(furnaceTier())));
         Optional<BrewTimeline> shown = steps().map(BrewStepsPane::timeline);
-        paneButtons = List.of();
-        pane = null;
+        OptionalInt building = build == null ? OptionalInt.empty() : OptionalInt.of(build.shown());
+        dropSubview();
         FurnaceClientData.view(menu.containerId).ifPresent(this::accept);
         shown.filter(steps -> wantsSteps).ifPresent(this::showSteps);
+        building.ifPresent(this::showBuild);
         refresh();
     }
 
@@ -153,13 +162,66 @@ public final class FurnaceScreen extends AbstractContainerScreen<FurnaceMenu> {
     }
 
     private void showSteps(BrewTimeline steps) {
-        paneButtons.forEach(this::removeWidget);
+        dropSubview();
         pane = new BrewStepsPane(Glass.content(panel()), steps);
         paneButtons = pane.buttons(this::closeSteps);
         paneButtons.forEach(this::addRenderableWidget);
         if (view != null) {
             pane.follow(view.getClock().getCurrentStep());
         }
+    }
+
+    private void showBuild(int page) {
+        // 搭法只在本机看，不问服务端；先看这座炉自己那一阶。
+        wantsSteps = false;
+        requestedSteps = NOT_REQUESTED;
+        dropSubview();
+        build = new FurnaceBuildPane(Glass.content(panel()), page, Optional.empty());
+        paneButtons = build.buttons(this::closeSubview);
+        paneButtons.forEach(this::addRenderableWidget);
+        refresh();
+    }
+
+    private void closeSubview() {
+        // 不管开着哪一面都回到炉窗；还没到的步骤也不要了。
+        wantsSteps = false;
+        requestedSteps = NOT_REQUESTED;
+        dropSubview();
+        refresh();
+    }
+
+    private void dropSubview() {
+        // 两面示范共用一块地方，同时只开一面；换面、关面都先把旧的那面和它的按钮撤掉。
+        paneButtons.forEach(this::removeWidget);
+        paneButtons = List.of();
+        subview().ifPresent(GlassSubview::close);
+        pane = null;
+        build = null;
+    }
+
+    private Optional<GlassSubview> subview() {
+        if (pane != null) {
+            return Optional.of(pane);
+        }
+        return Optional.ofNullable(build);
+    }
+
+    /** 这座炉是几阶；手熬的釜不是搭出来的，没有阶数。 */
+    private OptionalInt tier() {
+        if (view == null) {
+            return OptionalInt.empty();
+        }
+        String vessel = view.getCatalog().getVessel();
+        for (int tier = 1; tier <= BrewScenes.TIERS; tier++) {
+            if (VesselKind.forTier(tier).name().equals(vessel)) {
+                return OptionalInt.of(tier);
+            }
+        }
+        return OptionalInt.empty();
+    }
+
+    private int furnaceTier() {
+        return tier().orElse(1);
     }
 
     private void openSteps() {
@@ -180,9 +242,9 @@ public final class FurnaceScreen extends AbstractContainerScreen<FurnaceMenu> {
     private void closeSteps() {
         wantsSteps = false;
         requestedSteps = NOT_REQUESTED;
-        paneButtons.forEach(this::removeWidget);
-        paneButtons = List.of();
-        pane = null;
+        if (pane != null) {
+            dropSubview();
+        }
         refresh();
     }
 
@@ -238,16 +300,16 @@ public final class FurnaceScreen extends AbstractContainerScreen<FurnaceMenu> {
     }
 
     @Override
-    protected void containerTick() {
-        if (pane != null) {
-            pane.tick();
-        }
+    public void removed() {
+        dropSubview();
+        super.removed();
     }
 
     private void refresh() {
         // 两个视图共用一块底板：看步骤时把选方这一边的按钮藏起来。下一方做不成的剂型按不动。
-        boolean status = pane == null;
+        boolean status = subview().isEmpty();
         Optional<BrewKind> next = nextKind();
+        buildButton.visible = status && tier().isPresent();
         drinkButton.visible = status;
         splashButton.visible = status;
         drinkButton.active = next.isEmpty() || supports(next.orElseThrow(), BrewForm.DRINK);
@@ -279,13 +341,13 @@ public final class FurnaceScreen extends AbstractContainerScreen<FurnaceMenu> {
         // 不照原版把整个世界压暗，只画一块半透明底板和几块凹槽，按钮和内容压在凹槽上面；字幕照原版在背景这一层登记。
         Glass.Box panel = panel();
         Glass.panel(graphics, panel);
-        if (pane == null) {
+        Optional<GlassSubview> over = subview();
+        if (over.isEmpty()) {
             Glass.title(graphics, font, batchTitle(), panel);
             Glass.well(graphics, listWell());
             Glass.well(graphics, statusWell());
         } else {
-            Glass.title(graphics, font, pane.title(), panel);
-            pane.wells(graphics);
+            Glass.title(graphics, font, over.get().title(), panel);
         }
         minecraft.gui.hud.extractDeferredSubtitles();
     }
@@ -307,8 +369,9 @@ public final class FurnaceScreen extends AbstractContainerScreen<FurnaceMenu> {
     @Override
     public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         super.extractContents(graphics, mouseX, mouseY, a);
-        if (pane != null) {
-            pane.draw(graphics, font, mouseX, mouseY);
+        Optional<GlassSubview> over = subview();
+        if (over.isPresent()) {
+            over.get().draw(graphics, mouseX, mouseY);
             return;
         }
         recipes(graphics, mouseX, mouseY);
@@ -380,7 +443,12 @@ public final class FurnaceScreen extends AbstractContainerScreen<FurnaceMenu> {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        // 步骤行和药方行不是原版控件，自己判点中了哪一行；其余交给按钮。
+        // 看示范时点在示范里的都归它（点步骤跳步、按住画面拖动转视角），底下那排按钮还是原版控件。
+        Optional<GlassSubview> over = subview();
+        if (over.isPresent()) {
+            return over.get().clicked(event.x(), event.y(), event.button()) || super.mouseClicked(event, doubleClick);
+        }
+        // 药方行不是原版控件，自己判点中了哪一行；其余交给按钮。
         if (event.button() == LEFT_BUTTON && rowClicked(event.x(), event.y())) {
             AbstractWidget.playButtonClickSound(minecraft.getSoundManager());
             return true;
@@ -388,10 +456,25 @@ public final class FurnaceScreen extends AbstractContainerScreen<FurnaceMenu> {
         return super.mouseClicked(event, doubleClick);
     }
 
-    private boolean rowClicked(double mouseX, double mouseY) {
-        if (pane != null) {
-            return pane.clicked(mouseX, mouseY);
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        Optional<GlassSubview> over = subview();
+        if (over.isPresent() && over.get().dragged(dx, dy)) {
+            return true;
         }
+        return super.mouseDragged(event, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        Optional<GlassSubview> over = subview();
+        if (over.isPresent() && over.get().released()) {
+            return true;
+        }
+        return super.mouseReleased(event);
+    }
+
+    private boolean rowClicked(double mouseX, double mouseY) {
         int index = recipeAt(mouseX, mouseY);
         if (index == NONE) {
             return false;
@@ -402,8 +485,9 @@ public final class FurnaceScreen extends AbstractContainerScreen<FurnaceMenu> {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (pane != null) {
-            return pane.scrolled(mouseX, mouseY, scrollY);
+        Optional<GlassSubview> over = subview();
+        if (over.isPresent()) {
+            return over.get().scrolled(mouseX, mouseY, scrollY);
         }
         if (!listWell().contains(mouseX, mouseY)) {
             return false;
@@ -415,9 +499,13 @@ public final class FurnaceScreen extends AbstractContainerScreen<FurnaceMenu> {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        // 看步骤时按 Esc 先回到炉窗，再按才关窗。
-        if (pane != null && event.isEscape()) {
-            closeSteps();
+        // 看示范时按 Esc 先回到炉窗，再按才关窗；空格、方向键、R 归示范，不让背包键把窗关了。
+        Optional<GlassSubview> over = subview();
+        if (over.isPresent() && event.isEscape()) {
+            closeSubview();
+            return true;
+        }
+        if (over.isPresent() && over.get().keyPressed(event.key())) {
             return true;
         }
         return super.keyPressed(event);
@@ -502,6 +590,16 @@ public final class FurnaceScreen extends AbstractContainerScreen<FurnaceMenu> {
             return Optional.empty();
         }
         return FurnaceStatus.missed(view.getClock());
+    }
+
+    /** 正在看的药炉搭法；没在看时为空。 */
+    public Optional<FurnaceBuildPane> build() {
+        return Optional.ofNullable(build);
+    }
+
+    /** 这座炉有没有「搭法」可看：药炉有，手熬的釜没有。 */
+    public boolean offersBuild() {
+        return buildButton.visible;
     }
 
     /** 正在看的步骤演示；在炉窗这一面时为空。 */

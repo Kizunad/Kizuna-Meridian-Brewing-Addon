@@ -1,6 +1,7 @@
 package dev.kizuna.meridian.brewing.clienttest;
 
 import java.lang.reflect.Field;
+import java.nio.file.Path;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -329,9 +330,10 @@ final class Stage {
         context.waitTicks(ticks);
     }
 
-    void shoot(String name) {
+    /** 拍一张，返回存下来的文件。 */
+    Path shoot(String name) {
         context.runOnClient(Stage::clearScreenshotMessages);
-        context.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix());
+        return context.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix());
     }
 
     static void clearScreenshotMessages(Minecraft client) {

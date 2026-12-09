@@ -70,6 +70,7 @@ final class BrewingFurnaces {
             FurnaceMenu.open(viewer, found.layout(), clicked);
         } else {
             BrewStructureMarkers.show(viewer, found.check().first());
+            FurnaceNetwork.sendBlueprint(viewer, pattern, found.check());
             var name = Component.translatable(pattern.id().toLanguageKey("structure"));
             viewer.sendOverlayMessage(Component.translatable("message.meridian_brewing.furnace.broken", name));
         }

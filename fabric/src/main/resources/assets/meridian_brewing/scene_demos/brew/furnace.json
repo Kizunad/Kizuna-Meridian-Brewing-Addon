@@ -1,0 +1,1653 @@
+{
+  "camera": {
+    "yaw": 35,
+    "pitch": 32
+  },
+  "structures": [
+    {
+      "id": "furnace",
+      "template": "meridian_brewing:cauldron-v2-lv1"
+    }
+  ],
+  "steps": [
+    {
+      "name": "water",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "camera",
+          "to": 0.3,
+          "yaw": 35,
+          "pitch": 36,
+          "zoom": 1.1
+        },
+        {
+          "do": "highlight",
+          "box": [
+            1,
+            7,
+            3,
+            5,
+            7,
+            5
+          ],
+          "tone": "place",
+          "label": "$when"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            7,
+            2,
+            4,
+            7,
+            2
+          ],
+          "tone": "place"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            7,
+            6,
+            4,
+            7,
+            6
+          ],
+          "tone": "place"
+        },
+        {
+          "do": "item",
+          "item": "$item",
+          "path": [
+            [
+              -1.5,
+              8.5,
+              8.5
+            ],
+            [
+              3.5,
+              7.1,
+              4.5
+            ]
+          ],
+          "arc": 1.0,
+          "size": 2.0,
+          "from": 0.05,
+          "to": 0.5
+        },
+        {
+          "do": "particles",
+          "kind": "splash",
+          "at": [
+            3.5,
+            6.8999999999999995,
+            4.5
+          ],
+          "spread": [
+            0.3,
+            0,
+            0.3
+          ],
+          "count": 8,
+          "from": 0.5,
+          "to": 0.95
+        },
+        {
+          "do": "liquid",
+          "area": [
+            1,
+            6,
+            3,
+            5,
+            6,
+            5
+          ],
+          "levels": [
+            0,
+            0.8
+          ],
+          "from": 0.5,
+          "to": 1.0
+        },
+        {
+          "do": "liquid",
+          "area": [
+            2,
+            6,
+            2,
+            4,
+            6,
+            2
+          ],
+          "levels": [
+            0,
+            0.8
+          ],
+          "from": 0.5,
+          "to": 1.0
+        },
+        {
+          "do": "liquid",
+          "area": [
+            2,
+            6,
+            6,
+            4,
+            6,
+            6
+          ],
+          "levels": [
+            0,
+            0.8
+          ],
+          "from": 0.5,
+          "to": 1.0
+        }
+      ]
+    },
+    {
+      "name": "primary",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "camera",
+          "to": 0.3,
+          "yaw": 35,
+          "pitch": 36,
+          "zoom": 1.1
+        },
+        {
+          "do": "highlight",
+          "box": [
+            1,
+            7,
+            3,
+            5,
+            7,
+            5
+          ],
+          "tone": "place",
+          "label": "$when"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            7,
+            2,
+            4,
+            7,
+            2
+          ],
+          "tone": "place"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            7,
+            6,
+            4,
+            7,
+            6
+          ],
+          "tone": "place"
+        },
+        {
+          "do": "item",
+          "item": "$item",
+          "path": [
+            [
+              -1.5,
+              8.5,
+              8.5
+            ],
+            [
+              3.5,
+              7.1,
+              4.5
+            ]
+          ],
+          "arc": 1.6,
+          "size": 2.0,
+          "from": 0.1,
+          "to": 0.55
+        },
+        {
+          "do": "particles",
+          "kind": "splash",
+          "at": [
+            3.5,
+            6.8999999999999995,
+            4.5
+          ],
+          "spread": [
+            0.3,
+            0,
+            0.3
+          ],
+          "count": 8,
+          "from": 0.5,
+          "to": 0.95
+        },
+        {
+          "do": "liquid",
+          "area": [
+            1,
+            6,
+            3,
+            5,
+            6,
+            5
+          ],
+          "levels": [
+            0.8,
+            0.8
+          ],
+          "from": 0.55,
+          "to": 1.0,
+          "color": "#6F8B3D"
+        },
+        {
+          "do": "liquid",
+          "area": [
+            2,
+            6,
+            2,
+            4,
+            6,
+            2
+          ],
+          "levels": [
+            0.8,
+            0.8
+          ],
+          "from": 0.55,
+          "to": 1.0,
+          "color": "#6F8B3D"
+        },
+        {
+          "do": "liquid",
+          "area": [
+            2,
+            6,
+            6,
+            4,
+            6,
+            6
+          ],
+          "levels": [
+            0.8,
+            0.8
+          ],
+          "from": 0.55,
+          "to": 1.0,
+          "color": "#6F8B3D"
+        }
+      ]
+    },
+    {
+      "name": "base",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "camera",
+          "to": 0.3,
+          "yaw": 35,
+          "pitch": 36,
+          "zoom": 1.1
+        },
+        {
+          "do": "highlight",
+          "box": [
+            1,
+            7,
+            3,
+            5,
+            7,
+            5
+          ],
+          "tone": "place",
+          "label": "$when"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            7,
+            2,
+            4,
+            7,
+            2
+          ],
+          "tone": "place"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            7,
+            6,
+            4,
+            7,
+            6
+          ],
+          "tone": "place"
+        },
+        {
+          "do": "item",
+          "item": "$item",
+          "path": [
+            [
+              -1.5,
+              8.5,
+              8.5
+            ],
+            [
+              3.5,
+              7.1,
+              4.5
+            ]
+          ],
+          "arc": 1.6,
+          "size": 2.0,
+          "from": 0.1,
+          "to": 0.55
+        },
+        {
+          "do": "particles",
+          "kind": "splash",
+          "at": [
+            3.5,
+            6.8999999999999995,
+            4.5
+          ],
+          "spread": [
+            0.3,
+            0,
+            0.3
+          ],
+          "count": 8,
+          "from": 0.5,
+          "to": 0.95
+        },
+        {
+          "do": "liquid",
+          "area": [
+            1,
+            6,
+            3,
+            5,
+            6,
+            5
+          ],
+          "levels": [
+            0.8,
+            0.8
+          ],
+          "from": 0.55,
+          "to": 1.0,
+          "color": "#6F8B3D"
+        },
+        {
+          "do": "liquid",
+          "area": [
+            2,
+            6,
+            2,
+            4,
+            6,
+            2
+          ],
+          "levels": [
+            0.8,
+            0.8
+          ],
+          "from": 0.55,
+          "to": 1.0,
+          "color": "#6F8B3D"
+        },
+        {
+          "do": "liquid",
+          "area": [
+            2,
+            6,
+            6,
+            4,
+            6,
+            6
+          ],
+          "levels": [
+            0.8,
+            0.8
+          ],
+          "from": 0.55,
+          "to": 1.0,
+          "color": "#6F8B3D"
+        }
+      ]
+    },
+    {
+      "name": "propellant",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "camera",
+          "to": 0.3,
+          "yaw": 35,
+          "pitch": 36,
+          "zoom": 1.1
+        },
+        {
+          "do": "highlight",
+          "box": [
+            1,
+            7,
+            3,
+            5,
+            7,
+            5
+          ],
+          "tone": "place",
+          "label": "$when"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            7,
+            2,
+            4,
+            7,
+            2
+          ],
+          "tone": "place"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            7,
+            6,
+            4,
+            7,
+            6
+          ],
+          "tone": "place"
+        },
+        {
+          "do": "item",
+          "item": "$item",
+          "path": [
+            [
+              -1.5,
+              8.5,
+              8.5
+            ],
+            [
+              3.5,
+              7.1,
+              4.5
+            ]
+          ],
+          "arc": 1.6,
+          "size": 2.0,
+          "from": 0.1,
+          "to": 0.55
+        },
+        {
+          "do": "particles",
+          "kind": "splash",
+          "at": [
+            3.5,
+            6.8999999999999995,
+            4.5
+          ],
+          "spread": [
+            0.3,
+            0,
+            0.3
+          ],
+          "count": 8,
+          "from": 0.5,
+          "to": 0.95
+        },
+        {
+          "do": "liquid",
+          "area": [
+            1,
+            6,
+            3,
+            5,
+            6,
+            5
+          ],
+          "levels": [
+            0.8,
+            0.8
+          ],
+          "from": 0.55,
+          "to": 1.0,
+          "color": "#5E6B66"
+        },
+        {
+          "do": "liquid",
+          "area": [
+            2,
+            6,
+            2,
+            4,
+            6,
+            2
+          ],
+          "levels": [
+            0.8,
+            0.8
+          ],
+          "from": 0.55,
+          "to": 1.0,
+          "color": "#5E6B66"
+        },
+        {
+          "do": "liquid",
+          "area": [
+            2,
+            6,
+            6,
+            4,
+            6,
+            6
+          ],
+          "levels": [
+            0.8,
+            0.8
+          ],
+          "from": 0.55,
+          "to": 1.0,
+          "color": "#5E6B66"
+        }
+      ]
+    },
+    {
+      "name": "accessory",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "camera",
+          "to": 0.3,
+          "yaw": 35,
+          "pitch": 36,
+          "zoom": 1.1
+        },
+        {
+          "do": "highlight",
+          "box": [
+            1,
+            7,
+            3,
+            5,
+            7,
+            5
+          ],
+          "tone": "place",
+          "label": "$when"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            7,
+            2,
+            4,
+            7,
+            2
+          ],
+          "tone": "place"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            7,
+            6,
+            4,
+            7,
+            6
+          ],
+          "tone": "place"
+        },
+        {
+          "do": "item",
+          "item": "$item",
+          "path": [
+            [
+              -1.5,
+              8.5,
+              8.5
+            ],
+            [
+              3.5,
+              7.1,
+              4.5
+            ]
+          ],
+          "arc": 1.6,
+          "size": 2.0,
+          "from": 0.1,
+          "to": 0.55
+        },
+        {
+          "do": "particles",
+          "kind": "splash",
+          "at": [
+            3.5,
+            6.8999999999999995,
+            4.5
+          ],
+          "spread": [
+            0.3,
+            0,
+            0.3
+          ],
+          "count": 8,
+          "from": 0.5,
+          "to": 0.95
+        },
+        {
+          "do": "liquid",
+          "area": [
+            1,
+            6,
+            3,
+            5,
+            6,
+            5
+          ],
+          "levels": [
+            0.8,
+            0.8
+          ],
+          "from": 0.55,
+          "to": 1.0,
+          "color": "#9A7B32"
+        },
+        {
+          "do": "liquid",
+          "area": [
+            2,
+            6,
+            2,
+            4,
+            6,
+            2
+          ],
+          "levels": [
+            0.8,
+            0.8
+          ],
+          "from": 0.55,
+          "to": 1.0,
+          "color": "#9A7B32"
+        },
+        {
+          "do": "liquid",
+          "area": [
+            2,
+            6,
+            6,
+            4,
+            6,
+            6
+          ],
+          "levels": [
+            0.8,
+            0.8
+          ],
+          "from": 0.55,
+          "to": 1.0,
+          "color": "#9A7B32"
+        }
+      ]
+    },
+    {
+      "name": "catalyst",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "camera",
+          "to": 0.3,
+          "yaw": 35,
+          "pitch": 36,
+          "zoom": 1.1
+        },
+        {
+          "do": "highlight",
+          "box": [
+            1,
+            7,
+            3,
+            5,
+            7,
+            5
+          ],
+          "tone": "place",
+          "label": "$when"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            7,
+            2,
+            4,
+            7,
+            2
+          ],
+          "tone": "place"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            7,
+            6,
+            4,
+            7,
+            6
+          ],
+          "tone": "place"
+        },
+        {
+          "do": "item",
+          "item": "$item",
+          "path": [
+            [
+              -1.5,
+              8.5,
+              8.5
+            ],
+            [
+              3.5,
+              7.1,
+              4.5
+            ]
+          ],
+          "arc": 1.6,
+          "size": 2.0,
+          "from": 0.1,
+          "to": 0.55
+        },
+        {
+          "do": "particles",
+          "kind": "splash",
+          "at": [
+            3.5,
+            6.8999999999999995,
+            4.5
+          ],
+          "spread": [
+            0.3,
+            0,
+            0.3
+          ],
+          "count": 8,
+          "from": 0.5,
+          "to": 0.95
+        },
+        {
+          "do": "liquid",
+          "area": [
+            1,
+            6,
+            3,
+            5,
+            6,
+            5
+          ],
+          "levels": [
+            0.8,
+            0.8
+          ],
+          "from": 0.55,
+          "to": 1.0,
+          "color": "#7C6A9A"
+        },
+        {
+          "do": "liquid",
+          "area": [
+            2,
+            6,
+            2,
+            4,
+            6,
+            2
+          ],
+          "levels": [
+            0.8,
+            0.8
+          ],
+          "from": 0.55,
+          "to": 1.0,
+          "color": "#7C6A9A"
+        },
+        {
+          "do": "liquid",
+          "area": [
+            2,
+            6,
+            6,
+            4,
+            6,
+            6
+          ],
+          "levels": [
+            0.8,
+            0.8
+          ],
+          "from": 0.55,
+          "to": 1.0,
+          "color": "#7C6A9A"
+        }
+      ]
+    },
+    {
+      "name": "other_item",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "camera",
+          "to": 0.3,
+          "yaw": 35,
+          "pitch": 36,
+          "zoom": 1.1
+        },
+        {
+          "do": "highlight",
+          "box": [
+            1,
+            7,
+            3,
+            5,
+            7,
+            5
+          ],
+          "tone": "place",
+          "label": "$when"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            7,
+            2,
+            4,
+            7,
+            2
+          ],
+          "tone": "place"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            7,
+            6,
+            4,
+            7,
+            6
+          ],
+          "tone": "place"
+        },
+        {
+          "do": "item",
+          "item": "$item",
+          "path": [
+            [
+              -1.5,
+              8.5,
+              8.5
+            ],
+            [
+              3.5,
+              7.1,
+              4.5
+            ]
+          ],
+          "arc": 1.6,
+          "size": 2.0,
+          "from": 0.1,
+          "to": 0.55
+        },
+        {
+          "do": "particles",
+          "kind": "splash",
+          "at": [
+            3.5,
+            6.8999999999999995,
+            4.5
+          ],
+          "spread": [
+            0.3,
+            0,
+            0.3
+          ],
+          "count": 8,
+          "from": 0.5,
+          "to": 0.95
+        },
+        {
+          "do": "liquid",
+          "area": [
+            1,
+            6,
+            3,
+            5,
+            6,
+            5
+          ],
+          "levels": [
+            0.8,
+            0.8
+          ],
+          "from": 0.55,
+          "to": 1.0,
+          "color": "#6F8B3D"
+        },
+        {
+          "do": "liquid",
+          "area": [
+            2,
+            6,
+            2,
+            4,
+            6,
+            2
+          ],
+          "levels": [
+            0.8,
+            0.8
+          ],
+          "from": 0.55,
+          "to": 1.0,
+          "color": "#6F8B3D"
+        },
+        {
+          "do": "liquid",
+          "area": [
+            2,
+            6,
+            6,
+            4,
+            6,
+            6
+          ],
+          "levels": [
+            0.8,
+            0.8
+          ],
+          "from": 0.55,
+          "to": 1.0,
+          "color": "#6F8B3D"
+        }
+      ]
+    },
+    {
+      "name": "start",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "camera",
+          "to": 0.3,
+          "yaw": 28,
+          "pitch": 3,
+          "zoom": 1.1
+        },
+        {
+          "do": "clear"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            2,
+            4,
+            2,
+            2,
+            4
+          ],
+          "tone": "note",
+          "label": "$when"
+        },
+        {
+          "do": "item",
+          "item": "minecraft:charcoal",
+          "path": [
+            [
+              -1.5,
+              8.5,
+              8.5
+            ],
+            [
+              2.5,
+              2.6,
+              4.5
+            ]
+          ],
+          "arc": 1.0,
+          "size": 2.0,
+          "from": 0.05,
+          "to": 0.45
+        },
+        {
+          "do": "particles",
+          "kind": "flame",
+          "at": [
+            2.5,
+            2.5,
+            4.5
+          ],
+          "spread": [
+            0.3,
+            0.05,
+            0.3
+          ],
+          "count": 8,
+          "from": 0.4,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "flame",
+          "at": [
+            4.5,
+            2.5,
+            4.5
+          ],
+          "spread": [
+            0.3,
+            0.05,
+            0.3
+          ],
+          "count": 8,
+          "from": 0.4,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "bubble",
+          "at": [
+            3.5,
+            6.85,
+            4.5
+          ],
+          "spread": [
+            0.3,
+            0,
+            0.3
+          ],
+          "count": 6,
+          "from": 0.6,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "smoke",
+          "at": [
+            3.5,
+            7.3,
+            4.5
+          ],
+          "spread": [
+            0.25,
+            0,
+            0.25
+          ],
+          "count": 3,
+          "from": 0.6,
+          "keep": true
+        }
+      ]
+    },
+    {
+      "name": "steady",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "camera",
+          "to": 0.3,
+          "yaw": 28,
+          "pitch": 3,
+          "zoom": 1.1
+        },
+        {
+          "do": "clear"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            2,
+            4,
+            2,
+            2,
+            4
+          ],
+          "tone": "note",
+          "label": "$when"
+        },
+        {
+          "do": "item",
+          "item": "minecraft:charcoal",
+          "path": [
+            [
+              -1.5,
+              8.5,
+              8.5
+            ],
+            [
+              2.5,
+              2.6,
+              4.5
+            ]
+          ],
+          "arc": 1.0,
+          "size": 2.0,
+          "from": 0.05,
+          "to": 0.45
+        },
+        {
+          "do": "particles",
+          "kind": "flame",
+          "at": [
+            2.5,
+            2.5,
+            4.5
+          ],
+          "spread": [
+            0.3,
+            0.05,
+            0.3
+          ],
+          "count": 8,
+          "from": 0.4,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "flame",
+          "at": [
+            4.5,
+            2.5,
+            4.5
+          ],
+          "spread": [
+            0.3,
+            0.05,
+            0.3
+          ],
+          "count": 8,
+          "from": 0.4,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "bubble",
+          "at": [
+            3.5,
+            6.85,
+            4.5
+          ],
+          "spread": [
+            0.3,
+            0,
+            0.3
+          ],
+          "count": 6,
+          "from": 0.6,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "smoke",
+          "at": [
+            3.5,
+            7.3,
+            4.5
+          ],
+          "spread": [
+            0.25,
+            0,
+            0.25
+          ],
+          "count": 3,
+          "from": 0.6,
+          "keep": true
+        }
+      ]
+    },
+    {
+      "name": "soak",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "camera",
+          "to": 0.3,
+          "yaw": 28,
+          "pitch": 3,
+          "zoom": 1.1
+        },
+        {
+          "do": "clear"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            2,
+            4,
+            2,
+            2,
+            4
+          ],
+          "tone": "note",
+          "label": "$when"
+        },
+        {
+          "do": "item",
+          "item": "minecraft:charcoal",
+          "path": [
+            [
+              -1.5,
+              8.5,
+              8.5
+            ],
+            [
+              2.5,
+              2.6,
+              4.5
+            ]
+          ],
+          "arc": 1.0,
+          "size": 2.0,
+          "from": 0.05,
+          "to": 0.45
+        },
+        {
+          "do": "particles",
+          "kind": "flame",
+          "at": [
+            2.5,
+            2.5,
+            4.5
+          ],
+          "spread": [
+            0.3,
+            0.05,
+            0.3
+          ],
+          "count": 8,
+          "from": 0.4,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "flame",
+          "at": [
+            4.5,
+            2.5,
+            4.5
+          ],
+          "spread": [
+            0.3,
+            0.05,
+            0.3
+          ],
+          "count": 8,
+          "from": 0.4,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "bubble",
+          "at": [
+            3.5,
+            6.85,
+            4.5
+          ],
+          "spread": [
+            0.3,
+            0,
+            0.3
+          ],
+          "count": 6,
+          "from": 0.6,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "smoke",
+          "at": [
+            3.5,
+            7.3,
+            4.5
+          ],
+          "spread": [
+            0.25,
+            0,
+            0.25
+          ],
+          "count": 3,
+          "from": 0.6,
+          "keep": true
+        }
+      ]
+    },
+    {
+      "name": "other_fire",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "camera",
+          "to": 0.3,
+          "yaw": 28,
+          "pitch": 3,
+          "zoom": 1.1
+        },
+        {
+          "do": "clear"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            2,
+            4,
+            2,
+            2,
+            4
+          ],
+          "tone": "note",
+          "label": "$when"
+        },
+        {
+          "do": "item",
+          "item": "minecraft:charcoal",
+          "path": [
+            [
+              -1.5,
+              8.5,
+              8.5
+            ],
+            [
+              2.5,
+              2.6,
+              4.5
+            ]
+          ],
+          "arc": 1.0,
+          "size": 2.0,
+          "from": 0.05,
+          "to": 0.45
+        },
+        {
+          "do": "particles",
+          "kind": "flame",
+          "at": [
+            2.5,
+            2.5,
+            4.5
+          ],
+          "spread": [
+            0.3,
+            0.05,
+            0.3
+          ],
+          "count": 8,
+          "from": 0.4,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "flame",
+          "at": [
+            4.5,
+            2.5,
+            4.5
+          ],
+          "spread": [
+            0.3,
+            0.05,
+            0.3
+          ],
+          "count": 8,
+          "from": 0.4,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "bubble",
+          "at": [
+            3.5,
+            6.85,
+            4.5
+          ],
+          "spread": [
+            0.3,
+            0,
+            0.3
+          ],
+          "count": 6,
+          "from": 0.6,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "smoke",
+          "at": [
+            3.5,
+            7.3,
+            4.5
+          ],
+          "spread": [
+            0.25,
+            0,
+            0.25
+          ],
+          "count": 3,
+          "from": 0.6,
+          "keep": true
+        }
+      ]
+    },
+    {
+      "name": "cool",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "camera",
+          "to": 0.3,
+          "yaw": 28,
+          "pitch": 3,
+          "zoom": 1.1
+        },
+        {
+          "do": "clear"
+        },
+        {
+          "do": "particles",
+          "kind": "smoke",
+          "at": [
+            2.5,
+            2.7,
+            4.5
+          ],
+          "spread": [
+            0.2,
+            0,
+            0.2
+          ],
+          "count": 4,
+          "to": 0.8
+        },
+        {
+          "do": "particles",
+          "kind": "smoke",
+          "at": [
+            4.5,
+            2.7,
+            4.5
+          ],
+          "spread": [
+            0.2,
+            0,
+            0.2
+          ],
+          "count": 4,
+          "to": 0.8
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            2,
+            4,
+            2,
+            2,
+            4
+          ],
+          "tone": "note",
+          "label": "$when"
+        }
+      ]
+    },
+    {
+      "name": "collect",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "camera",
+          "to": 0.3,
+          "yaw": 35,
+          "pitch": 36,
+          "zoom": 1.1
+        },
+        {
+          "do": "highlight",
+          "box": [
+            1,
+            7,
+            3,
+            5,
+            7,
+            5
+          ],
+          "tone": "place",
+          "label": "$when"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            7,
+            2,
+            4,
+            7,
+            2
+          ],
+          "tone": "place"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            7,
+            6,
+            4,
+            7,
+            6
+          ],
+          "tone": "place"
+        },
+        {
+          "do": "item",
+          "item": "$item",
+          "path": [
+            [
+              -1.5,
+              8.5,
+              8.5
+            ],
+            [
+              3.5,
+              7.1499999999999995,
+              4.5
+            ],
+            [
+              -1.5,
+              8.5,
+              8.5
+            ]
+          ],
+          "arc": 1.2,
+          "size": 2.0,
+          "from": 0.05,
+          "to": 0.9
+        },
+        {
+          "do": "liquid",
+          "area": [
+            1,
+            6,
+            3,
+            5,
+            6,
+            5
+          ],
+          "levels": [
+            0.8,
+            0.48
+          ],
+          "from": 0.45,
+          "to": 0.8
+        },
+        {
+          "do": "liquid",
+          "area": [
+            2,
+            6,
+            2,
+            4,
+            6,
+            2
+          ],
+          "levels": [
+            0.8,
+            0.48
+          ],
+          "from": 0.45,
+          "to": 0.8
+        },
+        {
+          "do": "liquid",
+          "area": [
+            2,
+            6,
+            6,
+            4,
+            6,
+            6
+          ],
+          "levels": [
+            0.8,
+            0.48
+          ],
+          "from": 0.45,
+          "to": 0.8
+        }
+      ]
+    }
+  ]
+}

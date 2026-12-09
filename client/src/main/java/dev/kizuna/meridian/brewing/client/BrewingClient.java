@@ -44,9 +44,11 @@ public final class BrewingClient implements ClientModInitializer {
         HerbKnifeDrawClient.register();
         BrewTooltips.register();
         BrewLoreBook.register();
+        BrewScenes.register();
         FurnaceClientData.register();
         FurnaceScreen.register();
         RecipeBookScreen.register();
+        FurnaceBuildScreen.register();
     }
 
     static Identifier id(String path) {

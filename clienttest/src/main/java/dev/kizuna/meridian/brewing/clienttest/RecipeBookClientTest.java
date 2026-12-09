@@ -1,8 +1,10 @@
 package dev.kizuna.meridian.brewing.clienttest;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.kizuna.inventoryui.client.scene.SceneProbe;
 import dev.kizuna.meridian.brewing.client.BrewStepsPane;
 import dev.kizuna.meridian.brewing.client.BrewStepsScreen;
+import dev.kizuna.meridian.brewing.client.FurnaceBuildScreen;
 import dev.kizuna.meridian.brewing.client.RecipeBookScreen;
 import java.lang.reflect.Field;
 import java.util.List;
@@ -11,6 +13,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.core.BlockPos;
@@ -22,7 +25,7 @@ import org.slf4j.LoggerFactory;
 /**
  * 药方书末页的「炼法」和它打开的独立演示，窗口 1280×720、界面比例 2：聚气汤药方的首页没有按钮、末页有；
  * 往回翻一页按钮收起、再翻回来又出现；点按钮打开演示（没有炉子，只有演示游标），返回还是同一本书的同一页；
- * 《熬药总纲》用原版界面、翻到末页也没有这颗按钮；换一种只排得出一页的语言，翻开就看得到按钮。
+ * 《熬药总纲》翻到末页没有「炼法」、只有「搭法」，点开也是药炉搭法；换一种只排得出一页的语言，翻开就看得到按钮。
  *
  * <p>右键卷轴、翻页键、点按钮都是真实输入。页码除了画面自己记的那一份，还读原版书本界面的当前页核对两边一致。</p>
  */
@@ -37,6 +40,12 @@ public final class RecipeBookClientTest implements FabricClientGameTest {
     private static final String MANUAL = "meridian_brewing:brew_manual";
     private static final String STEPS = "screen.meridian_brewing.furnace.steps";
     private static final String BACK = "screen.meridian_brewing.steps.back";
+    private static final String BUILD = "screen.meridian_brewing.demo.build.open";
+    private static final String BUILD_BACK = "screen.meridian_brewing.demo.build.back";
+    /** 搭法放到第三步前后，炉底、火位都摆出来了。 */
+    private static final int BUILD_SHOT_TICKS = 130;
+    /** 示范画面里画上去的像素至少占这么多才算画出了东西。 */
+    private static final double MIN_DRAWN_SHARE = 0.03;
     private static final String SINGLE_PAGE = "en_gb";
     private static final String CHINESE = "zh_cn";
     /** 原版翻页会把页码夹在末页，给最大值就翻到最后一页。 */
@@ -107,9 +116,18 @@ public final class RecipeBookClientTest implements FabricClientGameTest {
                 BrewStepsPane.STEP_TICKS * HAND_STEPS);
         play.context().getInput().setCursorPos(0, 0);
         play.stage().pause(2);
-        play.stage().shoot("book_03_demo");
+        ScreenRectangle stage = pane(play, pane -> pane.scene().stageArea());
+        double drawn = SceneProbe.drawnShare(play.stage().shoot("book_03_demo"), stage, GUI_SCALE);
+        expect(drawn >= MIN_DRAWN_SHARE, "手熬的锅边场景没有画出来，画上去的像素只占 " + drawn);
+        // 锅下面的铁炉在世界里靠方块实体画，示范里拿它的物品模型顶替；锅边还要站着熬药的人。
+        int stoves = pane(play, pane -> pane.scene().view().lastShot().orElseThrow().standIns().size());
+        int brewers = pane(play, pane -> pane.scene().view().actorCount());
+        expect(stoves >= 1, "手熬场景里的铁炉没有画出来（它要拿物品模型顶替）");
+        expect(brewers == 1, "手熬场景里应有一个熬药的人，实际 " + brewers);
         play.stage().clickButton(BACK);
         play.context().waitForScreen(RecipeBookScreen.class);
+        build(play, last, "book_04_build");
+        expect(offered(play), "从搭法返回后炼法没了");
         boolean same = play.context().computeOnClient(client -> client.gui.screen() == book);
         expect(same && page(play) == last && vanillaPage(play) == last && offered(play), "返回后不是原来那一页");
         play.context().getInput().setCursorPos(0, 0);
@@ -119,16 +137,20 @@ public final class RecipeBookClientTest implements FabricClientGameTest {
     }
 
     private static void manual(Play play) {
-        // 总纲不是哪一张方：用原版书本界面，翻到末页也没有炼法。
-        read(play, MANUAL, BookViewScreen.class);
-        play.context().runOnClient(client -> ((BookViewScreen) client.gui.screen()).setPage(LAST_PAGE));
+        // 总纲不是哪一张方：首页没有按钮；翻到末页没有炼法，只有搭法，点开看一眼再回到这一页。
+        read(play, MANUAL, RecipeBookScreen.class);
+        expect(!offered(play) && !buildOffered(play), "总纲的首页不该有按钮");
+        play.context().runOnClient(client -> book(client).setPage(LAST_PAGE));
         play.stage().settle();
+        int last = page(play);
         String label = Component.translatable(STEPS).getString();
-        boolean plain = play.context().computeOnClient(client -> client.gui.screen().getClass() == BookViewScreen.class
-                && client.gui.screen().children().stream().noneMatch(child -> child instanceof AbstractWidget widget
-                && widget.getMessage().getString().equals(label)));
-        expect(plain, "总纲不该出现炼法");
+        boolean noSteps = play.context().computeOnClient(client -> client.gui.screen().children().stream()
+                .noneMatch(child -> child instanceof AbstractWidget widget
+                        && widget.getMessage().getString().equals(label)));
+        expect(last > 0 && noSteps && !offered(play), "总纲不该出现炼法");
+        expect(buildOffered(play), "总纲的末页没有搭法");
         play.stage().shoot("book_05_manual_last");
+        build(play, last, "book_05b_manual_build");
         close(play);
     }
 
@@ -145,6 +167,22 @@ public final class RecipeBookClientTest implements FabricClientGameTest {
         expect(page(play) == 0 && offered(play), "单页药方从演示返回后按钮没了");
         close(play);
         play.stage().language(CHINESE);
+    }
+
+    private static void build(Play play, int last, String shot) {
+        // 末页的「搭法」：打开药炉搭法的立体示范，看一会儿拍一张；返回还是这本书、这一页。
+        play.stage().clickButton(BUILD);
+        play.context().waitForScreen(FurnaceBuildScreen.class);
+        play.stage().pause(BUILD_SHOT_TICKS);
+        play.context().getInput().setCursorPos(0, 0);
+        play.stage().pause(2);
+        ScreenRectangle stage = play.context().computeOnClient(client ->
+                ((FurnaceBuildScreen) client.gui.screen()).pane().scene().orElseThrow().stageArea());
+        double drawn = SceneProbe.drawnShare(play.stage().shoot(shot), stage, GUI_SCALE);
+        expect(drawn >= MIN_DRAWN_SHARE, "药炉搭法没有画出来，画上去的像素只占 " + drawn);
+        play.stage().clickButton(BUILD_BACK);
+        play.context().waitForScreen(RecipeBookScreen.class);
+        expect(page(play) == last && buildOffered(play), "从搭法返回后不在末页，或者按钮没了");
     }
 
     private static void read(Play play, String item, Class<? extends Screen> screen) {
@@ -169,6 +207,10 @@ public final class RecipeBookClientTest implements FabricClientGameTest {
 
     private static boolean offered(Play play) {
         return play.context().computeOnClient(client -> book(client).offersSteps());
+    }
+
+    private static boolean buildOffered(Play play) {
+        return play.context().computeOnClient(client -> book(client).offersBuild());
     }
 
     private static int vanillaPage(Play play) {

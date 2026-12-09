@@ -2,6 +2,7 @@ package dev.kizuna.meridian.brewing.fabric;
 
 import dev.kizuna.meridian.brewing.fabric.FurnacePatterns.Cell;
 import dev.kizuna.meridian.brewing.fabric.FurnacePatterns.Pattern;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -26,7 +27,15 @@ record FurnaceLayout(Pattern pattern, BlockPos anchor, Mirror mirror, Rotation r
 
     record Fault(BlockPos pos, BlockState shown) {}
     enum Status { FORMED, BROKEN, UNLOADED }
-    record Check(Status status, int faults, Fault first) {}
+    /**
+     * @param faults 不符的格子一共多少
+     * @param first 第一处不符，世界坐标
+     * @param cells 不符的格子在结构模板里的坐标，最多 {@link #LISTED_FAULTS} 格
+     */
+    record Check(Status status, int faults, Fault first, List<BlockPos> cells) {}
+
+    /** 一次检查最多列出这么多处不符，够在示范里标出来；再多说明摆的根本不是这座炉。 */
+    static final int LISTED_FAULTS = 64;
 
     BlockPos world(Cell cell) {
         return world(cell.offset());
@@ -43,16 +52,20 @@ record FurnaceLayout(Pattern pattern, BlockPos anchor, Mirror mirror, Rotation r
     Check check(ServerLevel level) {
         // 两个对角覆盖全部实体格和要求留空的格。缺区块时不读世界方块，也不宣布失效。
         if (!loaded(level)) {
-            return new Check(Status.UNLOADED, 0, null);
+            return new Check(Status.UNLOADED, 0, null, List.of());
         }
         int faults = 0;
         Fault first = null;
+        List<BlockPos> listed = new ArrayList<>();
         for (Cell cell : pattern.cells()) {
             BlockPos pos = world(cell);
             BlockState actual = level.getBlockState(pos);
             BlockState expected = cell.shown().mirror(mirror).rotate(rotation);
             if (!matches(level, pos, actual, expected, cell)) {
                 faults++;
+                if (listed.size() < LISTED_FAULTS) {
+                    listed.add(cell.offset().offset(pattern.anchor()));
+                }
                 if (first == null) {
                     BlockState shown = expected;
                     if (expected.isAir()) {
@@ -63,9 +76,9 @@ record FurnaceLayout(Pattern pattern, BlockPos anchor, Mirror mirror, Rotation r
             }
         }
         if (first != null) {
-            return new Check(Status.BROKEN, faults, first);
+            return new Check(Status.BROKEN, faults, first, List.copyOf(listed));
         }
-        return new Check(Status.FORMED, 0, null);
+        return new Check(Status.FORMED, 0, null, List.of());
     }
 
     boolean loaded(ServerLevel level) {

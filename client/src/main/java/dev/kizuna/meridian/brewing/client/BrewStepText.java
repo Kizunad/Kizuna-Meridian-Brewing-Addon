@@ -31,7 +31,8 @@ final class BrewStepText {
         return Component.translatable(KEY + "sentence", when(step), what(step, timeline));
     }
 
-    private static Component when(BrewStep step) {
+    /** 什么时候做这一步，例如「熬制第 6–10 秒」。 */
+    static Component when(BrewStep step) {
         // 参数依次是起、止秒数和温度下、上限；认不出的条件用一句不带数字的话。
         String key = WHEN + lower(step.getCondition());
         if (!Language.getInstance().has(key)) {
@@ -42,7 +43,8 @@ final class BrewStepText {
                 BrewNames.number(step.getHighTemperature()));
     }
 
-    private static Component what(BrewStep step, BrewTimeline timeline) {
+    /** 这一步做什么，例如「加入 蜂蜜瓶 ×2」。 */
+    static Component what(BrewStep step, BrewTimeline timeline) {
         // 参数依次是物品名、件数、火种、火档、止秒数和温度下、上限；认不出的动作按有没有物品退到两句通用说法。
         String key = actionKey(step, timeline);
         Component item = icon(step).getHoverName();

@@ -18,7 +18,8 @@
       "dev.kizuna.meridian.brewing.clienttest.RecipeBookClientTest",
       "dev.kizuna.meridian.brewing.clienttest.PortableWindowClientTest",
       "dev.kizuna.meridian.brewing.clienttest.ElixirClientTest",
-      "dev.kizuna.meridian.brewing.clienttest.FurnaceGolemClientTest"
+      "dev.kizuna.meridian.brewing.clienttest.FurnaceGolemClientTest",
+      "dev.kizuna.meridian.brewing.clienttest.Demo3dClientTest"
     ]
   },
   "depends": {"fabric-api": "*", "meridian_brewing": "*", "meridian_brewing_client": "*"}

@@ -1,5 +1,6 @@
 package dev.kizuna.meridian.brewing.clienttest;
 
+import dev.kizuna.meridian.brewing.client.FurnaceBuildScreen;
 import dev.kizuna.meridian.brewing.client.FurnaceClientData;
 import dev.kizuna.meridian.brewing.fabric.FurnaceMenu;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
@@ -171,6 +172,10 @@ public final class FurnacesClientTest implements FabricClientGameTest {
             throw new AssertionError("动作栏可见帧不足 " + first + "–" + last);
         }
         LOGGER.info("furnaces {} {} frames {}–{}", shot.suffix(), key, first + 1, last);
+        // 装了客户端的玩家还会收到图样、弹出「不对的格子」；看完关掉，后面的镜头还要接着点炉子。
+        context.waitFor(client -> client.gui.screen() instanceof FurnaceBuildScreen, ACTION_TIMEOUT);
+        context.runOnClient(client -> client.gui.screen().onClose());
+        stage.settle();
     }
 
     private static void inspectMenu(ClientGameTestContext context, Stage stage, FurnaceFilm film, Shot shot) {

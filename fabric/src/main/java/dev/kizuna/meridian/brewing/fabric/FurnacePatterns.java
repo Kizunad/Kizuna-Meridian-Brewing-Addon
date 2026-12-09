@@ -31,7 +31,10 @@ final class FurnacePatterns {
 
     record Cell(BlockPos offset, Role role, BlockState shown) {}
 
-    record Pattern(Identifier id, int version, int tier, List<Cell> cells, List<Cell> fires,
+    /**
+     * @param anchor 底板中心在结构模板里的坐标；格子的 offset 加上它就是模板坐标
+     */
+    record Pattern(Identifier id, int version, int tier, BlockPos anchor, List<Cell> cells, List<Cell> fires,
                    Bounds bounds, Map<Block, List<Cell>> entries) {}
 
     record Bounds(BlockPos min, BlockPos max) {}
@@ -90,7 +93,8 @@ final class FurnacePatterns {
             BlockPos min = cells.keySet().stream().reduce(BlockPos.ZERO, BlockPos::min);
             BlockPos max = cells.keySet().stream().reduce(BlockPos.ZERO, BlockPos::max);
             var bounds = new Bounds(min, max);
-            return new Pattern(id, version, tier, List.copyOf(cells.values()), fires, bounds, entries(cells));
+            return new Pattern(id, version, tier, anchor, List.copyOf(cells.values()), fires, bounds,
+                    entries(cells));
         } catch (IOException failure) {
             throw new IllegalStateException("读炉型失败 " + file, failure);
         }
