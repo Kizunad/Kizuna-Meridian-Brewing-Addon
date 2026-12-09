@@ -45,13 +45,20 @@ final class FurnaceRegister extends SavedData {
                 Site.CODEC.fieldOf("site").forGetter(Stock::site),
                 CompoundTag.CODEC.fieldOf("batch").forGetter(stock -> stock.batch().save()),
                 ItemStack.CODEC.listOf().optionalFieldOf("refundable", List.of())
-                        .forGetter(stock -> stock.batch().refundable)
+                        .forGetter(stock -> stock.batch().refundable),
+                ItemStack.CODEC.listOf().optionalFieldOf("hearth_stock", List.of())
+                        .forGetter(stock -> stock.batch().hearthStock),
+                ItemStack.CODEC.listOf().optionalFieldOf("rim_stock", List.of())
+                        .forGetter(stock -> stock.batch().rimStock)
         ).apply(instance, Stock::read));
 
-        private static Stock read(Site site, CompoundTag tag, List<ItemStack> refundable) {
+        private static Stock read(Site site, CompoundTag tag, List<ItemStack> refundable, List<ItemStack> hearth,
+                                  List<ItemStack> rim) {
             var batch = new FurnaceBatch(site.tier());
             batch.load(tag);
             batch.restoreRefunds(refundable);
+            hearth.forEach(stack -> batch.hearthStock.add(stack.copy()));
+            rim.forEach(stack -> batch.rimStock.add(stack.copy()));
             return new Stock(site, batch);
         }
     }

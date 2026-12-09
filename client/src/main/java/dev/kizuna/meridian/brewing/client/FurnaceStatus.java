@@ -32,7 +32,9 @@ final class FurnaceStatus {
     private static final String KEY = BrewNames.SCREEN + "furnace.";
     private static final String AUTOMATIC = "AUTOMATIC_FURNACE";
     private static final Set<String> TIMED_SLOTS = Set.of("ACCESSORY", "CATALYST");
-    private static final Set<String> PLAIN_MISSING = Set.of("recipe", "water", "fire", "payer", "qi");
+    private static final Set<String> PLAIN_MISSING = Set.of("recipe", "water", "fire", "payer", "qi", "ambient_qi",
+            "qi_gathering");
+    private static final String AMBIENT_SHORT = "ambient_qi";
     private static final List<String> LABELS = List.of("next", "actual", "phase", "heat", "missing");
     private static final double FULL_DEGREES = 100;
     private static final int LINE_STEP = 12;
@@ -88,6 +90,25 @@ final class FurnaceStatus {
                 && !concealed(view);
     }
 
+    private static final String WAIT = "WAIT:";
+    private static final String MISSING = "missing:";
+
+    /** 服务端给的工人状态：工序名，或「WAIT:原因」，缺料时原因带物品 ID。 */
+    static Component workerState(String worker) {
+        if (!worker.startsWith(WAIT)) {
+            return Component.translatable(KEY + "worker." + worker);
+        }
+        String reason = worker.substring(WAIT.length());
+        if (reason.equals(MISSING + "fuel")) {
+            return Component.translatable(KEY + "worker.wait.missing_fuel");
+        }
+        if (reason.startsWith(MISSING)) {
+            return Component.translatable(KEY + "worker.wait.missing",
+                    BrewNames.item(reason.substring(MISSING.length())).getHoverName());
+        }
+        return Component.translatable(KEY + "worker.wait." + reason);
+    }
+
     /** 「缺」这一行列出的名字，顺序照服务端给的；同一项只列一次。 */
     static List<Component> missing(FurnaceView view) {
         FurnaceClock clock = view.getClock();
@@ -129,18 +150,30 @@ final class FurnaceStatus {
         if (awaitingWorker(view)) {
             text(Component.translatable(KEY + "worker"), box.x(), box.width(), Glass.WARNING);
             y += LINE_STEP;
+        } else if (clock.hasWorker()) {
+            String worker = clock.getWorker();
+            boolean waiting = worker.startsWith(WAIT);
+            text(Component.translatable(KEY + "worker.label", workerState(worker)), box.x(), box.width(),
+                    waiting ? Glass.WARNING : Glass.TEXT);
+            y += LINE_STEP;
         }
         doses(mouse);
         heat();
         supplies();
         elapsed();
-        missed(clock).ifPresent(warning -> {
-            // 比例三时动作栏位于炉窗后面，用实底隔开手熬的逐秒进度和过窗提示。
-            graphics.fill(box.x(), y - 1, box.right(), y + font.lineHeight + 1, NOTICE_BACKGROUND);
-            text(warning, box.x(), box.width(), Glass.WARNING);
-            y += LINE_STEP;
-        });
+        missed(clock).ifPresent(this::notice);
+        if (clock.getMissingList().contains(AMBIENT_SHORT)) {
+            // 自动炉起熬前估出这片环境供不上一锅，等多久都未必起得来，单独一行说清楚。
+            notice(Component.translatable(KEY + AMBIENT_SHORT));
+        }
         missing();
+    }
+
+    private void notice(Component warning) {
+        // 比例三时动作栏位于炉窗后面，用实底隔开手熬的逐秒进度和提示。
+        graphics.fill(box.x(), y - 1, box.right(), y + font.lineHeight + 1, NOTICE_BACKGROUND);
+        text(warning, box.x(), box.width(), Glass.WARNING);
+        y += LINE_STEP;
     }
 
     private static Component phase(FurnaceClock clock) {

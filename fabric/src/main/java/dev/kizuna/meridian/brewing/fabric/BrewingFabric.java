@@ -1,5 +1,6 @@
 package dev.kizuna.meridian.brewing.fabric;
 
+import dev.kizuna.meridian.brewing.fabric.climb.ClimbCommand;
 import net.fabricmc.api.ModInitializer;
 
 /** 炼药 26.2 Fabric 注册入口；世界行为仍由宿主接口接入。 */
@@ -23,6 +24,7 @@ public final class BrewingFabric implements ModInitializer {
         HerbKnifeDraw.register();
         BrewingRuntime.register();
         BrewRecipeCommands.register();
+        ClimbCommand.register();
         BrewingDispensers.register();
         FurnacePatterns.register();
         BrewStructureMarkers.register();

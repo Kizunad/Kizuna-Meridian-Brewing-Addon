@@ -29,6 +29,7 @@ record FurnacePorts(ServerLevel level, FurnaceLayout layout, FurnaceBatch batch)
     private static final int BUCKET_WATER = 3;
     private static final long DAY_TICKS = 24_000L;
     private static final int HIGH_FIRE = 4;
+    private static final int WORKER_DROP_SETTLE = 60;
     private enum Port { KETTLE, FUEL, NONE }
 
     private record Exchange(int count, ItemStack output) {
@@ -136,6 +137,18 @@ record FurnacePorts(ServerLevel level, FurnaceLayout layout, FurnaceBatch batch)
         return Port.NONE;
     }
 
+    record Handoff(int count, ItemStack output) {}
+
+    /** 铜傀儡在锅沿上的交接（舀药），与玩家手持走同一笔交易。 */
+    Handoff kettle(ItemStack offered, BlockPos pos) {
+        Exchange trade = exchange(Port.KETTLE, offered, pos);
+        return new Handoff(trade.count(), trade.output());
+    }
+
+    private boolean automatic() {
+        return batch.vessel == dev.kizuna.meridian.brewing.server.VesselKind.AUTOMATIC_FURNACE;
+    }
+
     private Exchange exchange(Port port, ItemStack offered, BlockPos pos) {
         Exchange result;
         if (port == Port.FUEL) {
@@ -223,10 +236,21 @@ record FurnacePorts(ServerLevel level, FurnaceLayout layout, FurnaceBatch batch)
     }
 
     void tickSecond() {
+        if (automatic()) {
+            FurnaceWorkers.tend(this);
+            if (FurnaceWorkers.worker(this) == null) {
+                // 没有工人：自动时钟、扣料、扣燃料都停，只照常收玩家投下的东西。
+                batch.cauldron.attend(false);
+                batch.waiting = "message.meridian_brewing.furnace.worker";
+                receiveDrops();
+                return;
+            }
+        }
         int grade = grade();
         var heat = BrewStructure.built(BrewFireState.stoveHeatSource(batch.fire, grade));
         int rate = grade <= 1 ? grade : HIGH_FIRE;
-        boolean burnt = batch.burn(rate);
+        boolean fed = automatic() && FurnaceWorkers.feedFromHearth(batch, rate);
+        boolean burnt = batch.burn(rate) || fed;
         var state = batch.cauldron.state();
         if ((batch.active != null || batch.next != null) && state != BrewCauldronState.BREWING
                 && state != BrewCauldronState.EMPTY && state != BrewCauldronState.SCORCHED) {
@@ -250,6 +274,10 @@ record FurnacePorts(ServerLevel level, FurnaceLayout layout, FurnaceBatch batch)
         var box = bounds();
         for (ItemEntity drop : level.getEntitiesOfClass(ItemEntity.class, box)) {
             BlockPos pos = drop.blockPosition();
+            if (workerDrop(drop)) {
+                receiveWorkerDrop(drop, pos);
+                continue;
+            }
             if (!(drop.getOwner() instanceof ServerPlayer owner) || owner.isSpectator()
                     || !level.mayInteract(owner, pos)) {
                 continue;
@@ -263,6 +291,33 @@ record FurnacePorts(ServerLevel level, FurnaceLayout layout, FurnaceBatch batch)
             if (trade.count() > 0) {
                 finishDrop(drop, trade);
             }
+        }
+    }
+
+    private boolean workerDrop(ItemEntity drop) {
+        return batch.worker != null && drop.getOwner() != null && batch.worker.equals(drop.getOwner().getUUID());
+    }
+
+    private void receiveWorkerDrop(ItemEntity drop, BlockPos pos) {
+        // 工人抛进锅口的料由炉收下；空容器回锅沿备料格。没落进锅口或被拒的，停稳后放回备料格，不留在世界里。
+        Port port = dropPort(pos);
+        if (port == Port.KETTLE) {
+            Exchange trade = exchange(port, drop.getItem(), pos);
+            if (trade.count() > 0) {
+                ItemStack left = drop.getItem().copy();
+                left.shrink(trade.count());
+                FurnaceWorker.returnContainer(batch, trade.output());
+                if (left.isEmpty()) {
+                    drop.discard();
+                    return;
+                }
+                drop.setItem(left);
+            }
+        }
+        if (drop.onGround() || drop.getAge() > WORKER_DROP_SETTLE) {
+            batch.rimStock.add(drop.getItem().copy());
+            drop.discard();
+            changed();
         }
     }
 

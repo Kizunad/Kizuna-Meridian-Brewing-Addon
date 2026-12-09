@@ -38,7 +38,8 @@ public final class BrewQiTest {
         old.setProperty("kidney.ordinary", "1.0");
         List<String> missing = new ArrayList<>();
         BrewQiSettings settings = BrewQiSettings.read(old, (key, value) -> missing.add(key + "=" + value));
-        assertEquals(List.of("qi.enabled=true", "qi.cost_per_brew=6.0", "qi.grace_seconds=3.0"), missing);
+        assertEquals(List.of("qi.enabled=true", "qi.cost_per_brew=6.0", "qi.grace_seconds=3.0",
+                "qi.furnace_cost=12.0", "qi.furnace_draw_share=0.08", "qi.furnace_patience_seconds=900"), missing);
         assertEquals(6.0, settings.costPerBrew(), DELTA);
     }
 
@@ -62,6 +63,40 @@ public final class BrewQiTest {
         negativeGrace.setProperty("qi.cost_per_brew", "6.0");
         negativeGrace.setProperty("qi.grace_seconds", "-1");
         assertThrows(IllegalArgumentException.class, () -> BrewQiSettings.read(negativeGrace, (key, value) -> { }));
+    }
+
+    @Test
+    public void automaticFurnaceGathersSlowlyOnFlatLandAndFasterWhereQiIsDense() {
+        // 暂定数值：一锅 12 元，每秒取剩余速率的 8%。平地 0.65–0.76 元/秒蓄满约 3.3–3.9 分钟，速率翻倍时间减半。
+        BrewQiSettings settings = BrewQiSettings.read(defaults(), (key, value) -> {
+            throw new AssertionError("默认配置不该缺键：" + key);
+        });
+        double cost = settings.brewCost(VesselKind.AUTOMATIC_FURNACE);
+        assertTrue(cost < 6.0 * VesselKind.AUTOMATIC_FURNACE.qiCost());
+        for (double spare : new double[] {0.65, 0.76}) {
+            double seconds = cost / settings.furnaceRequest(spare, cost);
+            assertTrue("平地蓄一锅 " + seconds + " 秒", seconds >= 150 && seconds <= 270);
+            assertTrue(settings.furnaceCanGather(cost, settings.furnaceRequest(spare, cost)));
+        }
+        double flat = cost / settings.furnaceRequest(0.7, cost);
+        double dense = cost / settings.furnaceRequest(1.4, cost);
+        assertEquals(flat / 2, dense, 1e-6);
+        assertEquals(0.5, settings.furnaceRequest(100, 0.5), DELTA);
+        assertEquals(0, settings.furnaceRequest(-1, cost), DELTA);
+        assertFalse(settings.furnaceCanGather(cost, 0));
+        assertFalse(settings.furnaceCanGather(cost, settings.furnaceRequest(0.1, cost)));
+        assertTrue(settings.furnaceCanGather(0, 0));
+    }
+
+    @Test
+    public void invalidFurnaceGatheringConfig() {
+        for (String[] entry : new String[][] {{"qi.furnace_cost", "-1"}, {"qi.furnace_draw_share", "0"},
+                {"qi.furnace_draw_share", "1.5"}, {"qi.furnace_patience_seconds", "0"}}) {
+            var properties = defaults();
+            properties.setProperty(entry[0], entry[1]);
+            assertThrows(entry[0], IllegalArgumentException.class,
+                    () -> BrewQiSettings.read(properties, (key, value) -> { }));
+        }
     }
 
     @Test

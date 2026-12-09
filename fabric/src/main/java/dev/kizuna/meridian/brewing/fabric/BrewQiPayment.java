@@ -25,7 +25,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * 熬药耗真元：起熬前估一次够不够，熬制时每推进一秒付总数的 1/30，先取釜所在区域的环境真元，
+ * 熬药耗真元。三级自动炉先蓄元（见 {@link #gather}），蓄满才起熬。其余的釜：起熬前估一次够不够，熬制时每推进一秒付总数的 1/30，先取釜所在区域的环境真元，
  * 不够的部分从施法者已开经脉里扣；两边都付不满就记欠付，欠付超过宽限才断锅。取用和扣下的真元都散回环境（取用的由 Human 放回原区域，
  * 自身扣的作为活动释放进环境账）。以后的密度、来源门槛都接在这里。
  */
@@ -49,6 +49,33 @@ final class BrewQiPayment {
         return BrewQiTally.start(settings.brewCost(vessel), settings.graceSeconds());
     }
 
+    /** 自动炉蓄元一秒的结果：这一秒取到多少，照这速度还差的能不能在耐心秒数内蓄满。 */
+    record Gathering(double drawn, boolean patient) {}
+
+    /** 自动炉一锅要蓄多少；关掉耗元时为零。 */
+    static double furnaceCost() {
+        return settings.brewCost(VesselKind.AUTOMATIC_FURNACE);
+    }
+
+    static Gathering gather(String drawId, Level level, BlockPos pos, double reserve) {
+        // 自动炉起熬前蓄元：每秒向区域要剩余吸收速率的一小份，蓄满一锅为止。浓的地方速率高、蓄得快；
+        // 取到的按这一秒的速度估还要多久，太久（或取不到）就告诉炉窗这里太稀薄，但照样接着蓄。
+        double need = furnaceCost() - reserve;
+        if (need <= TOLERANCE) {
+            return new Gathering(0, true);
+        }
+        double spare = BrewEnvironment.region(level, pos).map(RegionView::getSpareAbsorptionPerSecond).orElse(0.0);
+        double request = settings.furnaceRequest(spare, need);
+        double drawn = request <= TOLERANCE ? 0 : BrewEnvironment.draw(drawId, level, pos, request).totalQi();
+        return new Gathering(drawn, settings.furnaceCanGather(need - drawn, drawn));
+    }
+
+    static BrewQiTally prepaidTally(double reserve) {
+        // 自动炉蓄满后起熬：这锅的账开出来就是付清的，熬制每秒不再向区域要。
+        double total = furnaceCost();
+        return new BrewQiTally(total, settings.graceSeconds(), 0, Math.min(total, reserve), 0);
+    }
+
     static Optional<BrewText> startProblem(ServerPlayer caster, Level level, BlockPos pos, VesselKind vessel) {
         // 估环境这三十秒最多能给多少（剩余速率乘熬制秒数，不超过区域库存），加上自身已开经脉的余额；
         // 加起来不够这锅就不起熬。估算不算之后才来吐纳的身体，所以中途仍可能不够。
@@ -57,7 +84,7 @@ final class BrewQiPayment {
             return Optional.empty();
         }
         double ambient = ambientEstimate(level, pos);
-        double self = selfBalance(caster);
+        double self = caster == null ? 0 : selfBalance(caster);
         if (ambient + self + TOLERANCE >= total) {
             return Optional.empty();
         }
@@ -74,7 +101,7 @@ final class BrewQiPayment {
         }
         double ambient = BrewEnvironment.draw(drawId, level, pos, payment).totalQi();
         double need = payment - ambient;
-        if (need <= TOLERANCE) {
+        if (need <= TOLERANCE || caster == null) {
             return tally.pay(ambient, 0);
         }
         return tally.pay(ambient, paySelf(caster, need));

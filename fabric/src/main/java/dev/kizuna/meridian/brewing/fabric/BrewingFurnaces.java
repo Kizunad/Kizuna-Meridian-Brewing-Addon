@@ -137,9 +137,15 @@ final class BrewingFurnaces {
             }
             var layout = new FurnaceLayout(current.orElseThrow(), site.anchor(), site.mirror(), site.rotation());
             switch (layout.check(level).status()) {
-                case BROKEN -> register.forget(site.anchor());
-                case FORMED -> FurnacePorts.of(level, layout).tickSecond();
-                case UNLOADED -> { }
+                case BROKEN -> {
+                    register.forget(site.anchor());
+                    FurnaceWorkers.formed(level, layout, false);
+                }
+                case FORMED -> {
+                    FurnaceWorkers.formed(level, layout, true);
+                    FurnacePorts.of(level, layout).tickSecond();
+                }
+                case UNLOADED -> FurnaceWorkers.formed(level, layout, false);
             }
         }
     }

@@ -95,6 +95,12 @@ final class FurnaceReadout {
         if (!batch.waiting.isEmpty()) {
             clock.addMissing(batch.waiting);
         }
+        if (ports instanceof FurnacePorts furnace) {
+            var worker = FurnaceWorkers.worker(furnace);
+            if (worker != null) {
+                clock.setWorker(FurnaceWorker.of(worker).status());
+            }
+        }
         boolean rawBatch = batch.active == null && pot.state() == BrewCauldronState.RAW;
         boolean abandonedBatch = batch.active != null
                 && (pot.state() == BrewCauldronState.RAW || pot.state() == BrewCauldronState.BREWING)

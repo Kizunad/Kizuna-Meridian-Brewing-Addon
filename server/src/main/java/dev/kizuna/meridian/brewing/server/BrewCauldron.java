@@ -37,6 +37,7 @@ public final class BrewCauldron {
     private double heatPhaseSeconds;
     private int scorchCount;
     private int remainingBottles;
+    private boolean attended;
     private CopperCauldronState copperState =
             new CopperCauldronState(CopperOxidation.UNAFFECTED, false);
 
@@ -74,6 +75,15 @@ public final class BrewCauldron {
 
     public double brewElapsedSeconds() {
         return brewElapsedSeconds;
+    }
+
+    /** 自动锅炉要有铜傀儡守在锅沿才起熬；宿主每秒按工人实况写入，不存档。 */
+    public void attend(boolean present) {
+        attended = present;
+    }
+
+    public boolean attended() {
+        return attended;
     }
 
     public int scorchCount() {
@@ -268,7 +278,7 @@ public final class BrewCauldron {
         if (missingIngredients.isPresent()) {
             return missingIngredients;
         }
-        if (vessel == VesselKind.AUTOMATIC_FURNACE) {
+        if (vessel == VesselKind.AUTOMATIC_FURNACE && !attended) {
             return Optional.of(BrewText.message("furnace.worker"));
         }
         return structure.problemFor(recipe.kind(), recipe.fireKind());

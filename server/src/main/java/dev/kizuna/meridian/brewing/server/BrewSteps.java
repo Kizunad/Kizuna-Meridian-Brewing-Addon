@@ -70,7 +70,7 @@ public final class BrewSteps {
         };
     }
 
-    private static int steadyGrade(HeatBand band) {
+    public static int steadyGrade(HeatBand band) {
         // 在炉座的真实平衡温度中取最靠近目标带中心的档位。
         double middle = (band.minimumDegrees() + band.maximumDegrees()) / 2;
         double closest = Double.POSITIVE_INFINITY;

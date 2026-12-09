@@ -17,6 +17,8 @@
     "WitchHutChestMixin",
     "StructureTemplateAccessor",
     "PlayerElixirToxinMixin",
-    "LivingEntityElixirToxinMixin"
+    "LivingEntityElixirToxinMixin",
+    "CopperGolemWorkMixin",
+    "TransportSkipsFurnaceInputMixin"
   ]
 }

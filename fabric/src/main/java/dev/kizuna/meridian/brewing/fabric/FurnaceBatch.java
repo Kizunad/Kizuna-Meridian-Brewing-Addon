@@ -15,6 +15,7 @@ import dev.kizuna.meridian.brewing.server.BrewUse;
 import dev.kizuna.meridian.brewing.server.FireKind;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,10 +38,20 @@ final class FurnaceBatch {
     long version;
     long batchNumber;
     BrewQiTally tally;
+    /** 三级炉：起熬前蓄下的环境真元（元），蓄满一锅才起熬，起熬时整份转进这锅的账。换锅、退单不清，留给下一锅。 */
+    double qiReserve;
+    /** 三级炉：最近一秒蓄元估出这片地方太稀薄，蓄满一锅要等太久。不存盘，下一秒蓄元时重估。 */
+    boolean ambientThin;
     FireKind fire;
     int fireLimit = BrewFireState.MAX_LEVEL;
     String waiting = "";
     final List<ItemStack> refundable = new ArrayList<>();
+    /** 三级炉：铜傀儡送到炉底、还没添进火里的燃料，原物保存。 */
+    final List<ItemStack> hearthStock = new ArrayList<>();
+    /** 三级炉：铜傀儡送上锅沿备料格的药材和空瓶。备料不算已下药，原物保存。 */
+    final List<ItemStack> rimStock = new ArrayList<>();
+    /** 三级炉登记的铜傀儡；空表示没有工人。 */
+    UUID worker;
 
     boolean allows(BrewKind kind) {
         return vessel != VesselKind.AUTOMATIC_FURNACE || !kind.elixir();
@@ -166,6 +177,7 @@ final class FurnaceBatch {
 
     boolean empty() {
         return fuelSeconds == 0 && version == 0 && fireLimit == BrewFireState.MAX_LEVEL
+                && worker == null && hearthStock.isEmpty() && rimStock.isEmpty()
                 && fire == defaultFire()
                 && cauldron.state() == BrewCauldronState.EMPTY;
     }
@@ -177,12 +189,18 @@ final class FurnaceBatch {
         output.putString("fire_kind", fire.name());
         output.putInt("fire_limit", fireLimit);
         writeOrders(output);
+        if (worker != null) {
+            output.putString("worker", worker.toString());
+        }
         return output.buildResult();
     }
 
     void writeOrders(ValueOutput output) {
         output.putLong("order_version", version);
         output.putLong("batch_number", batchNumber);
+        if (qiReserve > 0) {
+            output.putDouble("qi_reserve", qiReserve);
+        }
         if (next != null) {
             next.write(output.child("next"));
         }
@@ -206,11 +224,13 @@ final class FurnaceBatch {
         fire = FireKind.valueOf(input.getStringOr("fire_kind", defaultFire().name()));
         fireLimit = input.getIntOr("fire_limit", BrewFireState.MAX_LEVEL);
         readOrders(input);
+        worker = input.getString("worker").map(UUID::fromString).orElse(null);
     }
 
     void readOrders(ValueInput input) {
         version = input.getLongOr("order_version", 0L);
         batchNumber = input.getLongOr("batch_number", 0L);
+        qiReserve = input.getDoubleOr("qi_reserve", 0);
         next = input.child("next").map(FurnaceOrder::read).orElse(null);
         active = input.child("active").map(FurnaceOrder::read).orElse(null);
         tally = input.child("qi").map(qi -> new BrewQiTally(qi.getDoubleOr("total", 0),
