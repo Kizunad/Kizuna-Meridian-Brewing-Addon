@@ -36,6 +36,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Witch;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** 行药诀与熬药的动作和药色粒子：目录表现对上 PA 剪辑，起手开播、收势结束停，药用出去那一刻冒这种药的本色。 */
 public final class WitchPresentationGameTest {
@@ -53,7 +55,6 @@ public final class WitchPresentationGameTest {
     private static final int WITCH_TECHNIQUES = 5;
     private static final String BREW = "meridian_brewing:brew";
     private static final String BREW_CLIP = "witch_brew";
-    private static final String FEED_CLIP = "witch_brew_feed_off";
     private static final String FLING_CLIP = "witch_fling_seed";
     private static final List<Boolean> PLAYED = List.of(Boolean.TRUE);
     private static final List<Boolean> NEVER_SENT = List.of();
@@ -88,8 +89,19 @@ public final class WitchPresentationGameTest {
         List<String> brewClips = clips(context, brew);
         context.assertTrue(brewClips.equals(List.of(BREW_CLIP)), "熬药式挂的剪辑不符：" + brewClips);
         assertLength(context, brew, BREW_CLIP, clip(animations, BREW_CLIP));
-        JsonObject feed = clip(animations, FEED_CLIP);
-        context.assertTrue("false".equals(feed.get("loop").getAsString()), "副手下料动作不该循环");
+        for (var motion : BrewCastAnimations.OffHandMotion.values()) {
+            JsonObject offHand = clip(animations, motion.action.id());
+            context.assertTrue("false".equals(offHand.get("loop").getAsString()), "副手动作不该循环：" + motion);
+        }
+        // 用之前按手里的东西挑：水桶、水瓶是倒，锹是拨灰，能烧的是加炭，其余是下料。
+        context.assertTrue(BrewCastAnimations.offHandMotion(new ItemStack(Items.WATER_BUCKET))
+                == BrewCastAnimations.OffHandMotion.POUR, "水桶该是倒水");
+        context.assertTrue(BrewCastAnimations.offHandMotion(new ItemStack(Items.IRON_SHOVEL))
+                == BrewCastAnimations.OffHandMotion.RAKE, "锹该是拨灰");
+        context.assertTrue(BrewCastAnimations.offHandMotion(new ItemStack(Items.COAL))
+                == BrewCastAnimations.OffHandMotion.STOKE, "煤该是加炭");
+        context.assertTrue(BrewCastAnimations.offHandMotion(new ItemStack(Items.PRISMARINE_SHARD))
+                == BrewCastAnimations.OffHandMotion.FEED, "药材该是下料");
         context.succeed();
     }
 

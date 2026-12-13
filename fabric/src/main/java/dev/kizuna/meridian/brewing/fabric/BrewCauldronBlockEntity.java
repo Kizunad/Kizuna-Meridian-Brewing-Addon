@@ -168,9 +168,10 @@ public final class BrewCauldronBlockEntity extends BlockEntity implements Worldl
             BrewTexts.sendOverlay(player, result.message());
             return InteractionResult.SUCCESS;
         }
+        var motion = BrewCastAnimations.offHandMotion(stack);
         applyAcceptedUse(player, hand, stack);
         if (controlledByCaster && player instanceof ServerPlayer caster) {
-            BrewCastAnimations.feedOffHand(caster);
+            BrewCastAnimations.offHand(caster, motion);
         }
         BrewTexts.sendOverlay(player, result.message());
         setChanged();

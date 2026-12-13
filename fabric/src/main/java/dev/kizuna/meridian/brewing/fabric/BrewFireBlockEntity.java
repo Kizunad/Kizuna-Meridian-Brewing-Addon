@@ -74,7 +74,7 @@ public final class BrewFireBlockEntity extends BlockEntity implements WorldlyCon
     }
 
     public InteractionResult use(Player player, InteractionHand hand) {
-        // 活动熬药先走受限副手入口，成功一次叠一段副手下料动作；普通交互只在规则接受后消费物品。
+        // 活动熬药先走受限副手入口，成功一次按手里的东西叠一段副手动作（加炭、铲灰、浇水）；普通交互只在规则接受后消费物品。
         if (level == null || level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
@@ -82,12 +82,13 @@ public final class BrewFireBlockEntity extends BlockEntity implements WorldlyCon
             return InteractionResult.FAIL;
         }
         if (player instanceof ServerPlayer serverPlayer) {
+            var motion = BrewCastAnimations.offHandMotion(player.getItemInHand(hand));
             Optional<BrewActionResult> techniqueResult = BrewingRuntime.tryTechniqueFire(
                     serverPlayer, hand, worldPosition);
             if (techniqueResult.isPresent()) {
                 BrewActionResult result = techniqueResult.orElseThrow();
                 if (result.accepted()) {
-                    BrewCastAnimations.feedOffHand(serverPlayer);
+                    BrewCastAnimations.offHand(serverPlayer, motion);
                 } else {
                     BrewTexts.sendOverlay(player, result.message());
                 }

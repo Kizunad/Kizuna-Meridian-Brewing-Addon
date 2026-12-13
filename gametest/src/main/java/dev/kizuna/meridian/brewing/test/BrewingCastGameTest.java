@@ -68,9 +68,9 @@ public final class BrewingCastGameTest {
     private static final String PROGRESS_LINE_KEY = MESSAGE + "progress.remaining";
     private static final double QI_DELTA = 1e-6;
     private static final String BREW_CLIP = "witch_brew";
-    private static final String FEED_CLIP = "witch_brew_feed_off";
-    // 副手往釜里投一次料、给火加一次炭、拨一次灰，三下都成功。
-    private static final long OFF_HAND_FEEDS = 3;
+    // 副手往釜里投一次料、给火加一次炭、拨一次灰，三下都成功，各叠自己那段左臂动作。
+    private static final List<String> OFF_HAND_CLIPS = List.of(
+            "witch_brew_feed_off", "witch_brew_stoke_off", "witch_brew_rake_off");
 
     @GameTest(maxTicks = SHORT_TIMEOUT, structure = BrewSites.LV2_SITE)
     public void realCastRejectsMissingFireWithReason(GameTestHelper context) {
@@ -104,11 +104,13 @@ public final class BrewingCastGameTest {
             fixture.player().setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
         });
         context.runAfterDelay(BREWED_TICK, () -> {
-            // 假玩家下一 tick 开头才把收到的包记下来，副手三下叠的下料动作到这时一定都进了记录。
-            long feeds = BrewingTestPlayers.playsAndStops(fixture.player(), FEED_CLIP).stream()
-                    .filter(Boolean.TRUE::equals)
-                    .count();
-            context.assertTrue(feeds == OFF_HAND_FEEDS, "副手每成功一下该叠一段下料动作：" + feeds);
+            // 假玩家下一 tick 开头才把收到的包记下来，副手三下叠的动作到这时一定都进了记录：下料、加炭、拨灰各一段。
+            for (String clip : OFF_HAND_CLIPS) {
+                long plays = BrewingTestPlayers.playsAndStops(fixture.player(), clip).stream()
+                        .filter(Boolean.TRUE::equals)
+                        .count();
+                context.assertTrue(plays == 1, "副手这一下该叠一段 " + clip + "：" + plays);
+            }
             context.assertTrue(fixture.cauldron().cauldron().state() == BrewCauldronState.BREWED,
                     "31 秒时巫釜没有熬成");
             context.assertTrue(fixture.cauldron().cauldron().brewElapsedSeconds() == BrewCauldron.BREW_SECONDS,
