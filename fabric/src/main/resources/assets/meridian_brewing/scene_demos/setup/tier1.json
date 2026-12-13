@@ -1,0 +1,268 @@
+{
+  "title": "screen.meridian_brewing.demo.build.tier1",
+  "camera": {
+    "yaw": 35,
+    "pitch": 30
+  },
+  "structures": [
+    {
+      "id": "furnace",
+      "template": "meridian_brewing:cauldron-v2-lv1"
+    }
+  ],
+  "steps": [
+    {
+      "text": "screen.meridian_brewing.demo.build.base",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "build",
+          "structure": "furnace",
+          "layers": [
+            0,
+            0
+          ],
+          "to": 0.8
+        }
+      ]
+    },
+    {
+      "text": "screen.meridian_brewing.demo.build.hearth",
+      "detail": "screen.meridian_brewing.demo.build.hearth.campfire",
+      "ticks": 60,
+      "actions": [
+        {
+          "do": "build",
+          "structure": "furnace",
+          "layers": [
+            1,
+            2
+          ],
+          "to": 0.7
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            2,
+            4,
+            2,
+            2,
+            4
+          ],
+          "tone": "note",
+          "from": 0.7,
+          "label": "screen.meridian_brewing.demo.build.label.campfire"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            4,
+            2,
+            4,
+            4,
+            2,
+            4
+          ],
+          "tone": "note",
+          "from": 0.7
+        }
+      ]
+    },
+    {
+      "text": "screen.meridian_brewing.demo.build.deck",
+      "ticks": 40,
+      "actions": [
+        {
+          "do": "build",
+          "structure": "furnace",
+          "layers": [
+            3,
+            3
+          ],
+          "to": 0.8
+        }
+      ]
+    },
+    {
+      "text": "screen.meridian_brewing.demo.build.bottom",
+      "detail": "screen.meridian_brewing.demo.build.bottom.detail",
+      "ticks": 70,
+      "actions": [
+        {
+          "do": "build",
+          "structure": "furnace",
+          "layers": [
+            4,
+            5
+          ],
+          "to": 0.7
+        },
+        {
+          "do": "highlight",
+          "box": [
+            1,
+            5,
+            3,
+            5,
+            5,
+            5
+          ],
+          "tone": "note",
+          "label": "screen.meridian_brewing.demo.build.label.bottom",
+          "from": 0.7
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            5,
+            2,
+            4,
+            5,
+            2
+          ],
+          "tone": "note",
+          "from": 0.7
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            5,
+            6,
+            4,
+            5,
+            6
+          ],
+          "tone": "note",
+          "from": 0.7
+        }
+      ]
+    },
+    {
+      "text": "screen.meridian_brewing.demo.build.wall",
+      "detail": "screen.meridian_brewing.demo.build.wall.detail",
+      "ticks": 60,
+      "actions": [
+        {
+          "do": "build",
+          "structure": "furnace",
+          "layers": [
+            6,
+            6
+          ],
+          "to": 0.7
+        },
+        {
+          "do": "highlight",
+          "box": [
+            1,
+            6,
+            3,
+            5,
+            6,
+            5
+          ],
+          "tone": "place",
+          "label": "screen.meridian_brewing.demo.build.label.liquid",
+          "from": 0.7
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            6,
+            2,
+            4,
+            6,
+            2
+          ],
+          "tone": "place",
+          "from": 0.7
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            6,
+            6,
+            4,
+            6,
+            6
+          ],
+          "tone": "place",
+          "from": 0.7
+        }
+      ]
+    },
+    {
+      "text": "screen.meridian_brewing.demo.build.rim",
+      "detail": "screen.meridian_brewing.demo.build.rim.detail",
+      "ticks": 60,
+      "actions": [
+        {
+          "do": "build",
+          "structure": "furnace",
+          "layers": [
+            7,
+            7
+          ],
+          "to": 0.7
+        },
+        {
+          "do": "highlight",
+          "box": [
+            1,
+            7,
+            3,
+            5,
+            7,
+            5
+          ],
+          "tone": "place",
+          "label": "screen.meridian_brewing.demo.build.label.feed",
+          "from": 0.7
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            7,
+            2,
+            4,
+            7,
+            2
+          ],
+          "tone": "place",
+          "from": 0.7
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            7,
+            6,
+            4,
+            7,
+            6
+          ],
+          "tone": "place",
+          "from": 0.7
+        }
+      ]
+    },
+    {
+      "text": "screen.meridian_brewing.demo.build.done",
+      "detail": "screen.meridian_brewing.demo.build.done.detail",
+      "ticks": 80,
+      "actions": [
+        {
+          "do": "camera",
+          "yaw": 395,
+          "pitch": 30
+        }
+      ]
+    }
+  ]
+}

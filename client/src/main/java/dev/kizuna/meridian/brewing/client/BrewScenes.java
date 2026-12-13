@@ -49,10 +49,8 @@ final class BrewScenes {
             Glass.DIM, Glass.ACCENT, Glass.HOVER, Glass.SELECTED, LABEL_BACK, Glass.TEXT);
     /** 炼法示范里每一步演多少刻；模板里各步都按这个长度写。 */
     static final int STEP_TICKS = 50;
-    static final int TIERS = 3;
+    static final int TIERS = BrewSceneFiles.TIERS;
     private static final String KEY = BrewNames.SCREEN + "demo.build.";
-    private static final Identifier FURNACE_STEPS = BrewingClient.id("brew/furnace");
-    private static final Identifier CAULDRON_STEPS = BrewingClient.id("brew/cauldron");
     /** 手熬模板里 pose 动作的 driver 写这个名字；带上模组名，免得和别的模组登记的撞名。 */
     private static final String POSE_DRIVER = BrewingClient.MOD_ID + ":player_animation";
     private static final String ITEM = "$item";
@@ -94,7 +92,8 @@ final class BrewScenes {
      * @param sentences 每一步的整句话，和 timeline 的步骤一一对应
      */
     static SceneScript steps(BrewTimeline timeline, List<Component> sentences) {
-        Optional<SceneDocument> template = SceneLibrary.find(portable(timeline) ? CAULDRON_STEPS : FURNACE_STEPS);
+        Optional<SceneDocument> template = SceneLibrary.find(
+                portable(timeline) ? BrewSceneFiles.CAULDRON_STEPS : BrewSceneFiles.FURNACE_STEPS);
         List<Step> steps = new ArrayList<>();
         List<Component> captions = new ArrayList<>();
         Map<String, ItemStack> items = new HashMap<>();
@@ -144,7 +143,7 @@ final class BrewScenes {
 
     /** 某一阶药炉的搭法；这一阶的示范没读到时为空。 */
     static Optional<SceneScript> build(int tier) {
-        return SceneLibrary.find(BrewingClient.id("build/tier" + tier)).map(SceneScript::of);
+        return SceneLibrary.find(BrewSceneFiles.setup(tier)).map(SceneScript::of);
     }
 
     /** 没成形的药炉：整座炉按图样画出来，不对的格子套红框，可以逐层看。 */

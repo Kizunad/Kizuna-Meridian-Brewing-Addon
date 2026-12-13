@@ -27,6 +27,9 @@ dependencies {
     compileOnly project(':server')
     compileOnly 'dev.kizuna.meridian:fabric'
     testImplementation libs.junit4
+    // 示范文件的单测从类路径读打包后的资源，并用界面框架的解析器核对。
+    testImplementation 'dev.kizuna.inventoryui:kizuna-inventory-ui-framework'
+    testRuntimeOnly project(':fabric')
 }
 test {
     useJUnit()

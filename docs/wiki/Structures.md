@@ -27,7 +27,7 @@ clear 是额外气泡和箱盖净空，hearth 限制炉膛多出来的营火。�
 
 | 文件 | 内容 |
 |---|---|
-| `build/tier1.json`、`tier2.json`、`tier3.json` | 三种药炉的搭法，直接读 `data/meridian_brewing/structure/` 的结构模板逐层搭 |
+| `setup/tier1.json`、`tier2.json`、`tier3.json` | 三种药炉的搭法，直接读 `data/meridian_brewing/structure/` 的结构模板逐层搭 |
 | `brew/furnace.json` | 药炉的炼法模板：每种操作（`water`、`primary`、`start`、`collect`……）一个带名字的步骤 |
 | `brew/cauldron.json` | 手熬（巫釜坐在铁炉座上）的炼法模板，步骤名相同。场景里多一个人：右手木棍、左手拿这一步的料，起熬以后几步摆熬药式（`pose` 的 `driver` 写 `meridian_brewing:player_animation`，由 `BrewScenes.register` 接到 Kizuna Players Animation） |
 

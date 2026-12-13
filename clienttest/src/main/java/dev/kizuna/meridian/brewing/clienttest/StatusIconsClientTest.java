@@ -5,8 +5,10 @@ import dev.kizuna.backpack3d.protocol.StackCodec;
 import dev.kizuna.backpack3d.protocol.pb.VolumeProtocol.Mount;
 import dev.kizuna.backpack3d.protocol.pb.VolumeProtocol.WornContainer;
 import dev.kizuna.backpack3d.server.PlayerAccount;
+import dev.kizuna.backpack3d.client.BagView;
 import dev.kizuna.bs3d.vanilla.client.StationHost;
 import dev.kizuna.bs3d.vanilla.client.StationPanel;
+import dev.kizuna.bs3d.vanilla.client.VanillaClient;
 import dev.kizuna.inventoryui.client.status.StatusIcons;
 import dev.kizuna.inventoryui.client.status.StatusLayout;
 import dev.kizuna.inventoryui.status.StatusArrangement;
@@ -124,15 +126,22 @@ public final class StatusIconsClientTest implements FabricClientGameTest {
     }
 
     private void chest(ClientGameTestContext context, Stage stage) {
-        // 箱子打开：同样让开；鼠标放到一个没合并的格子上，出名字和时间。
+        // 箱子打开时右侧画着随身容器栏，854×480 下只剩顶上一排格位，效果多时全是合并格。
         stage.place(CHEST, "minecraft:chest");
         stage.look(stage.at(CHEST_EYE), stage.center(CHEST));
         stage.settle();
         stage.use();
         context.waitForScreen(ContainerScreen.class);
-        context.getInput().setCursorPos(0, 0);
-        stage.settle();
+        besideColumn(context, stage, "chest");
         stage.shoot("status_6_chest");
+        StatusIcons.Layout crowded = layout(context, "chest_crowded");
+        hover(context, crowded, firstMerged(crowded));
+        stage.settle();
+        stage.shoot("status_6b_chest_hover_merged");
+        // 鼠标放到一个没合并的格子上出名字和时间：格位放得下的数量才有单个格，换成两个效果再看。
+        context.getInput().setCursorPos(0, 0);
+        stage.command("effect clear @a");
+        give(stage, List.of("minecraft:speed", "minecraft:night_vision"));
         StatusIcons.Layout layout = layout(context, "chest");
         apart(layout);
         hover(context, layout, firstSingle(layout));
@@ -152,6 +161,9 @@ public final class StatusIconsClientTest implements FabricClientGameTest {
     private void bs3dInventory(ClientGameTestContext context, Stage stage) {
         // 同 smoke 在隔离世界穿戴真实容器，再通过页面已有入口展开内景。
         String bag = wearBag(stage);
+        simpleColumn(context, stage);
+        // 手动内景只在完整视图里有：简化视图是默认值，右侧的随身容器栏会立刻收掉手动打开的内景。
+        bagView(context, BagView.VOLUME);
         context.getInput().pressKey(options -> options.keyInventory);
         context.waitForScreen(InventoryScreen.class);
         context.waitFor(client -> stationPanel(client.gui.screen()).enabled(),
@@ -173,6 +185,32 @@ public final class StatusIconsClientTest implements FabricClientGameTest {
         apart(opened);
         stage.shoot("status_9_bs3d_interior");
         context.setScreen(() -> null);
+        bagView(context, BagView.SIMPLE);
+    }
+
+    private void simpleColumn(ClientGameTestContext context, Stage stage) {
+        // 默认视图也要让开：右侧画着随身容器栏时，状态图标不能压在栏上。
+        context.getInput().pressKey(options -> options.keyInventory);
+        context.waitForScreen(InventoryScreen.class);
+        besideColumn(context, stage, "bs3d_simple");
+        context.setScreen(() -> null);
+        context.waitTicks(1);
+    }
+
+    private void besideColumn(ClientGameTestContext context, Stage stage, String step) {
+        context.waitFor(client -> stationPanel(client.gui.screen()).simpleShown(), PANEL_READY_TICKS);
+        context.getInput().setCursorPos(0, 0);
+        stage.settle();
+        StatusIcons.Layout layout = layout(context, step);
+        List<StatusLayout.Area> blockers = context.computeOnClient(
+                client -> stationPanel(client.gui.screen()).statusBlockers());
+        check(blockers.size() > 1, "随身容器栏没有占住右侧");
+        blockers.forEach(area -> apartFrom(layout, area, "状态图标压到了 BS3D 的随身容器栏"));
+        apart(layout);
+    }
+
+    private static void bagView(ClientGameTestContext context, BagView view) {
+        context.runOnClient(client -> VanillaClient.instance().volume().bagView(view));
     }
 
     private static String wearBag(Stage stage) {
