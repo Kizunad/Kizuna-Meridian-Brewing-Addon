@@ -85,7 +85,7 @@ final class BrewElixirs {
         return active.getAmplifier() + 1;
     }
 
-    /** 火行丹毒（内焦）让饥饿消耗变成几倍；没有丹毒是 1。 */
+    /** 火行丹毒（内热）让饥饿消耗变成几倍；没有丹毒是 1。 */
     static float exhaustionMultiplier(LivingEntity entity) {
         // 没有火毒时读表返回原消耗。
         int level = level(entity, BrewingEffects.status(BrewKind.FIRE_ELIXIR));

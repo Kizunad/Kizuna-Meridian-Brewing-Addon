@@ -98,7 +98,7 @@ public final class ElixirClientTest implements FabricClientGameTest {
                 after - before));
         if (Math.abs(after - before - expected) > DOSE_TOLERANCE) {
             write();
-            throw new AssertionError(kind.path() + " 这一瓶应得 " + expected + " 元，实际 " + (after - before));
+            throw new AssertionError(kind.path() + " 这一瓶应得 " + expected + " 真元，实际 " + (after - before));
         }
     }
 

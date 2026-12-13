@@ -193,7 +193,7 @@ public final class BrewingRuntime {
         }
         ServerPlayer player = player(event.entityUuid());
         if (player == null) {
-            return EffectHandling.rejected("熬药式施放者不在当前服务器");
+            return EffectHandling.rejected("找不到施放熬药式的玩家");
         }
         BrewEffectKey effectKey = effectKey(event.intent(), event.entityUuid());
         if (alreadyHandled(effectKey)) {
@@ -205,7 +205,7 @@ public final class BrewingRuntime {
         }
         BlockTarget target = target(player, work);
         if (target == null) {
-            return interrupt(event.entityUuid(), event.intent().getCastId(), "视线没有命中声明的巫釜");
+            return interrupt(event.entityUuid(), event.intent().getCastId(), "没有瞄准药釜");
         }
         BrewCastKey castKey = new BrewCastKey(event.entityUuid(), event.intent().getCastId());
         ActiveBrew active = activeBrews.get(castKey);
@@ -220,10 +220,10 @@ public final class BrewingRuntime {
                                                ActiveBrew active) {
         // 后续周期必须继续使用同一目标，并把推进结果写回方块实体。
         if (!active.sameTarget(target)) {
-            return interrupt(castKey, "熬药式目标巫釜已经改变");
+            return interrupt(castKey, "目标药釜已更换，无法继续");
         }
         if (!(target.level().getBlockEntity(target.pos()) instanceof BrewCauldronBlockEntity cauldron)) {
-            return interrupt(castKey, "目标方块没有巫釜方块实体");
+            return interrupt(castKey, "瞄准的方块不是药釜");
         }
         BrewActionResult result = cauldron.advanceTechniqueBrew(player, active.drawId(step.key()));
         if (!result.accepted()) {
@@ -241,7 +241,7 @@ public final class BrewingRuntime {
                                             ServerPlayer player, BrewStep step) {
         // 起手由方块实体校验结构、火种、药材和权限，拒绝原因直接回到功法服务。
         if (!(target.level().getBlockEntity(target.pos()) instanceof BrewCauldronBlockEntity cauldron)) {
-            return EffectHandling.rejected("目标方块没有巫釜方块实体");
+            return EffectHandling.rejected("瞄准的方块不是药釜");
         }
         BrewActionResult result = cauldron.startBrew(player);
         if (!result.accepted()) {
@@ -277,7 +277,7 @@ public final class BrewingRuntime {
         }
         ServerPlayer player = player(event.entityUuid());
         if (player == null) {
-            return EffectHandling.rejected("用药式施放者不在当前服务器");
+            return EffectHandling.rejected("找不到施放用药式的玩家");
         }
         BrewEffectKey effectKey = effectKey(event.intent(), event.entityUuid());
         if (alreadyHandled(effectKey)) {
@@ -285,22 +285,22 @@ public final class BrewingRuntime {
         }
         InteractionHand hand = interactionHand(event.intent().getSelectedHand());
         if (hand == null) {
-            return EffectHandling.rejected("用药式没有声明施放手");
+            return EffectHandling.rejected("无法确定施放使用的手");
         }
         ItemStack stack = player.getItemInHand(hand);
         BrewAction brew = resolveBrewAction(stack, event.heldItems(), hand);
         if (brew == null) {
-            return EffectHandling.rejected("持物不是可识别的巫药");
+            return EffectHandling.rejected("手里拿的不是可用的药剂");
         }
         String kindId = BREW_KIND_PREFIX + brew.kind().path();
         if (!useBrew.getBrewKindIdsList().contains(kindId)) {
-            return EffectHandling.rejected("功法没有声明该巫药种类");
+            return EffectHandling.rejected("这一式不能使用这种药剂");
         }
         if (!useBrew.getUseMethodsList().contains(toProtocolUse(brew.use()))) {
-            return EffectHandling.rejected("功法没有声明该巫药用法");
+            return EffectHandling.rejected("这一式不能这样使用药剂");
         }
         if (!brew.kind().supports(brew.use())) {
-            return EffectHandling.rejected("巫药种类不支持该物理用法");
+            return EffectHandling.rejected("这种药剂不能这样使用");
         }
         return consumeBrewAction(player, stack, brew, effectKey);
     }
@@ -313,13 +313,13 @@ public final class BrewingRuntime {
                 return EffectHandling.rejected("苦得咽不下去");
             }
             if (!consumeBrew(player, stack)) {
-                return EffectHandling.rejected("巫药饮用入口拒绝了已验证物品");
+                return EffectHandling.rejected("饮用药剂失败");
             }
         } else if (brew.use() == BrewUse.SPLASH) {
             splash((ServerLevel) player.level(), stack, player.position(), player);
             consumeSplash(player, stack);
         } else {
-            return EffectHandling.rejected("敷、掷、扇、噀尚未接入该处理器");
+            return EffectHandling.rejected("敷药、投掷、扇药、喷药这几种用法暂不支持");
         }
         markHandled(effectKey);
         return EffectHandling.handled();

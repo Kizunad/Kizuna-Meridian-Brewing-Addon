@@ -269,7 +269,7 @@ public final class FurnaceWindowClientTest implements FabricClientGameTest {
     }
 
     private static void automatic(Play play) {
-        // 三阶自动锅炉：能开窗选方，状态里写着在等铜傀儡。
+        // 三阶药炉：能开窗选方，状态里写着在等铜傀儡。
         FurnacesClientTest.approach(play.stage(), FurnacesClientTest.LARGE);
         open(play, FurnacesClientTest.LARGE);
         clickRecipe(play, BITTER);

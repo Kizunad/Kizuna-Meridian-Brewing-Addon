@@ -34,7 +34,7 @@ public final class BrewingRecipeGameTest {
     private static final int TIMEOUT = 100;
     private static final int FUEL = 3;
     private static final int FILLING_BUCKETS = 2;
-    private static final String NOT_LEARNED = "未学此方：聚气汤。先读药方羊皮纸";
+    private static final String NOT_LEARNED = "还未学会药方：聚气汤，请先阅读药方";
     private static final String LEARNED_KEY = "message.meridian_brewing.recipe.learned";
     private static final String KNOWN_KEY = "message.meridian_brewing.recipe.already_known";
     private static final String ILLEGIBLE_KEY = "message.meridian_brewing.recipe.illegible";

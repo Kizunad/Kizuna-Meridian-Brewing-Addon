@@ -38,7 +38,7 @@ final class BrewCastChecks {
                 if (BrewItemStacks.isBrew(stack)
                         && !BrewResidues.canTrigger(actor, BrewItemStacks.kind(stack),
                         parameters.getRange().getValue())) {
-                    return Optional.of(String.format(Locale.ROOT, "%s m 内没有你下的这种药",
+                    return Optional.of(String.format(Locale.ROOT, "%s 格内没有你留下的这种残药",
                             rangeText(parameters.getRange().getValue())));
                 }
             }

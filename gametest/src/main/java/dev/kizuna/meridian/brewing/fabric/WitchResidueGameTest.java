@@ -50,7 +50,7 @@ public final class WitchResidueGameTest {
             WitchBrewGameTest.hold(player, BrewKind.ARMOR_ROT, BrewQuality.COMMON, BrewUse.SPLASH);
             ItemStack bottle = player.getMainHandItem();
             var before = BrewingTestPlayers.body(player).getMeridianStatesList();
-            WitchBrewGameTest.rejected(context, player, "spray_trigger", "16 m 内没有你下的这种药");
+            WitchBrewGameTest.rejected(context, player, "spray_trigger", "16 格内没有你留下的这种残药");
             context.assertTrue(before.equals(BrewingTestPlayers.body(player).getMeridianStatesList()),
                     "空噀催扣了真元");
             context.assertTrue(player.getMainHandItem() == bottle && bottle.getCount() == 1, "空噀催扣了瓶");
@@ -98,7 +98,7 @@ public final class WitchResidueGameTest {
             });
             context.runAfterDelay(FAN_FINISHED, () -> {
                 WitchBrewGameTest.hold(first, BrewKind.INSECT_LURE, BrewQuality.COMMON, BrewUse.SPLASH);
-                WitchBrewGameTest.rejected(context, first, "spray_trigger", "16 m 内没有你下的这种药");
+                WitchBrewGameTest.rejected(context, first, "spray_trigger", "16 格内没有你留下的这种残药");
                 context.assertTrue(has(first, near), "错误药种催掉残药");
             });
             context.runAfterDelay(MIST_READY, () -> {

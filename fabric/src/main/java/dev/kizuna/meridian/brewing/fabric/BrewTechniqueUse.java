@@ -53,7 +53,7 @@ final class BrewTechniqueUse {
         }
         LivingEntity actor = actor(server, event.entityUuid());
         if (actor == null) {
-            return EffectHandling.rejected("施药者不在当前服务器");
+            return EffectHandling.rejected("找不到施药的玩家");
         }
         var key = new EffectKey(new CastKey(event.entityUuid(), intent.getCastId()), intent.getEffectId());
         if (handled.contains(key)) {
@@ -75,7 +75,7 @@ final class BrewTechniqueUse {
         // 敷药起手这一刻按伤势定组，播两臂或两腿那段动作；后面的揉搓声和药效都照这一组走。
         LivingEntity actor = actor(server, event.entityUuid());
         if (actor == null) {
-            return EffectHandling.rejected("施药者不在当前服务器");
+            return EffectHandling.rejected("找不到施药的玩家");
         }
         var cast = new CastKey(event.entityUuid(), event.intent().getCastId());
         if (anointGroups.containsKey(cast)) {
@@ -95,7 +95,7 @@ final class BrewTechniqueUse {
     private static String validate(ItemStack stack, LivingEntity actor, UseBrew use, TechniqueEffectEvent event) {
         // 效果时再次核对实际主手和同次 inspect，起手后换瓶也不能越过形态和药种限制。
         if (!BrewItemStacks.isBrew(stack)) {
-            return "要拿一瓶巫药";
+            return "主手需要拿着一瓶药剂";
         }
         String kind = "meridian_brewing:" + BrewItemStacks.kind(stack).path();
         var held = event.heldItems().getMainHand();
@@ -110,9 +110,9 @@ final class BrewTechniqueUse {
         }
         if (!use.getUseMethodsList().contains(physical)) {
             if (use.getUseMethodsList().contains(BrewUseMethod.SPLASH)) {
-                return "要喷溅型的巫药";
+                return "需要拿着喷溅型药剂";
             }
-            return "要拿一瓶饮用的巫药";
+            return "主手需要拿着一瓶药剂";
         }
         if (use.getTechnique().getMethod() == BrewUseMethod.ANOINT && !actor.getOffhandItem().isEmpty()) {
             return "敷药要空出副手";
@@ -146,7 +146,7 @@ final class BrewTechniqueUse {
             case MIST -> BrewResidues.trigger(actor, kind, use.getTechnique());
             case THROW -> BrewProjectiles.launch(actor, stack, event.intent().getLaunchProjectile().getProjectile(),
                     event.intent().getTargetId());
-            default -> { return EffectHandling.rejected("不支持的功法用药方式"); }
+            default -> { return EffectHandling.rejected("不支持这种用药方式"); }
         }
         particles(actor, kind, use);
         consume(actor, stack, method);

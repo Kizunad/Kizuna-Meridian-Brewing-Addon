@@ -6,8 +6,8 @@ import java.nio.file.Path;
 public enum BrewQuality {
     POOR(0, 20, 39, "劣质"),
     COMMON(1, 40, 59, "寻常"),
-    FINE(2, 60, 79, "精良"),
-    SUPERIOR(3, 80, Integer.MAX_VALUE, "优质");
+    FINE(2, 60, 79, "优良"),
+    SUPERIOR(3, 80, Integer.MAX_VALUE, "极品");
 
     private final int componentValue;
 

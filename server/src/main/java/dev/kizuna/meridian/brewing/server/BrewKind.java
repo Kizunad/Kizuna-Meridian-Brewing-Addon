@@ -20,11 +20,11 @@ public enum BrewKind {
     CHARM("charm", "魅惑药水", 0xC77DBA, FireKind.SOUL_FIRE,
             EnumSet.of(BrewUse.SPLASH, BrewUse.THROW, BrewUse.FAN, BrewUse.MIST)),
     /** 火行丹露：喝下得一份火行真元，留一段丹毒。 */
-    FIRE_ELIXIR("fire_elixir", "炽膏丹露", 0xD9541E, FireKind.SUN_FIRE, "meridian:fire"),
+    FIRE_ELIXIR("fire_elixir", "烈火丹露", 0xD9541E, FireKind.SUN_FIRE, "meridian:fire"),
     METAL_ELIXIR("metal_elixir", "白矾丹露", 0xD8D8E0, FireKind.SUN_FIRE, "meridian:metal"),
     WOOD_ELIXIR("wood_elixir", "青藤丹露", 0x5FA84A, FireKind.SUN_FIRE, "meridian:wood"),
-    WATER_ELIXIR("water_elixir", "井华丹露", 0x4A7FD9, FireKind.SOUL_FIRE, "meridian:water"),
-    EARTH_ELIXIR("earth_elixir", "地脂丹露", 0xA07A48, FireKind.SUN_FIRE, "meridian:earth"),
+    WATER_ELIXIR("water_elixir", "清泉丹露", 0x4A7FD9, FireKind.SOUL_FIRE, "meridian:water"),
+    EARTH_ELIXIR("earth_elixir", "地脉丹露", 0xA07A48, FireKind.SUN_FIRE, "meridian:earth"),
     /** 轻身散：喝下得「轻功」状态一段时间，期间按键位可贴墙攀爬、蹬墙一跳。已学药方按序号存位图，所以追加在末尾。 */
     QINGGONG_POWDER("qinggong_powder", "轻身散", 0x9FD8CF, FireKind.SUN_FIRE, EnumSet.of(BrewUse.DRINK));
 
