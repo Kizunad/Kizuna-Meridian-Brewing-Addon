@@ -2,13 +2,13 @@ package dev.kizuna.meridian.brewing.server;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.lang.System.Logger;
-import java.lang.System.Logger.Level;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * 读 {@code meridian-brewing.properties} 里后加的那些键：用户文件里有就用，旧导出的文件缺键时
@@ -16,18 +16,19 @@ import java.util.function.BiFunction;
  */
 final class BrewConfig {
     private static final String DEFAULT_RESOURCE = "/meridian-brewing.properties";
-    private static final Logger LOGGER = System.getLogger("meridian_brewing_config");
+    // 游戏里由 Minecraft 自带 slf4j，进 latest.log；System.Logger 只落到控制台。
+    private static final Logger LOGGER = LoggerFactory.getLogger("meridian_brewing_config");
 
     private BrewConfig() {
     }
 
-    /** 读用户配置文件，交给 {@code reader} 按键取值；缺的键打一条 WARNING。 */
+    /** 读用户配置文件，交给 {@code reader} 按键取值；缺的键打一条警告。 */
     static <T> T load(Path path, String what, BiFunction<Properties, BiConsumer<String, String>, T> reader) {
         // 文件由档位配置先装好，这里只读。
         try (InputStream input = Files.newInputStream(path)) {
             var properties = new Properties();
             properties.load(input);
-            return reader.apply(properties, (key, fallback) -> LOGGER.log(Level.WARNING,
+            return reader.apply(properties, (key, fallback) -> LOGGER.warn(
                     "炼药配置 " + path + " 缺少 " + key + "，先用默认值 " + fallback
                             + "；删掉这个文件重进可得到带新键的完整配置"));
         } catch (IOException invalid) {

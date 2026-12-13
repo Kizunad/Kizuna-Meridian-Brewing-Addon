@@ -94,7 +94,7 @@ public final class BrewingPlayFixGameTest {
     private static final int LAST_HURT_TICKS = 100;
     private static final float LETHAL_DAMAGE = 1_000.0F;
     /** 六种巫药七种瓶（苦黄膏有喝、泼两种）加五种丹露，各四档。 */
-    private static final int QUALITY_BREWS = 48;
+    private static final int QUALITY_BREWS = 52;
     private static final int WEIGHED_ITEMS = 33;
     /** 四档品质的组件值是 0–3，99 谁也不是。 */
     private static final int UNKNOWN_QUALITY = 99;
@@ -350,7 +350,7 @@ public final class BrewingPlayFixGameTest {
 
     @GameTest(maxTicks = TIMEOUT)
     public void creativeTabsHideQualitylessBrewsAndBrewingTabListsQualities(GameTestHelper context) {
-        // 像客户端那样把所有页建一遍：原版页和搜索页里没有无品质的巫药，炼药页有 7 种形态 × 4 档。
+        // 像客户端那样把所有页建一遍：原版页和搜索页里没有无品质的巫药，炼药页有 13 种形态 × 4 档。
         ServerLevel level = context.getLevel();
         CreativeModeTabs.tryRebuildTabContents(level.enabledFeatures(), true /* hasPermissions */,
                 level.registryAccess());

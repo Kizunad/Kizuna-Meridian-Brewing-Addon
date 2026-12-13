@@ -6,6 +6,7 @@ import dev.kizuna.meridian.brewing.server.BrewKind;
 import dev.kizuna.meridian.brewing.server.BrewPotency;
 import dev.kizuna.meridian.brewing.server.BrewQuality;
 import dev.kizuna.meridian.brewing.server.InsectLureProfile;
+import dev.kizuna.meridian.qinggong.QinggongEffects;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -76,6 +77,7 @@ final class BrewingEffects {
             case BITTER_YELLOW -> BITTER_YELLOW;
             case INSECT_LURE -> INSECT_LURE;
             case CHARM -> CHARM_CONTROL;
+            case QINGGONG_POWDER -> QinggongEffects.qinggong();
             case FIRE_ELIXIR, METAL_ELIXIR, WOOD_ELIXIR, WATER_ELIXIR, EARTH_ELIXIR -> TOXINS.get(kind);
         };
     }
@@ -87,7 +89,7 @@ final class BrewingEffects {
         }
         for (BrewKind kind : BrewKind.values()) {
             // 丹毒不是药效本身：它被移除时没有身体里的剂量要撤，不算进来源种类。
-            if (!kind.elixir() && effect.equals(status(kind))) {
+            if (!kind.elixir() && !kind.qinggong() && effect.equals(status(kind))) {
                 return Optional.of(kind);
             }
         }

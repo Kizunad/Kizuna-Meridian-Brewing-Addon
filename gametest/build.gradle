@@ -26,6 +26,7 @@ dependencies {
     implementation 'dev.kizuna:kizuna-players-animation-mobs-addon'
     // 出身测试读出身附属定下的出身，确认它已读完重进服玩家的身体。
     implementation 'dev.kizuna.meridian.origin:fabric'
+    implementation 'dev.kizuna.meridian.qinggong:fabric'
     // 重量测试读 BS3D 的物品元数据。
     implementation 'dev.kizuna.backpack3d:server'
 }

@@ -136,6 +136,7 @@ public final class BrewTooltipLines {
             case INSECT_LURE -> insectLure(BrewEffectProfiles.insectLure(quality));
             case BITTER_YELLOW -> bitterYellow(BrewEffectProfiles.bitterYellow(quality, use));
             case CHARM -> charm(BrewEffectProfiles.charm(quality));
+            case QINGGONG_POWDER -> List.of(line("qinggong_powder", number(BrewQinggong.settings().seconds(quality))));
             default -> throw new IllegalArgumentException("没有登记药效提示：" + kind);
         };
     }

@@ -85,6 +85,9 @@ public final class BrewRecipes {
         recipes.put(BrewKind.QI_GATHER, recipe(BrewKind.QI_GATHER, 86, 94,
                 "dried_pufferfish", "prismarine_shard", 8, 12,
                 "nautilus_shell", 22, 26));
+        recipes.put(BrewKind.QINGGONG_POWDER, recipe(BrewKind.QINGGONG_POWDER, 85, 93,
+                "feather", "phantom_membrane", 6, 10,
+                "breeze_rod", 20, 24));
         addElementElixirs(recipes);
         return Collections.unmodifiableMap(recipes);
     }

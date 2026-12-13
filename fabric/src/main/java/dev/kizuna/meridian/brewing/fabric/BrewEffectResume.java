@@ -64,7 +64,7 @@ final class BrewEffectResume {
         var remaining = new EnumMap<BrewKind, Long>(BrewKind.class);
         for (BrewKind kind : BrewKind.values()) {
             // 丹毒是原版状态效果自己存自己续，身体里没有它的剂量要对。
-            if (kind.elixir()) {
+            if (kind.elixir() || kind.qinggong()) {
                 continue;
             }
             var effect = player.getEffect(BrewingEffects.status(kind));

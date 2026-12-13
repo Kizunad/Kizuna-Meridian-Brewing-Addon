@@ -213,6 +213,15 @@
       }
     ]
   },
+  "potion.qinggong_powder": {
+    "subtitle": "subtitles.meridian_brewing.potion.qinggong_powder",
+    "sounds": [
+      {
+        "name": "minecraft:entity.phantom.flap",
+        "type": "event"
+      }
+    ]
+  },
   "residue.plant": {
     "subtitle": "subtitles.meridian_brewing.residue.plant",
     "sounds": [

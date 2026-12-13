@@ -40,7 +40,8 @@
       "dev.kizuna.meridian.brewing.fabric.BrewingElixirGameTest",
       "dev.kizuna.meridian.brewing.fabric.FurnaceGolemGameTest",
       "dev.kizuna.meridian.brewing.fabric.FurnaceFeedbackGameTest",
-      "dev.kizuna.meridian.brewing.fabric.climb.CopperClimbGameTest"
+      "dev.kizuna.meridian.brewing.fabric.climb.CopperClimbGameTest",
+      "dev.kizuna.meridian.brewing.fabric.BrewingQinggongGameTest"
     ]
   },
   "depends": {

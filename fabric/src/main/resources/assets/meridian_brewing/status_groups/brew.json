@@ -6,7 +6,8 @@
     "meridian_brewing:qi_gather",
     "meridian_brewing:bitter_yellow",
     "meridian_brewing:charm_stagger",
-    "meridian_brewing:charm_control"
+    "meridian_brewing:charm_control",
+    "meridian_qinggong:qinggong"
   ],
   "group": {
     "name": "status_group.meridian_brewing.brew",

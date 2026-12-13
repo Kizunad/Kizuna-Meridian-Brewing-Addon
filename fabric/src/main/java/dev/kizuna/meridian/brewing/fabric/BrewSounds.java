@@ -15,6 +15,7 @@ final class BrewSounds {
     private static final Cue ARMOR_ROT = new Cue("potion.armor_rot", 0.4F, 1.6F);
     private static final Cue INSECT_LURE = new Cue("potion.insect_lure", 0.4F, 1.2F);
     private static final Cue BITTER_YELLOW = new Cue("potion.bitter_yellow", 0.5F, 1);
+    private static final Cue QINGGONG_POWDER = new Cue("potion.qinggong_powder", 0.3F, 1.6F);
     private static final Cue QI_GATHER = new Cue("potion.qi_gather", 0.3F, 1.4F);
     private static final Cue CHARM = new Cue("potion.charm", 0.5F, 1.3F);
     private static final Cue ELIXIR = new Cue("potion.elixir", 0.4F, 1.1F);
@@ -50,6 +51,7 @@ final class BrewSounds {
             case INSECT_LURE -> INSECT_LURE;
             case BITTER_YELLOW -> BITTER_YELLOW;
             case QI_GATHER -> QI_GATHER;
+            case QINGGONG_POWDER -> QINGGONG_POWDER;
             case CHARM -> CHARM;
             default -> throw new IllegalArgumentException("没有登记药效声音：" + kind);
         };

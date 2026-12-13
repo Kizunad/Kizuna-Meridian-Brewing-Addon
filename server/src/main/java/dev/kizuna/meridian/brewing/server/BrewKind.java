@@ -24,7 +24,9 @@ public enum BrewKind {
     METAL_ELIXIR("metal_elixir", "白矾丹露", 0xD8D8E0, FireKind.SUN_FIRE, "meridian:metal"),
     WOOD_ELIXIR("wood_elixir", "青藤丹露", 0x5FA84A, FireKind.SUN_FIRE, "meridian:wood"),
     WATER_ELIXIR("water_elixir", "井华丹露", 0x4A7FD9, FireKind.SOUL_FIRE, "meridian:water"),
-    EARTH_ELIXIR("earth_elixir", "地脂丹露", 0xA07A48, FireKind.SUN_FIRE, "meridian:earth");
+    EARTH_ELIXIR("earth_elixir", "地脂丹露", 0xA07A48, FireKind.SUN_FIRE, "meridian:earth"),
+    /** 轻身散：喝下得「轻功」状态一段时间，期间按键位可贴墙攀爬、蹬墙一跳。已学药方按序号存位图，所以追加在末尾。 */
+    QINGGONG_POWDER("qinggong_powder", "轻身散", 0x9FD8CF, FireKind.SUN_FIRE, EnumSet.of(BrewUse.DRINK));
 
     private final String path;
     private final String displayName;
@@ -92,6 +94,11 @@ public enum BrewKind {
     public Optional<String> elixirElement() {
         // 丹露给的那一行真元的属性 ID；六种巫药是空。
         return elixirElement;
+    }
+
+    public boolean qinggong() {
+        // 轻身散的效果是轻功附属的状态，不是本仓注册的药效，没有身体剂量要撤。
+        return this == QINGGONG_POWDER;
     }
 
     public boolean elixir() {

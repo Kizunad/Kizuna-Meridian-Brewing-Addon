@@ -3,6 +3,9 @@ description = '炼药的纯规则、配方、品质、药效和残药生命周�
 dependencies {
     api project(':shared')
     api 'local.meridian:server'
+    // 游戏里由 Minecraft 自带 slf4j，这里只要编译和单测看得见。
+    compileOnly libs.slf4j.api
+    testImplementation libs.slf4j.api
     testImplementation libs.junit4
 }
 

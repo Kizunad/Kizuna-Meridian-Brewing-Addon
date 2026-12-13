@@ -83,6 +83,19 @@
             {
               "function": "minecraft:set_components",
               "components": {
+                "meridian_brewing:recipe_kind": "qinggong_powder"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "meridian_brewing:brew_recipe",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
                 "meridian_brewing:recipe_kind": "fire_elixir"
               }
             }

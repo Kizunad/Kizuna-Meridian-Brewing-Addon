@@ -316,3 +316,10 @@
 
 药效怎么作用在身体上，见 [身体药效与生命周期](Body-Effects.md)；熬药式和功法框架怎么接，见
 [功法与世界接线](Technique-Integration.md)。
+
+## 轻身散
+
+- 配方：火候 85–93，主料飞羽，辅料幻翼膜（第 6–10 秒），催化剂旋风棒（第 20–24 秒），阳火；药方在女巫小屋箱子和女巫掉落里与其他药方同池。
+- 只能喝。喝下得到轻功附属的「轻功」状态（`meridian_qinggong:qinggong`），时长按品质写在 `meridian-brewing.properties` 的 `qinggong.duration_seconds.poor/common/fine/superior`（默认 60/120/180/300 秒），再喝只刷新到更长的那个，不叠加。
+- 状态在身时按轻功键（默认 Z，可在控制里改）贴墙攀爬、蹬墙一跳，只耗体力；轻功附属是本仓的硬依赖。
+- 叙述文字（`lore.meridian_brewing.qinggong_powder`）由 Gemini 4 起草。

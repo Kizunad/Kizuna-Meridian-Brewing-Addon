@@ -63,6 +63,7 @@ final class BrewBodyEffects {
         portableLimit = BrewQuality.portableAutomaticLimit(config);
         BrewQiPayment.initialize(config);
         BrewElixirs.initialize(config);
+        BrewQinggong.initialize(config);
         VanillaDamageFabric.registerPartArmorModifier(BrewArmorEffects::multiplier);
         BrewNausea.initialize();
         BrewEffectResume.initialize();
@@ -91,6 +92,11 @@ final class BrewBodyEffects {
         }
         if (application.use() != BrewUse.MIST) {
             BrewSounds.effect(target, application.kind());
+        }
+        if (application.kind().qinggong()) {
+            // 轻身散不经身体剂量：状态直接给在实体上，体力和按键由轻功附属管。
+            BrewQinggong.drink(target, application.quality(), delivery.potency());
+            return List.of();
         }
         var found = observed.found();
         if (found.isEmpty()) {
