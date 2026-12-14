@@ -26,7 +26,10 @@ public enum BrewKind {
     WATER_ELIXIR("water_elixir", "清泉丹露", 0x4A7FD9, FireKind.SOUL_FIRE, "meridian:water"),
     EARTH_ELIXIR("earth_elixir", "地脉丹露", 0xA07A48, FireKind.SUN_FIRE, "meridian:earth"),
     /** 轻身散：喝下得「轻功」状态一段时间，期间按键位可贴墙攀爬、蹬墙一跳。已学药方按序号存位图，所以追加在末尾。 */
-    QINGGONG_POWDER("qinggong_powder", "轻身散", 0x9FD8CF, FireKind.SUN_FIRE, EnumSet.of(BrewUse.DRINK));
+    QINGGONG_POWDER("qinggong_powder", "轻身散", FireKind.SUN_FIRE);
+
+    /** 药色不归本表的种类。 */
+    private static final int NO_OWN_COLOR = -1;
 
     private final String path;
     private final String displayName;
@@ -42,6 +45,16 @@ public enum BrewKind {
         this.colorRgb = colorRgb;
         this.fireKind = fireKind;
         this.uses = Set.copyOf(uses);
+        this.elixirElement = Optional.empty();
+    }
+
+    BrewKind(String path, String displayName, FireKind fireKind) {
+        // 轻身散只能喝，颜色归轻功附属的状态效果，这里不再另写一份。
+        this.path = path;
+        this.displayName = displayName;
+        this.colorRgb = NO_OWN_COLOR;
+        this.fireKind = fireKind;
+        this.uses = Set.of(BrewUse.DRINK);
         this.elixirElement = Optional.empty();
     }
 
@@ -67,6 +80,9 @@ public enum BrewKind {
 
     public int colorRgb() {
         // 颜色只作为药水颜色的默认值，不承担品质信息。
+        if (colorRgb == NO_OWN_COLOR) {
+            throw new IllegalStateException(path + " 的颜色归它给的状态效果");
+        }
         return colorRgb;
     }
 

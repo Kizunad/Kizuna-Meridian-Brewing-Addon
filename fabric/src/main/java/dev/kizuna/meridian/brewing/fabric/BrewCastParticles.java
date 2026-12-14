@@ -1,6 +1,7 @@
 package dev.kizuna.meridian.brewing.fabric;
 
 import dev.kizuna.meridian.brewing.server.BrewKind;
+import dev.kizuna.meridian.qinggong.QinggongEffects;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -41,7 +42,7 @@ final class BrewCastParticles {
 
     static void ring(LivingEntity actor, BrewKind kind) {
         // 服药、敷药起效时腰间淡淡一圈，透明度压低，不挡视线。
-        int faint = ARGB.color(FAINT_ALPHA, kind.colorRgb());
+        int faint = ARGB.color(FAINT_ALPHA, rgb(kind));
         var particle = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, faint);
         ServerLevel level = level(actor);
         double y = actor.getY() + actor.getBbHeight() * WAIST_HEIGHT;
@@ -94,7 +95,15 @@ final class BrewCastParticles {
 
     private static ColorParticleOption opaque(BrewKind kind) {
         // 泼、掷、噀用这种药的本色，不透明。
-        return ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, ARGB.opaque(kind.colorRgb()));
+        return ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, ARGB.opaque(rgb(kind)));
+    }
+
+    private static int rgb(BrewKind kind) {
+        // 轻身散和它的药瓶一个颜色，直接取轻功效果的。
+        if (kind.qinggong()) {
+            return QinggongEffects.qinggong().value().getColor();
+        }
+        return kind.colorRgb();
     }
 
     private static ServerLevel level(LivingEntity actor) {
