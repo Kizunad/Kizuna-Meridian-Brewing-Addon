@@ -1,6 +1,8 @@
 package dev.kizuna.meridian.brewing.fabric;
 
+import dev.kizuna.meridian.brewing.server.BrewQiTally;
 import dev.kizuna.meridian.brewing.server.FireKind;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.AABB;
@@ -19,5 +21,10 @@ interface BrewStation {
 
     default boolean continuousFire() {
         return false;
+    }
+
+    /** 这一锅的耗元账；自动炉记在批次上，手熬的单口釜由釜自己记。 */
+    default Optional<BrewQiTally> qiTally() {
+        return Optional.ofNullable(batch().tally);
     }
 }

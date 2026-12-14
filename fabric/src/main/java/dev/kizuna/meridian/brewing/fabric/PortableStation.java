@@ -23,6 +23,12 @@ record PortableStation(ServerLevel level, BrewCauldronBlockEntity pot) implement
         return pot.batch();
     }
 
+    @Override
+    public java.util.Optional<dev.kizuna.meridian.brewing.server.BrewQiTally> qiTally() {
+        // 熬药式手熬时耗元记在釜上，不在批次上。
+        return pot.qiTally().or(BrewStation.super::qiTally);
+    }
+
     public boolean available() {
         var pos = anchor();
         if (!level.hasChunkAt(pos) || pot.isRemoved() || level.getBlockEntity(pos) != pot) {

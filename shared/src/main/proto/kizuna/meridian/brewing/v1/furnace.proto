@@ -52,6 +52,15 @@ message FurnaceClock {
   bool reclaimable = 15;
   bool continuous_fire = 16;
   bool manual = 17;
+  // 这一锅的耗元：总数、已付、其中环境和自身各付多少、欠着多少、最多能欠多少。不耗元时 qi_total 为 0。
+  double qi_total = 18;
+  double qi_paid = 19;
+  double qi_ambient = 20;
+  double qi_self = 21;
+  double qi_owed = 22;
+  double qi_grace = 23;
+  // 这一锅过火了几次。
+  int32 scorched = 24;
 }
 // full 时替换全部，其余包仅替换出现的整组（包括显式为空的组）。
 message FurnaceView {

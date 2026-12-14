@@ -65,7 +65,8 @@ public final class BrewingCastGameTest {
     private static final int MINIMUM_PROGRESS_LINES = 10;
     private static final long TICKS_PER_SECOND = 20;
     private static final String MESSAGE = "message.meridian_brewing.";
-    private static final String PROGRESS_LINE_KEY = MESSAGE + "progress.remaining";
+    /** 进度行一律以温度开头。 */
+    private static final String PROGRESS_LINE_KEY = MESSAGE + "progress.temperature";
     private static final double QI_DELTA = 1e-6;
     private static final String BREW_CLIP = "witch_brew";
     // 副手往釜里投一次料、给火加一次炭、拨一次灰，三下都成功，各叠自己那段左臂动作。
@@ -150,10 +151,14 @@ public final class BrewingCastGameTest {
             }
             Set<String> keys = new HashSet<>();
             lines.forEach(line -> keys.addAll(BrewingTestPlayers.translationKeys(line.text())));
+            // 每行只有温度和眼下最要紧的一项：没到时机写剩余秒数，时机开着写可加入什么。火种、下一味的时机、耗元在炉窗里。
             String fireKey = MESSAGE + "fire." + BrewKind.QI_GATHER.fireKind().name().toLowerCase(Locale.ROOT);
-            List<String> expectedKeys = List.of(fireKey, MESSAGE + "progress.temperature", PROGRESS_LINE_KEY,
-                    MESSAGE + "progress.window.upcoming", MESSAGE + "progress.window.open", MESSAGE + "progress.qi");
+            List<String> expectedKeys = List.of(PROGRESS_LINE_KEY, MESSAGE + "progress.remaining",
+                    MESSAGE + "progress.window.open");
             context.assertTrue(keys.containsAll(expectedKeys), "动作栏进度缺语言键：" + keys);
+            for (String moved : List.of(fireKey, MESSAGE + "progress.window.upcoming", MESSAGE + "progress.qi")) {
+                context.assertFalse(keys.contains(moved), "动作栏进度里还有 " + moved + "：" + keys);
+            }
             context.assertTrue(progressLines(watcher).isEmpty(), "旁边的玩家也收到了熬药进度");
             BrewingTestPlayers.close(watcher);
             finish(context, fixture);

@@ -6,7 +6,6 @@ import dev.kizuna.meridian.brewing.server.BrewCauldron;
 import dev.kizuna.meridian.brewing.server.BrewProgress;
 import dev.kizuna.meridian.brewing.server.BrewQiTally;
 import dev.kizuna.meridian.brewing.server.BrewQuality;
-import dev.kizuna.meridian.brewing.server.BrewStructure;
 import dev.kizuna.meridian.brewing.server.BrewText;
 import dev.kizuna.meridian.brewing.server.HeatBand;
 import java.io.IOException;
@@ -50,9 +49,12 @@ final class BrewTexts {
         player.sendOverlayMessage(component(text));
     }
 
-    /** 熬药式每推进一秒发给施放者的一行进度，只发给本人。 */
+    /**
+     * 熬药式每推进一秒发给施放者的一行进度，只发给本人。炉窗开着时火候、时机、真元都在窗里，
+     * 动作栏那一行又会压在窗里的字后面，所以不发。
+     */
     static void sendProgress(ServerPlayer caster, BrewProgress progress, BrewQiTally qi) {
-        if (caster.connection == null) {
+        if (caster.connection == null || caster.containerMenu instanceof FurnaceMenu) {
             return;
         }
         caster.sendOverlayMessage(progress(progress, qi));
@@ -68,35 +70,27 @@ final class BrewTexts {
     }
 
     /**
-     * 进度行加上耗元，例如「… · 耗元 2.4/6.0（环境 1.8 · 自身 0.6）」；欠着真元时再红字写「真元不济，欠 0.3/0.8」。
-     * 关掉耗元时不写这一段。
+     * 动作栏的进度行要放得下原版默认窗口的最小界面（宽 427），只写温度和眼下最要紧的一项，例如
+     * 「87° / 86–94° · 可加入幻翼膜（剩余 3 秒）」。最要紧的依次是：欠着真元（红字）、正开着的加料时机、剩余秒数。
+     * 火种、火档、下一味料的时机、耗元明细和过火次数都在炉窗里。
      */
     static MutableComponent progress(BrewProgress progress, BrewQiTally qi) {
-        MutableComponent line = progress(progress);
-        if (qi.total() > 0) {
-            appendPart(line, component(BrewText.message("progress.qi", BrewQiPayment.amount(qi.paid()),
-                    BrewQiPayment.amount(qi.total()), BrewQiPayment.amount(qi.ambient()),
-                    BrewQiPayment.amount(qi.self()))));
-        }
-        if (qi.owing()) {
-            appendPart(line, component(BrewText.message("progress.qi_owed", BrewQiPayment.amount(qi.arrears()),
-                    BrewQiPayment.amount(qi.graceQi()))).withStyle(ChatFormatting.RED));
-        }
+        MutableComponent line = temperature(progress);
+        appendPart(line, urgent(progress, qi));
         return line;
     }
 
-    /** 例如「阳火 · 87° / 86–94° · 还剩 18 s · 辅料可下（还剩 3 s）」；温度按火候带上色。 */
-    static MutableComponent progress(BrewProgress progress) {
-        MutableComponent line = component(BrewStructure.fireName(progress.fireKind()));
-        appendPart(line, temperature(progress));
-        appendPart(line, component(BrewText.message("progress.remaining", progress.remainingSeconds())));
+    private static Component urgent(BrewProgress progress, BrewQiTally qi) {
+        if (qi.owing()) {
+            return component(BrewText.message("progress.qi_owed", BrewQiPayment.amount(qi.arrears()),
+                    BrewQiPayment.amount(qi.graceQi()))).withStyle(ChatFormatting.RED);
+        }
         for (BrewProgress.Window window : progress.windows()) {
-            appendPart(line, component(windowText(window)));
+            if (window.phase() == BrewProgress.Phase.OPEN) {
+                return component(windowText(window));
+            }
         }
-        if (progress.scorchCount() > 0) {
-            appendPart(line, component(BrewText.message("progress.scorched", progress.scorchCount())));
-        }
-        return line;
+        return component(BrewText.message("progress.remaining", progress.remainingSeconds()));
     }
 
     static MutableComponent component(BrewText text) {

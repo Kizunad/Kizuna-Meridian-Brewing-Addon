@@ -6,6 +6,8 @@ import dev.kizuna.meridian.brewing.protocol.pb.FurnaceBlueprint;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
@@ -20,10 +22,15 @@ public final class FurnaceBuildPane implements GlassSubview {
     private static final int GAP = 4;
     private static final int BUTTON_HEIGHT = 16;
     private static final int BACK_WIDTH = 56;
+    /** 各阶按钮至少这么宽；字长的按字宽放宽，两边再各留 {@link #TAB_PADDING}。 */
     private static final int TAB_WIDTH = 76;
+    private static final int TAB_PADDING = 6;
+    /** 一排放不下各按钮的整行字时，按钮加高到放得下两行字。 */
+    private static final int TALL_HEIGHT = 22;
     private final Glass.Box box;
     private final Optional<FurnaceBlueprint> blueprint;
     private int shown;
+    private int rowHeight = BUTTON_HEIGHT;
     private Optional<ScenePane> scene = Optional.empty();
 
     /**
@@ -50,11 +57,8 @@ public final class FurnaceBuildPane implements GlassSubview {
 
     @Override
     public List<GlassButton> buttons(Runnable back) {
-        // 左边「返回」，右边一排是各阶；有不对的格子时它排在最前。
-        List<GlassButton> buttons = new ArrayList<>();
-        int y = box.bottom() - BUTTON_HEIGHT;
-        buttons.add(new GlassButton(new Glass.Box(box.x(), y, BACK_WIDTH, BUTTON_HEIGHT),
-                Component.translatable(KEY + "back"), pressed -> back.run()));
+        // 左边「返回」，右边一排是各阶；有不对的格子时它排在最前。各阶按钮按字宽放，
+        // 一排放不下（英文长、又多了「不对的格子」）时按字宽比例分地方，按钮加高、字折两行。
         List<Integer> pages = new ArrayList<>();
         if (blueprint.isPresent()) {
             pages.add(FAULTS);
@@ -62,13 +66,53 @@ public final class FurnaceBuildPane implements GlassSubview {
         for (int tier = 1; tier <= BrewScenes.TIERS; tier++) {
             pages.add(tier);
         }
-        int x = box.right() - pages.size() * TAB_WIDTH - (pages.size() - 1) * GAP;
-        for (int page : pages) {
-            buttons.add(new GlassButton(new Glass.Box(x, y, TAB_WIDTH, BUTTON_HEIGHT), label(page),
+        Font font = Minecraft.getInstance().font;
+        int[] widths = tabWidths(pages.stream().mapToInt(page -> font.width(label(page))).toArray(),
+                box.width() - BACK_WIDTH - GAP * pages.size());
+        rowHeight = fitsOneLine(font, pages, widths) ? BUTTON_HEIGHT : TALL_HEIGHT;
+        List<GlassButton> buttons = new ArrayList<>();
+        int y = box.bottom() - rowHeight;
+        buttons.add(new GlassButton(new Glass.Box(box.x(), y, BACK_WIDTH, rowHeight),
+                Component.translatable(KEY + "back"), pressed -> back.run()));
+        int x = box.right() - java.util.Arrays.stream(widths).sum() - (pages.size() - 1) * GAP;
+        for (int index = 0; index < pages.size(); index++) {
+            int page = pages.get(index);
+            buttons.add(new GlassButton(new Glass.Box(x, y, widths[index], rowHeight), label(page),
                     pressed -> show(page), () -> shown == page));
-            x += TAB_WIDTH + GAP;
+            x += widths[index] + GAP;
         }
         return buttons;
+    }
+
+    /**
+     * 各阶按钮的宽：每个取字宽加两边留白，不窄于 {@link #TAB_WIDTH}；加起来超过 room 时按这个宽的比例分 room。
+     *
+     * @param labelWidths 各按钮字的宽
+     * @param room 各阶按钮（不含它们之间的空隙）一共能占多宽
+     */
+    static int[] tabWidths(int[] labelWidths, int room) {
+        int[] widths = new int[labelWidths.length];
+        int total = 0;
+        for (int index = 0; index < labelWidths.length; index++) {
+            widths[index] = Math.max(TAB_WIDTH, labelWidths[index] + (GlassButton.LABEL_MARGIN + TAB_PADDING) * 2);
+            total += widths[index];
+        }
+        if (total <= room) {
+            return widths;
+        }
+        for (int index = 0; index < widths.length; index++) {
+            widths[index] = widths[index] * room / total;
+        }
+        return widths;
+    }
+
+    private static boolean fitsOneLine(Font font, List<Integer> pages, int[] widths) {
+        for (int index = 0; index < pages.size(); index++) {
+            if (font.width(label(pages.get(index))) > widths[index] - GlassButton.LABEL_MARGIN * 2) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static Component label(int page) {
@@ -78,7 +122,7 @@ public final class FurnaceBuildPane implements GlassSubview {
     @Override
     public void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         // 示范面板占按钮那一排以上的全部地方。
-        int height = box.height() - BUTTON_HEIGHT - GAP;
+        int height = box.height() - rowHeight - GAP;
         scene.ifPresent(pane -> pane.extract(graphics, box.x(), box.y(), box.width(), height, mouseX, mouseY));
     }
 

@@ -30,6 +30,7 @@ import net.minecraft.world.item.ItemStack;
  */
 final class FurnaceStatus {
     private static final String KEY = BrewNames.SCREEN + "furnace.";
+    private static final String PROGRESS = "message.meridian_brewing.progress.";
     private static final String AUTOMATIC = "AUTOMATIC_FURNACE";
     private static final Set<String> TIMED_SLOTS = Set.of("ACCESSORY", "CATALYST");
     private static final Set<String> PLAIN_MISSING = Set.of("recipe", "water", "fire", "payer", "qi", "ambient_qi",
@@ -161,6 +162,7 @@ final class FurnaceStatus {
         heat();
         supplies();
         elapsed();
+        qi();
         missed(clock).ifPresent(this::notice);
         if (clock.getMissingList().contains(AMBIENT_SHORT)) {
             // 自动炉起熬前估出这片环境供不上一锅，等多久都未必起得来，单独一行说清楚。
@@ -339,6 +341,38 @@ final class FurnaceStatus {
             graphics.fill(from, track.bottom(), to, track.bottom() + 1, Glass.TEXT);
         }
         y += TRACK_STEP;
+    }
+
+    private void qi() {
+        // 耗元和过火：手熬时动作栏只留温度和最要紧的一项，这两样挪到窗里，用的是动作栏原来那几句。
+        FurnaceClock clock = view.getClock();
+        Optional<Component> line = qiLine(clock);
+        if (line.isPresent()) {
+            text(line.orElseThrow(), box.x(), box.width(), Glass.TEXT);
+            y += LINE_STEP;
+        }
+        if (clock.getQiOwed() > 0) {
+            notice(Component.translatable(PROGRESS + "qi_owed", amount(clock.getQiOwed()), amount(clock.getQiGrace())));
+        }
+    }
+
+    /** 「真元 1.6/6.0（环境 1.6 · 自身 0.0）」，过过火再接「 · 过火 ×1」；两样都没有就不画这一行。 */
+    static Optional<Component> qiLine(FurnaceClock clock) {
+        Component qi = null;
+        if (clock.getQiTotal() > 0) {
+            qi = Component.translatable(PROGRESS + "qi", amount(clock.getQiPaid()), amount(clock.getQiTotal()),
+                    amount(clock.getQiAmbient()), amount(clock.getQiSelf()));
+        }
+        if (clock.getScorched() > 0) {
+            Component scorched = Component.translatable(PROGRESS + "scorched", clock.getScorched());
+            qi = qi == null ? scorched : Component.translatable(KEY + "pair", qi, scorched);
+        }
+        return Optional.ofNullable(qi);
+    }
+
+    /** 和动作栏同样保留一位小数。 */
+    private static String amount(double qi) {
+        return java.math.BigDecimal.valueOf(qi).setScale(1, java.math.RoundingMode.HALF_UP).toPlainString();
     }
 
     private void pair(String label, Component value, int x, int width) {

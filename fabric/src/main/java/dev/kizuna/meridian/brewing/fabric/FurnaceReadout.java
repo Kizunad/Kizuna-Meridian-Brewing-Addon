@@ -87,7 +87,14 @@ final class FurnaceReadout {
                 .setWater(water)
                 .setBottles(pot.remainingBottles())
                 .setTemperature(pot.temperature())
-                .setElapsed(pot.brewElapsedSeconds());
+                .setElapsed(pot.brewElapsedSeconds())
+                .setScorched(pot.scorchCount());
+        ports.qiTally().filter(qi -> qi.total() > 0).ifPresent(qi -> clock.setQiTotal(qi.total())
+                .setQiPaid(qi.paid())
+                .setQiAmbient(qi.ambient())
+                .setQiSelf(qi.self())
+                .setQiOwed(qi.owing() ? qi.arrears() : 0)
+                .setQiGrace(qi.graceQi()));
         BrewRecipe recipe = actual;
         if (recipe == null && batch.next != null) {
             recipe = BrewRecipes.require(batch.next.kind());

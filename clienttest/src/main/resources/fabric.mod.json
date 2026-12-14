@@ -17,6 +17,8 @@
       "dev.kizuna.meridian.brewing.clienttest.FurnaceWindowClientTest",
       "dev.kizuna.meridian.brewing.clienttest.RecipeBookClientTest",
       "dev.kizuna.meridian.brewing.clienttest.PortableWindowClientTest",
+      "dev.kizuna.meridian.brewing.clienttest.BrewHudFitClientTest",
+      "dev.kizuna.meridian.brewing.clienttest.BuildTabsClientTest",
       "dev.kizuna.meridian.brewing.clienttest.ElixirClientTest",
       "dev.kizuna.meridian.brewing.clienttest.FurnaceGolemClientTest",
       "dev.kizuna.meridian.brewing.clienttest.Demo3dClientTest"

@@ -260,6 +260,50 @@ public final class BrewingQiGameTest {
         });
     }
 
+    @GameTest(environment = AMBIENT_BATCH, maxTicks = TIMEOUT, structure = BrewSites.LV2_SITE)
+    public void openFurnaceWindowKeepsTheProgressLineOffTheActionBar(GameTestHelper context) {
+        // 炉窗开着时进度都在窗里，动作栏那一行会压在窗里的字后面，不发；关了窗下一秒照发，
+        // 而且只有温度和最要紧的一项，火种、下一味料的时机、耗元明细都不在动作栏上。
+        Brew brew = start(context, BrewingTestPlayers::stockQi);
+        context.runAfterDelay(TICKS_PER_SECOND, () -> {
+            ServerPlayer player = brew.player();
+            FurnaceMenu.open(player, new PortableStation(player.level(), brew.cauldron()),
+                    brew.cauldron().getBlockPos(), net.minecraft.network.chat.Component.empty());
+            context.assertTrue(player.containerMenu instanceof FurnaceMenu, "炉窗没打开");
+            // 发出去的包在下一 tick 开头才记下，所以每一步都隔一 tick 再数；开窗前那一 tick 自己发的行也先记完。
+            context.runAfterDelay(1, () -> {
+                int before = progressLines(brew);
+                advance(context, brew);
+                context.runAfterDelay(1, () -> {
+                    context.assertTrue(progressLines(brew) == before, "炉窗开着，动作栏还发了熬药进度");
+                    player.closeContainer();
+                    advance(context, brew);
+                    context.runAfterDelay(1, () -> {
+                        // 这一 tick 里施放自己也可能推进一秒，所以至少多一行。
+                        context.assertTrue(progressLines(brew) > before, "关了炉窗，动作栏没发熬药进度");
+                        Set<String> keys = lastOverlayKeys(brew);
+                        for (String moved : List.of("progress.qi", "progress.window.upcoming", "progress.scorched")) {
+                            context.assertFalse(keys.contains(BrewText.MESSAGE_PREFIX + moved),
+                                    "动作栏短句里还有 " + moved + "：" + keys);
+                        }
+                        context.assertFalse(keys.stream().anyMatch(key -> key.startsWith(BrewText.MESSAGE_PREFIX + "fire.")),
+                                "动作栏短句里还有火种：" + keys);
+                        BrewingTestPlayers.close(player);
+                        context.succeed();
+                    });
+                });
+            });
+        });
+    }
+
+    private static int progressLines(Brew brew) {
+        // 进度行一律以温度开头。
+        String temperature = BrewText.MESSAGE_PREFIX + "progress.temperature";
+        return (int) BrewingTestPlayers.overlays(brew.player()).stream()
+                .filter(line -> BrewingTestPlayers.translationKeys(line.text()).contains(temperature))
+                .count();
+    }
+
     private static List<String> overlayKeys(Brew brew) {
         // 到目前为止发给施法者的全部动作栏里用到的语言键。
         List<String> keys = new ArrayList<>();
