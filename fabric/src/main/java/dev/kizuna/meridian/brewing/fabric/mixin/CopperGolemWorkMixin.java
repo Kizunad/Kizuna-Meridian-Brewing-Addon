@@ -39,13 +39,20 @@ public abstract class CopperGolemWorkMixin extends AbstractGolem
     @Unique
     private final Object meridianBrewing$job = WorkerAccess.create();
     @Unique
-    private final AnimationState[] meridianBrewing$animations = {
-            new AnimationState(), new AnimationState(), new AnimationState(), new AnimationState(),
-            new AnimationState()};
+    private final AnimationState[] meridianBrewing$animations = meridianBrewing$states();
     @Unique
     private byte meridianBrewing$shownPose;
     @Unique
     private boolean meridianBrewing$owning;
+
+    @Unique
+    private static AnimationState[] meridianBrewing$states() {
+        AnimationState[] states = new AnimationState[GolemWorkPose.values().length];
+        for (int i = 0; i < states.length; i++) {
+            states[i] = new AnimationState();
+        }
+        return states;
+    }
 
     protected CopperGolemWorkMixin(EntityType<? extends AbstractGolem> type, Level level) {
         super(type, level);

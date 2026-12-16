@@ -3,11 +3,19 @@ package dev.kizuna.meridian.brewing.fabric;
 import net.minecraft.world.entity.animal.golem.CopperGolem;
 
 /**
- * 药炉铜傀儡的专用动作，经实体同步数据发到客户端。每种动作有自己的剪辑（客户端 GolemWorkAnimations）；
+ * 药炉、丹炉铜傀儡的专用动作，经实体同步数据发到客户端。每种动作有自己的剪辑（客户端 GolemWorkAnimations）；
  * 开关箱、放下沿用铜傀儡原版的开箱/放物动作（日常通用动作）。
+ * 同步值低 3 位存动作，加上 ALCHEMY_* 三个以后 8 个位置已用满；再加动作要先把 {@link #of} 和 {@link #set} 扩到 4 位
+ * （翻转位挪到第 5 位）。
  */
 public enum GolemWorkPose {
-    NONE, CLIMB, TOSS, SCOOP, FEED;
+    NONE, CLIMB, TOSS, SCOOP, FEED,
+    /** 丹炉：贴壁往炉心口投辅药、引药；第 12 刻药落进炉。 */
+    ALCHEMY_FEED,
+    /** 丹炉：双臂推盖封炉；第 14 刻盖合上，第 18、22 刻两次拍盖。 */
+    ALCHEMY_SEAL,
+    /** 丹炉：左手掀盖、右手探进炉心口捞丹放进背篮；第 10 刻掀盖，第 22 刻丹离手进篮。 */
+    ALCHEMY_TAKE;
 
     /** 同步值：低 3 位是动作，第 4 位每起一次动作翻转，让同一动作连做两次也能重新起播。 */
     public static GolemWorkPose of(byte packed) {

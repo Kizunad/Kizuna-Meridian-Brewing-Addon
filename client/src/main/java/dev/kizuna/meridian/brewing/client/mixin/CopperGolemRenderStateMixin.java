@@ -10,9 +10,16 @@ import org.spongepowered.asm.mixin.Unique;
 @Mixin(CopperGolemRenderState.class)
 public abstract class CopperGolemRenderStateMixin implements GolemWorkRenderState {
     @Unique
-    private final AnimationState[] meridianBrewing$work = {
-            new AnimationState(), new AnimationState(), new AnimationState(), new AnimationState(),
-            new AnimationState()};
+    private final AnimationState[] meridianBrewing$work = meridianBrewing$states();
+
+    @Unique
+    private static AnimationState[] meridianBrewing$states() {
+        AnimationState[] states = new AnimationState[GolemWorkPose.values().length];
+        for (int i = 0; i < states.length; i++) {
+            states[i] = new AnimationState();
+        }
+        return states;
+    }
 
     @Override
     public AnimationState meridianBrewing$work(GolemWorkPose pose) {

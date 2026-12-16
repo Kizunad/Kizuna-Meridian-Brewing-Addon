@@ -21,6 +21,7 @@
       "dev.kizuna.meridian.brewing.clienttest.BuildTabsClientTest",
       "dev.kizuna.meridian.brewing.clienttest.ElixirClientTest",
       "dev.kizuna.meridian.brewing.clienttest.FurnaceGolemClientTest",
+      "dev.kizuna.meridian.brewing.clienttest.AlchemyGolemClientTest",
       "dev.kizuna.meridian.brewing.clienttest.Demo3dClientTest",
       "dev.kizuna.meridian.brewing.clienttest.AlchemyClientTest"
     ]
