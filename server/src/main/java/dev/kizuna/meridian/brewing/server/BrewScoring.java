@@ -90,6 +90,15 @@ public final class BrewScoring {
         return score;
     }
 
+    /** 别的工序（炼丹）算出总分后按同一药渣线和四档取品质；不到药渣线返回空。 */
+    public static Optional<BrewQuality> qualityOf(int totalScore, boolean catalystIncluded) {
+        if (totalScore < SCRAP_THRESHOLD) {
+            return Optional.empty();
+        }
+        return Optional.of(BrewQuality.fromScore(Math.min(SCORE_MAX, totalScore),
+                catalystIncluded ? CatalystState.PRESENT : CatalystState.ABSENT));
+    }
+
     private static int windowScore(TimingWindow window, double seconds, double inWindow, double nearWindow) {
         if (window.contains(seconds)) {
             return (int) inWindow;

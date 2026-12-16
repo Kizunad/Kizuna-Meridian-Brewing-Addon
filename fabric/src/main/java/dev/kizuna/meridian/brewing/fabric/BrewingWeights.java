@@ -32,7 +32,10 @@ final class BrewingWeights {
             Map.entry("copper_cauldron", 6000),
             Map.entry("witch_cauldron", 8000),
             Map.entry("iron_brazier", 5000),
-            Map.entry("iron_stove", 12000));
+            Map.entry("iron_stove", 12000),
+            Map.entry("pill_furnace", 15000),
+            Map.entry("pill", 5),
+            Map.entry("pill_dross", 5));
 
     private BrewingWeights() {
     }

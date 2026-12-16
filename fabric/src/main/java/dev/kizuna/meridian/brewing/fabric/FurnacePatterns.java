@@ -26,7 +26,14 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 /** 图样使用净化后的原版结构；旁表只标参与比对的部位和要留出的空间。 */
 final class FurnacePatterns {
     enum Role {
-        BODY, RIM, FIRES, INPUTS, OUTPUTS, LIQUID, FEED, CLEAR, HEARTH
+        BODY, RIM, FIRES, INPUTS, OUTPUTS, LIQUID, FEED, CLEAR, HEARTH,
+        /** 丹炉的炉盖（实心）和出气孔（留空）；药炉图样里没有这两项。 */
+        LID, VENT
+    }
+
+    /** 药炉（熬药）和丹炉（炼丹）共用一套图样格式，按种类分开比对。 */
+    enum Kind {
+        CAULDRON, PILL
     }
 
     record Cell(BlockPos offset, Role role, BlockState shown) {}
@@ -35,7 +42,7 @@ final class FurnacePatterns {
      * @param anchor 底板中心在结构模板里的坐标；格子的 offset 加上它就是模板坐标
      */
     record Pattern(Identifier id, int version, int tier, BlockPos anchor, List<Cell> cells, List<Cell> fires,
-                   Bounds bounds, Map<Block, List<Cell>> entries) {}
+                   Bounds bounds, Map<Block, List<Cell>> entries, Kind kind) {}
 
     record Bounds(BlockPos min, BlockPos max) {}
 
@@ -54,7 +61,16 @@ final class FurnacePatterns {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> cached = null);
     }
 
+    /** 药炉图样；丹炉图样见 {@link #pills}。 */
     static List<Pattern> all(MinecraftServer server) {
+        return loaded(server).stream().filter(pattern -> pattern.kind() == Kind.CAULDRON).toList();
+    }
+
+    static List<Pattern> pills(MinecraftServer server) {
+        return loaded(server).stream().filter(pattern -> pattern.kind() == Kind.PILL).toList();
+    }
+
+    private static List<Pattern> loaded(MinecraftServer server) {
         if (cached == null) {
             List<Pattern> patterns = new ArrayList<>();
             var files = server.getResourceManager().listResources(DIRECTORY, id -> id.getPath().endsWith(".json"));
@@ -80,6 +96,9 @@ final class FurnacePatterns {
             Map<BlockPos, Cell> cells = new LinkedHashMap<>();
             for (Role role : Role.values()) {
                 String key = role.name().toLowerCase(Locale.ROOT);
+                if (!json.has(key) && (role == Role.LID || role == Role.VENT)) {
+                    continue;
+                }
                 for (var row : json.getAsJsonArray(key)) {
                     addRow(cells, states, anchor, role, row.getAsJsonArray());
                 }
@@ -93,8 +112,14 @@ final class FurnacePatterns {
             BlockPos min = cells.keySet().stream().reduce(BlockPos.ZERO, BlockPos::min);
             BlockPos max = cells.keySet().stream().reduce(BlockPos.ZERO, BlockPos::max);
             var bounds = new Bounds(min, max);
+            Kind kind = json.has("kind") ? Kind.valueOf(json.get("kind").getAsString().toUpperCase(Locale.ROOT))
+                    : Kind.CAULDRON;
+            boolean hasLid = cells.values().stream().anyMatch(cell -> cell.role() == Role.LID);
+            if (kind == Kind.PILL && !hasLid) {
+                throw new IllegalArgumentException("丹炉图样缺炉盖 " + id);
+            }
             return new Pattern(id, version, tier, anchor, List.copyOf(cells.values()), fires, bounds,
-                    entries(cells));
+                    entries(cells), kind);
         } catch (IOException failure) {
             throw new IllegalStateException("读炉型失败 " + file, failure);
         }
@@ -103,7 +128,8 @@ final class FurnacePatterns {
     private static Map<Block, List<Cell>> entries(Map<BlockPos, Cell> cells) {
         Map<Block, List<Cell>> byMaterial = new HashMap<>();
         for (var cell : cells.values()) {
-            if (cell.role() == Role.BODY || cell.role() == Role.RIM || cell.role() == Role.FIRES) {
+            if (cell.role() == Role.BODY || cell.role() == Role.RIM || cell.role() == Role.FIRES
+                    || cell.role() == Role.LID) {
                 Block base = FurnaceLayout.base(cell.shown().getBlock());
                 byMaterial.computeIfAbsent(base, ignored -> new ArrayList<>()).add(cell);
             }
@@ -135,7 +161,7 @@ final class FurnacePatterns {
             BlockPos offset = local.subtract(anchor);
             BlockState state = states.getOrDefault(local, Blocks.AIR.defaultBlockState());
             boolean solid = switch (role) {
-                case BODY, RIM, FIRES, INPUTS, OUTPUTS -> true;
+                case BODY, RIM, FIRES, INPUTS, OUTPUTS, LID -> true;
                 default -> false;
             };
             if (solid == state.isAir()) {

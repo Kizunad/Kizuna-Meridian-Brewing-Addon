@@ -1,0 +1,88 @@
+{
+  "fire": "sun_fire",
+  "stages": {
+    "gentle_fire": {
+      "heat": [
+        60,
+        75
+      ],
+      "seconds": 40
+    },
+    "strong_fire": {
+      "heat": [
+        85,
+        95
+      ],
+      "seconds": 60
+    },
+    "tempering": {
+      "heat": [
+        70,
+        80
+      ],
+      "seconds": 120
+    }
+  },
+  "primaries": [
+    "minecraft:golden_carrot",
+    "minecraft:brown_mushroom"
+  ],
+  "accessory": {
+    "item": "minecraft:bone_meal",
+    "window": [
+      10,
+      20
+    ]
+  },
+  "catalyst": {
+    "item": "minecraft:echo_shard",
+    "window": [
+      35,
+      45
+    ]
+  },
+  "qi": {
+    "source": "any",
+    "min_ambient_concentration": 0,
+    "min_self_density": 0,
+    "min_furnace_tier": 1,
+    "attributes": []
+  },
+  "tempering_qi_per_second": 0.5,
+  "growth": [
+    {
+      "target": {
+        "type": "part_hp",
+        "id": "chest"
+      },
+      "amount": 1,
+      "recipe_cap": 10
+    },
+    {
+      "target": {
+        "type": "part_hp",
+        "id": "abdomen"
+      },
+      "amount": 1,
+      "recipe_cap": 10
+    },
+    {
+      "target": {
+        "type": "part_hp",
+        "id": "pelvis"
+      },
+      "amount": 1,
+      "recipe_cap": 10
+    }
+  ],
+  "toxin": {
+    "element": "meridian:earth",
+    "levels": 1
+  },
+  "yield": {
+    "poor": 1,
+    "common": 2,
+    "fine": 3,
+    "superior": 4
+  }
+}

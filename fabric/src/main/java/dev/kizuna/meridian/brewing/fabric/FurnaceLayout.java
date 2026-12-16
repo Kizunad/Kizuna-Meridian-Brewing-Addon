@@ -114,7 +114,7 @@ record FurnaceLayout(Pattern pattern, BlockPos anchor, Mirror mirror, Rotation r
 
     private static boolean matches(ServerLevel level, BlockPos pos, BlockState actual, BlockState expected, Cell cell) {
         return switch (cell.role()) {
-            case LIQUID, FEED, CLEAR -> actual.isAir();
+            case LIQUID, FEED, CLEAR, VENT -> actual.isAir();
             case HEARTH -> !actual.is(BlockTags.CAMPFIRES);
             case INPUTS -> actual.is(BrewingTags.WOODEN_INPUT_CHESTS) && sameGeometry(actual, expected)
                     && level.getBlockEntity(pos) instanceof Container;

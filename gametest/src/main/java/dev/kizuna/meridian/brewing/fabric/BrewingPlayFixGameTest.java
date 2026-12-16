@@ -95,7 +95,7 @@ public final class BrewingPlayFixGameTest {
     private static final float LETHAL_DAMAGE = 1_000.0F;
     /** 六种巫药七种瓶（苦黄膏有喝、泼两种）加五种丹露，各四档。 */
     private static final int QUALITY_BREWS = 52;
-    private static final int WEIGHED_ITEMS = 33;
+    private static final int WEIGHED_ITEMS = 36;
     /** 四档品质的组件值是 0–3，99 谁也不是。 */
     private static final int UNKNOWN_QUALITY = 99;
     private static final double INSIDE_WINDOW = 0.5;

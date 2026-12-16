@@ -138,14 +138,21 @@ public record BrewElixirSettings(Map<BrewQuality, Double> qi, double toxinSecond
      */
     public double dose(BrewQuality quality, int toxinLevel) {
         // 只读取同一行的丹毒等级，满级后不再入账。
-        double full = qi.get(quality);
+        return qi.get(quality) * toxinFactor(toxinLevel);
+    }
+
+    /**
+     * 身上这一行丹毒是 {@code toxinLevel} 级时，这一次药力剩几成：没有丹毒是 1，到顶是 0，中间按再服折数。
+     * 丹露的真元和丹丸的永久成长共用这一条。
+     */
+    public double toxinFactor(int toxinLevel) {
         if (toxinLevel <= 0) {
-            return full;
+            return 1;
         }
         if (toxinLevel >= maxToxinLevel) {
             return 0;
         }
-        return full * repeatFactor;
+        return repeatFactor;
     }
 
     /** 服下以后丹毒是几级：没有的挂一级，有的升一级，到顶不再升。 */

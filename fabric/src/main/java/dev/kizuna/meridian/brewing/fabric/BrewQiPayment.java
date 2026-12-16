@@ -107,6 +107,19 @@ final class BrewQiPayment {
         return tally.pay(ambient, paySelf(caster, need));
     }
 
+    static double payNow(ServerPlayer caster, Level level, BlockPos pos, String drawId, double amount) {
+        // 丹炉温养：每秒一笔，先向环境取，差额从封炉人身上扣，返回一共付到多少。不记账、不断炉，付不满由丹炉记成控元不足。
+        if (amount <= TOLERANCE) {
+            return 0;
+        }
+        double ambient = BrewEnvironment.draw(drawId, level, pos, amount).totalQi();
+        double need = amount - ambient;
+        if (need <= TOLERANCE || caster == null) {
+            return ambient;
+        }
+        return ambient + paySelf(caster, need);
+    }
+
     static BigDecimal amount(double qi) {
         // 动作栏和提示里统一保留一位小数；提示参数只收数字，用定点小数免得印出浮点尾巴。
         return BigDecimal.valueOf(qi).setScale(1, RoundingMode.HALF_UP);

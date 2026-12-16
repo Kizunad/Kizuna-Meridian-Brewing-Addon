@@ -1,0 +1,82 @@
+{
+  "fire": "soul_fire",
+  "stages": {
+    "gentle_fire": {
+      "heat": [
+        60,
+        75
+      ],
+      "seconds": 40
+    },
+    "strong_fire": {
+      "heat": [
+        85,
+        95
+      ],
+      "seconds": 60
+    },
+    "tempering": {
+      "heat": [
+        70,
+        80
+      ],
+      "seconds": 120
+    }
+  },
+  "primaries": [
+    "minecraft:turtle_scute",
+    "minecraft:kelp"
+  ],
+  "accessory": {
+    "item": "minecraft:prismarine_crystals",
+    "window": [
+      10,
+      20
+    ]
+  },
+  "catalyst": {
+    "item": "minecraft:heart_of_the_sea",
+    "window": [
+      35,
+      45
+    ]
+  },
+  "qi": {
+    "source": "any",
+    "min_ambient_concentration": 0,
+    "min_self_density": 0,
+    "min_furnace_tier": 1,
+    "attributes": []
+  },
+  "tempering_qi_per_second": 0.5,
+  "growth": [
+    {
+      "target": {
+        "type": "organ",
+        "id": "left_kidney",
+        "stat": "capacity"
+      },
+      "amount": 0.02,
+      "recipe_cap": 0.2
+    },
+    {
+      "target": {
+        "type": "organ",
+        "id": "right_kidney",
+        "stat": "capacity"
+      },
+      "amount": 0.02,
+      "recipe_cap": 0.2
+    }
+  ],
+  "toxin": {
+    "element": "meridian:water",
+    "levels": 1
+  },
+  "yield": {
+    "poor": 1,
+    "common": 2,
+    "fine": 3,
+    "superior": 4
+  }
+}

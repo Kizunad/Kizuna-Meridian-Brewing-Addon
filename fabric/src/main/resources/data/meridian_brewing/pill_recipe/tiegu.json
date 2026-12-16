@@ -1,0 +1,96 @@
+{
+  "fire": "sun_fire",
+  "stages": {
+    "gentle_fire": {
+      "heat": [
+        60,
+        75
+      ],
+      "seconds": 40
+    },
+    "strong_fire": {
+      "heat": [
+        85,
+        95
+      ],
+      "seconds": 60
+    },
+    "tempering": {
+      "heat": [
+        70,
+        80
+      ],
+      "seconds": 120
+    }
+  },
+  "primaries": [
+    "minecraft:bone_block",
+    "minecraft:quartz"
+  ],
+  "accessory": {
+    "item": "minecraft:iron_nugget",
+    "window": [
+      10,
+      20
+    ]
+  },
+  "catalyst": {
+    "item": "minecraft:shulker_shell",
+    "window": [
+      35,
+      45
+    ]
+  },
+  "qi": {
+    "source": "any",
+    "min_ambient_concentration": 0,
+    "min_self_density": 0,
+    "min_furnace_tier": 1,
+    "attributes": []
+  },
+  "tempering_qi_per_second": 0.5,
+  "growth": [
+    {
+      "target": {
+        "type": "part_hardness",
+        "id": "left_forearm"
+      },
+      "amount": 0.5,
+      "recipe_cap": 5
+    },
+    {
+      "target": {
+        "type": "part_hardness",
+        "id": "right_forearm"
+      },
+      "amount": 0.5,
+      "recipe_cap": 5
+    },
+    {
+      "target": {
+        "type": "part_hardness",
+        "id": "left_lower_leg"
+      },
+      "amount": 0.5,
+      "recipe_cap": 5
+    },
+    {
+      "target": {
+        "type": "part_hardness",
+        "id": "right_lower_leg"
+      },
+      "amount": 0.5,
+      "recipe_cap": 5
+    }
+  ],
+  "toxin": {
+    "element": "meridian:metal",
+    "levels": 1
+  },
+  "yield": {
+    "poor": 1,
+    "common": 2,
+    "fine": 3,
+    "superior": 4
+  }
+}

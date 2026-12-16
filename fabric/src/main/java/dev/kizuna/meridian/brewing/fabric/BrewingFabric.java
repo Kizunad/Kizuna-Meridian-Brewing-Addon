@@ -1,5 +1,6 @@
 package dev.kizuna.meridian.brewing.fabric;
 
+import dev.kizuna.meridian.brewing.fabric.alchemy.AlchemyFabric;
 import dev.kizuna.meridian.brewing.fabric.climb.ClimbCommand;
 import net.fabricmc.api.ModInitializer;
 
@@ -15,7 +16,6 @@ public final class BrewingFabric implements ModInitializer {
         BrewingEffects.register();
         BrewingPotions.register();
         BrewingBlocks.register();
-        BrewingWeights.register();
         BrewingRegistries.register();
         BrewingCreativeTab.register();
         BrewingLoot.register();
@@ -27,6 +27,9 @@ public final class BrewingFabric implements ModInitializer {
         ClimbCommand.register();
         BrewingDispensers.register();
         FurnacePatterns.register();
+        AlchemyFabric.init();
+        // 丹炉、丹、丹渣在炼丹包里登记，重量要等它们登记完再挂。
+        BrewingWeights.register();
         BrewStructureMarkers.register();
         FurnaceMenu.register();
         FurnaceNetwork.register();

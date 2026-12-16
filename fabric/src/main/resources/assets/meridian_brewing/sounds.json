@@ -271,5 +271,59 @@
         "type": "event"
       }
     ]
+  },
+  "pill_furnace.feed": {
+    "subtitle": "subtitles.meridian_brewing.pill_furnace.feed",
+    "sounds": [
+      {
+        "name": "minecraft:block.decorated_pot.insert",
+        "type": "event"
+      }
+    ]
+  },
+  "pill_furnace.ignite": {
+    "subtitle": "subtitles.meridian_brewing.pill_furnace.ignite",
+    "sounds": [
+      {
+        "name": "minecraft:item.firecharge.use",
+        "type": "event"
+      }
+    ]
+  },
+  "pill_furnace.stage": {
+    "subtitle": "subtitles.meridian_brewing.pill_furnace.stage",
+    "sounds": [
+      {
+        "name": "minecraft:block.blastfurnace.fire_crackle",
+        "type": "event"
+      }
+    ]
+  },
+  "pill_furnace.seal": {
+    "subtitle": "subtitles.meridian_brewing.pill_furnace.seal",
+    "sounds": [
+      {
+        "name": "minecraft:block.iron_trapdoor.close",
+        "type": "event"
+      }
+    ]
+  },
+  "pill_furnace.pills": {
+    "subtitle": "subtitles.meridian_brewing.pill_furnace.pills",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event"
+      }
+    ]
+  },
+  "pill_furnace.dross": {
+    "subtitle": "subtitles.meridian_brewing.pill_furnace.dross",
+    "sounds": [
+      {
+        "name": "minecraft:block.fire.extinguish",
+        "type": "event"
+      }
+    ]
   }
 }

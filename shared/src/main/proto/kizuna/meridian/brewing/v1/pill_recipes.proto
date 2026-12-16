@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package kizuna.meridian.brewing.v1;
+
+option java_package = "dev.kizuna.meridian.brewing.protocol.pb";
+option java_outer_classname = "PillRecipeMessages";
+
+// 存在施法者唯一身体的 addon_progress["meridian_brewing:pill_recipes"]：读过的丹方。
+// 和药方账本分开记；0.1.1 存档没有这一项，按一张没读过处理。
+message PillRecipeBook {
+  int32 schema_version = 1;
+  // 丹方 ID（数据文件 pill_recipe/<id>.json 的文件名），按字典序排列、不重复。
+  // 丹方来自数据包，删掉某张丹方后账本里的 ID 原样留着，装回来照旧算读过。
+  repeated string recipe_ids = 2;
+}

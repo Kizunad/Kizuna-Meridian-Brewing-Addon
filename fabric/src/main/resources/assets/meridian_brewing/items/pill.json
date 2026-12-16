@@ -1,0 +1,55 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "meridian_brewing:pill_recipe",
+    "cases": [
+      {
+        "when": "gushen",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_gushen"
+        }
+      },
+      {
+        "when": "peiyuan",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_peiyuan"
+        }
+      },
+      {
+        "when": "tiebi",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_tiebi"
+        }
+      },
+      {
+        "when": "tiegu",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_tiegu"
+        }
+      },
+      {
+        "when": "yangxin",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_yangxin"
+        }
+      },
+      {
+        "when": "zhuangjin",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_zhuangjin"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "meridian_brewing:item/pill"
+    }
+  }
+}
