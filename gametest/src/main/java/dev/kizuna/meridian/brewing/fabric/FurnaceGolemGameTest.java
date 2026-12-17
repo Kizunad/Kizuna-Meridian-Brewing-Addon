@@ -145,6 +145,7 @@ public final class FurnaceGolemGameTest {
      */
     static void clearStrayGolems(net.minecraft.server.level.ServerLevel level, FurnaceLayout layout) {
         retireOtherFurnaces(level, layout);
+        GolemYards.retireOtherPillFurnaces(level, layout.anchor(), null);
         var area = FurnacePorts.of(level, layout).bounds().inflate(33, 9, 33);
         for (CopperGolem stray : level.getEntitiesOfClass(CopperGolem.class, area)) {
             stray.discard();
@@ -158,19 +159,7 @@ public final class FurnaceGolemGameTest {
      * 这里把本炉以外的登记都撤掉（只撤登记，不动方块，免得碰到和本场地重叠的旧结构）。
      */
     static void retireOtherFurnaces(net.minecraft.server.level.ServerLevel level, FurnaceLayout layout) {
-        var register = FurnaceRegister.of(level);
-        var patterns = FurnacePatterns.all(level.getServer());
-        for (var other : register.sites()) {
-            if (other.anchor().equals(layout.anchor())) {
-                continue;
-            }
-            register.forget(other.anchor());
-            patterns.stream().filter(pattern -> pattern.id().equals(other.definition())
-                            && pattern.version() == other.version() && pattern.tier() == other.tier())
-                    .findFirst()
-                    .ifPresent(pattern -> FurnaceWorkers.formed(level,
-                            new FurnaceLayout(pattern, other.anchor(), other.mirror(), other.rotation()), false));
-        }
+        GolemYards.retireOtherBrewingFurnaces(level, layout.anchor());
     }
 
     /** 本炉所在区域此刻的库存和剩余速率，炉等 qi 时用来分辨是库存空了还是速率被占满。 */

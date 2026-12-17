@@ -302,16 +302,8 @@ public final class PillKeeperGameTest {
 
     /** 前几批留下的铜傀儡、还登记着的三级药炉会抢傀儡：清掉招工范围里的傀儡，撤掉别的药炉登记。 */
     private static void clearStrayGolems(ServerLevel level, BlockPos core) {
-        var register = FurnaceRegister.of(level);
-        var patterns = FurnacePatterns.all(level.getServer());
-        for (var other : register.sites()) {
-            register.forget(other.anchor());
-            patterns.stream().filter(pattern -> pattern.id().equals(other.definition())
-                            && pattern.version() == other.version() && pattern.tier() == other.tier())
-                    .findFirst()
-                    .ifPresent(pattern -> FurnaceWorkers.formed(level,
-                            new FurnaceLayout(pattern, other.anchor(), other.mirror(), other.rotation()), false));
-        }
+        GolemYards.retireOtherPillFurnaces(level, core, core);
+        GolemYards.retireOtherBrewingFurnaces(level, null);
         for (CopperGolem stray : level.getEntitiesOfClass(CopperGolem.class, new AABB(core).inflate(40, 12, 40))) {
             stray.discard();
         }

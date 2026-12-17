@@ -1,6 +1,7 @@
 package dev.kizuna.meridian.brewing.fabric.climb;
 
 import com.mojang.logging.LogUtils;
+import dev.kizuna.meridian.brewing.fabric.GolemYards;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -154,6 +155,8 @@ public final class CopperClimbGameTest {
     }
 
     private static void wall(GameTestHelper context) {
+        // 前几批留下的药炉、丹炉还在招工，爬墙的傀儡会被招走（见 GolemYards）。
+        GolemYards.retireStandingFurnaces(context.getLevel(), context.absolutePos(PILLAR));
         context.setBlock(BASE.below(), Blocks.STONE);
         for (int dy = 0; dy < WALL_HEIGHT; dy++) {
             context.setBlock(PILLAR.above(dy), Blocks.STONE);
