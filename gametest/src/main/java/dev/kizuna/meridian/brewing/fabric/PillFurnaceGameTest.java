@@ -125,6 +125,32 @@ public final class PillFurnaceGameTest {
         context.succeed();
     }
 
+    @GameTest
+    public void furnaceSinksOntoWhateverFireIsBelow(GameTestHelper context) {
+        // 炉座只管样子：底下换营火、铁火盆、铁灶，炉子跟着下沉到对应的横架高度；拆掉火源就回到平地。
+        context.setBlock(CORE, AlchemyRegistry.PILL_FURNACE);
+        assertSeat(context, PillFurnaceBlock.Seat.GROUND, "底下是空的");
+        context.setBlock(FIRE, Blocks.CAMPFIRE);
+        assertSeat(context, PillFurnaceBlock.Seat.CAMPFIRE, "底下放了营火");
+        context.setBlock(FIRE, BrewingBlocks.IRON_BRAZIER);
+        assertSeat(context, PillFurnaceBlock.Seat.BRAZIER, "底下换成铁火盆");
+        context.setBlock(FIRE, BrewingBlocks.IRON_STOVE);
+        assertSeat(context, PillFurnaceBlock.Seat.STOVE, "底下换成铁灶");
+        context.setBlock(FIRE, Blocks.AIR);
+        assertSeat(context, PillFurnaceBlock.Seat.GROUND, "拆掉铁灶");
+        // 直接放到火盆上（不走玩家放置）也要认出来。
+        context.setBlock(CORE, Blocks.AIR);
+        context.setBlock(FIRE, BrewingBlocks.IRON_BRAZIER);
+        context.setBlock(CORE, AlchemyRegistry.PILL_FURNACE);
+        assertSeat(context, PillFurnaceBlock.Seat.BRAZIER, "直接放在铁火盆上");
+        context.succeed();
+    }
+
+    private static void assertSeat(GameTestHelper context, PillFurnaceBlock.Seat expected, String when) {
+        PillFurnaceBlock.Seat seat = context.getBlockState(CORE).getValue(PillFurnaceBlock.SEAT);
+        context.assertTrue(seat == expected, when + "，炉座该是 " + expected + "，实际 " + seat);
+    }
+
     @GameTest(maxTicks = TIMEOUT)
     public void eatingPillGrowsBodyAndToxinDullsTheNext(GameTestHelper context) {
         // 第一颗足量长进成长账、挂一级火毒；丹毒未散再吃一颗（走物品吃完的路子，扣一颗），成长按再服折数打折、火毒升到二级。

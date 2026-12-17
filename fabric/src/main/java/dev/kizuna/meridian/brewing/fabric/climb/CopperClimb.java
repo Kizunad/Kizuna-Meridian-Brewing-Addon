@@ -22,6 +22,8 @@ public final class CopperClimb {
     private static final int REPLAN_TICKS = 60;
     private static final int ROUND_TRIP_PAUSE = 20;
     private BlockPos target;
+    /** 挂墙的点（脚底中心，贴着墙面）；null 表示爬到能站住的格。 */
+    private Vec3 hang;
     private Vec3 home;
     private Leg leg = Leg.UP;
     private List<Vec3> path = List.of();
@@ -89,6 +91,27 @@ public final class CopperClimb {
     }
 
     public Status start(CopperGolem golem, BlockPos destination) {
+        return begin(golem, destination, null);
+    }
+
+    /**
+     * 爬上墙挂在 {@code point}（脚底中心，必须贴着墙面、在搜索的半格线上）不落地，守丹炉的傀儡用。
+     * 到了以后 {@link #atTarget()} 为真、{@link #hanging()} 为真，下来照样用 {@link #descend}。
+     */
+    public Status startHang(CopperGolem golem, Vec3 point) {
+        return begin(golem, BlockPos.containing(point), point);
+    }
+
+    /** 正挂在墙上的点；没在挂墙返回 null。 */
+    public Vec3 hangPoint() {
+        return active() ? hang : null;
+    }
+
+    public boolean hanging() {
+        return atTarget() && hang != null;
+    }
+
+    private Status begin(CopperGolem golem, BlockPos destination, Vec3 point) {
         if (active() || golem.isPassenger() || !(golem.level() instanceof ServerLevel)) {
             return Status.BUSY;
         }
@@ -104,6 +127,7 @@ public final class CopperClimb {
             return finish(Status.NO_FOOTING);
         }
         target = destination.immutable();
+        hang = point;
         home = start;
         leg = Leg.UP;
         roundTrip = false;
@@ -132,7 +156,7 @@ public final class CopperClimb {
             if (site == null) {
                 return hold(golem, Status.UNLOADED);
             }
-            goal = SurfaceSearch.landing(site, target);
+            goal = hang != null ? hangable(site, hang) : SurfaceSearch.landing(site, target);
             if (goal == null) {
                 return hold(golem, Status.TARGET_BLOCKED);
             }
@@ -270,7 +294,15 @@ public final class CopperClimb {
             return false;
         }
         Vec3 last = path.getLast();
+        if (hang != null) {
+            return hangable(site, last) != null;
+        }
         return site.clear(last) && site.floor(last);
+    }
+
+    /** 挂墙点身体放得下、贴着侧墙才算数。 */
+    private static Vec3 hangable(ClimbSurfaces site, Vec3 point) {
+        return site.clear(point) && site.wallDirection(point).isPresent() ? point : null;
     }
 
     private void broken(CopperGolem golem) {
@@ -308,7 +340,7 @@ public final class CopperClimb {
             status = Status.AT_TARGET;
             path = List.of(golem.position());
             cursor = 0;
-            golem.setOnGround(true);
+            golem.setOnGround(hang == null);
             if (roundTrip) {
                 pause = ROUND_TRIP_PAUSE;
             }
@@ -347,6 +379,7 @@ public final class CopperClimb {
 
     private Status finish(Status result) {
         target = null;
+        hang = null;
         path = List.of();
         search = null;
         pause = 0;
@@ -361,6 +394,9 @@ public final class CopperClimb {
             ValueOutput value = output.child(KEY);
             value.store("target", BlockPos.CODEC, target);
             value.store("home", Vec3.CODEC, home);
+            if (hang != null) {
+                value.store("hang", Vec3.CODEC, hang);
+            }
             value.store("path", Vec3.CODEC.listOf(), path);
             value.putInt("cursor", cursor);
             value.putString("status", status.name());
@@ -374,6 +410,7 @@ public final class CopperClimb {
         input.child(KEY).ifPresent(value -> {
             target = value.read("target", BlockPos.CODEC).orElse(null);
             home = value.read("home", Vec3.CODEC).orElse(null);
+            hang = value.read("hang", Vec3.CODEC).orElse(null);
             path = value.read("path", Vec3.CODEC.listOf()).orElse(List.of());
             cursor = value.getIntOr("cursor", 0);
             roundTrip = value.getBooleanOr("round_trip", false);

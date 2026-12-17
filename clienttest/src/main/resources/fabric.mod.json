@@ -24,7 +24,10 @@
       "dev.kizuna.meridian.brewing.clienttest.AlchemyGolemClientTest",
       "dev.kizuna.meridian.brewing.clienttest.Demo3dClientTest",
       "dev.kizuna.meridian.brewing.clienttest.AlchemyClientTest",
-      "dev.kizuna.meridian.brewing.clienttest.AlchemyBrewClientTest"
+      "dev.kizuna.meridian.brewing.clienttest.AlchemyBrewClientTest",
+      "dev.kizuna.meridian.brewing.clienttest.AlchemyGolemReachClientTest",
+      "dev.kizuna.meridian.brewing.clienttest.AlchemyKeeperClientTest",
+      "dev.kizuna.meridian.brewing.clienttest.FurnaceSeatsClientTest"
     ]
   },
   "depends": {"fabric-api": "*", "meridian_brewing": "*", "meridian_brewing_client": "*"}

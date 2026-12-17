@@ -84,7 +84,7 @@ final class FurnaceWorker {
     private String waiting = "";
 
     static FurnaceWorker of(CopperGolem golem) {
-        return (FurnaceWorker) ((WorkerAccess) golem).meridianBrewing$job();
+        return ((WorkerAccess.GolemJobs) ((WorkerAccess) golem).meridianBrewing$job()).brew();
     }
 
     BlockPos furnace() {

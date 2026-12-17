@@ -212,7 +212,7 @@ final class FurnaceWorkers {
         AABB area = ports.bounds().inflate(SEARCH_HORIZONTAL, SEARCH_VERTICAL, SEARCH_HORIZONTAL);
         var found = level.getEntitiesOfClass(CopperGolem.class, area, golem -> golem.isAlive()
                         && !golem.isPassenger() && !golem.isLeashed()
-                        && FurnaceWorker.of(golem).furnace() == null
+                        && PillKeepers.free(golem)
                         && chests.stream().anyMatch(chest -> searches(golem, chest)))
                 .stream().min(Comparator.comparingDouble(golem -> golem.distanceToSqr(
                         net.minecraft.world.phys.Vec3.atCenterOf(ports.anchor()))));

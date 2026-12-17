@@ -1,0 +1,73 @@
+{
+  "fire": "soul_fire",
+  "stages": {
+    "gentle_fire": {
+      "heat": [
+        0,
+        100
+      ],
+      "seconds": 30
+    },
+    "strong_fire": {
+      "heat": [
+        0,
+        100
+      ],
+      "seconds": 24
+    },
+    "tempering": {
+      "heat": [
+        0,
+        100
+      ],
+      "seconds": 4
+    }
+  },
+  "primaries": [
+    "minecraft:dried_kelp",
+    "minecraft:wheat_seeds"
+  ],
+  "accessory": {
+    "item": "minecraft:glow_berries",
+    "window": [
+      4,
+      10
+    ]
+  },
+  "catalyst": {
+    "item": "minecraft:glowstone_dust",
+    "window": [
+      13,
+      19
+    ]
+  },
+  "qi": {
+    "source": "any",
+    "min_ambient_concentration": 0,
+    "min_self_density": 0,
+    "min_furnace_tier": 1,
+    "attributes": []
+  },
+  "tempering_qi_per_second": 0,
+  "growth": [
+    {
+      "target": {
+        "type": "organ",
+        "id": "heart",
+        "stat": "recovery"
+      },
+      "amount": 0.01,
+      "recipe_cap": 0.1
+    }
+  ],
+  "toxin": {
+    "element": "meridian:fire",
+    "levels": 1
+  },
+  "yield": {
+    "poor": 1,
+    "common": 1,
+    "fine": 2,
+    "superior": 3
+  }
+}

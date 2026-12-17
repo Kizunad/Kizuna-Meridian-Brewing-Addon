@@ -10,34 +10,47 @@ public interface WorkerAccess {
     Object meridianBrewing$job();
 
     static Object create() {
-        return new FurnaceWorker();
+        return new GolemJobs(new FurnaceWorker(), new PillKeeperWorker());
     }
 
-    private static FurnaceWorker job(WorkerAccess holder) {
-        return (FurnaceWorker) holder.meridianBrewing$job();
+    private static GolemJobs jobs(WorkerAccess holder) {
+        return (GolemJobs) holder.meridianBrewing$job();
     }
 
+    /** 一只傀儡同时只绑一座炉：绑了丹炉就走守丹炉的工序，否则走药炉的。 */
     static void tick(WorkerAccess holder, ServerLevel level, CopperGolem golem) {
-        job(holder).tick(level, golem);
+        GolemJobs jobs = jobs(holder);
+        if (jobs.pill().core() != null) {
+            jobs.pill().tick(level, golem);
+        } else {
+            jobs.brew().tick(level, golem);
+        }
     }
 
     static boolean owns(WorkerAccess holder, CopperGolem golem) {
-        return job(holder).owns(golem);
+        return jobs(holder).brew().owns(golem) || jobs(holder).pill().owns(golem);
     }
 
     static void dropBasket(WorkerAccess holder, CopperGolem golem) {
-        job(holder).dropBasket(golem);
+        jobs(holder).brew().dropBasket(golem);
+        jobs(holder).pill().dropBasket(golem);
     }
 
     static void save(WorkerAccess holder, ValueOutput output) {
-        job(holder).save(output);
+        jobs(holder).brew().save(output);
+        jobs(holder).pill().save(output);
     }
 
     static boolean furnaceInput(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
-        return FurnaceWorkers.furnaceInput(level, pos);
+        return FurnaceWorkers.furnaceInput(level, pos) || PillKeepers.furnaceInput(level, pos);
     }
 
     static void load(WorkerAccess holder, ValueInput input) {
-        job(holder).load(input);
+        jobs(holder).brew().load(input);
+        jobs(holder).pill().load(input);
+    }
+
+    /** 混入里挂的两份工序：药炉工人、丹炉守炉。 */
+    record GolemJobs(FurnaceWorker brew, PillKeeperWorker pill) {
     }
 }

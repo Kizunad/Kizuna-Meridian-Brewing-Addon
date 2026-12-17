@@ -39,7 +39,10 @@ public class PillPatternDraftsTest {
         List<Integer> core = anchor(json);
         // 傀儡站在炉心正前方（南一格）的地面两格高空当里，手够得着炉心。
         eq("clear", cells.get(List.of(core.get(0), 1, core.get(2) + 1)), "炉心前方地面没留傀儡站位");
-        eq("clear", cells.get(List.of(core.get(0), 2, core.get(2) + 1)), "傀儡站位上方没留空");
+        // 傀儡贴炉心正前方那面墙爬上去挂在炉心前：那一列从地面一直空到炉心上面一格。
+        for (int y = 1; y <= core.get(1) + 1; y++) {
+            eq("clear", cells.get(List.of(core.get(0), y, core.get(2) + 1)), "傀儡那一列第 " + y + " 层没留空");
+        }
     }
 
     private static Map<List<Integer>, String> check(String name, int tier, int minFires, int[] size) throws IOException {
@@ -100,7 +103,12 @@ public class PillPatternDraftsTest {
     }
 
     private static JsonObject load(String name) throws IOException {
-        try (InputStream input = PillPatternDraftsTest.class.getResourceAsStream("/pill_pattern_drafts/" + name + ".json")) {
+        // 三阶已转正成认炉规则（PillFurnaceForm 读的主资源），二阶还是测试资源里的草稿。
+        InputStream found = PillPatternDraftsTest.class.getResourceAsStream("/pill_pattern_drafts/" + name + ".json");
+        if (found == null) {
+            found = PillPatternDraftsTest.class.getResourceAsStream("/meridian_brewing/pill_form/" + name + ".json");
+        }
+        try (InputStream input = found) {
             notNull(input, "缺草稿 " + name);
             return JsonParser.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8)).getAsJsonObject();
         }

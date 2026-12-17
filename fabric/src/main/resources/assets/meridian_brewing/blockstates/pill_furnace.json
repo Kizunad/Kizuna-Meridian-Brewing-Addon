@@ -1,10 +1,28 @@
 {
   "variants": {
-    "lit=false": {
+    "lit=false,seat=ground": {
       "model": "meridian_brewing:block/pill_furnace"
     },
-    "lit=true": {
+    "lit=false,seat=campfire": {
+      "model": "meridian_brewing:block/pill_furnace_campfire"
+    },
+    "lit=false,seat=brazier": {
+      "model": "meridian_brewing:block/pill_furnace_brazier"
+    },
+    "lit=false,seat=stove": {
+      "model": "meridian_brewing:block/pill_furnace_stove"
+    },
+    "lit=true,seat=ground": {
       "model": "meridian_brewing:block/pill_furnace_lit"
+    },
+    "lit=true,seat=campfire": {
+      "model": "meridian_brewing:block/pill_furnace_lit_campfire"
+    },
+    "lit=true,seat=brazier": {
+      "model": "meridian_brewing:block/pill_furnace_lit_brazier"
+    },
+    "lit=true,seat=stove": {
+      "model": "meridian_brewing:block/pill_furnace_lit_stove"
     }
   }
 }
