@@ -33,6 +33,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -169,6 +170,44 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
         };
     }
 
+    /** 守炉者（铜傀儡）投辅药或引药：只收正炼着的这一炉在武火段要的那一味。 */
+    public BrewActionResult keeperFeed(ItemStack stack) {
+        if (furnace == null) {
+            return BrewActionResult.returned(message("feed.closed"), batchOf(stack));
+        }
+        BrewActionResult result = furnace.feed(batchOf(stack));
+        if (result.accepted()) {
+            BrewSounds.atBlock(level, worldPosition, FEED);
+            setChanged();
+        }
+        return result;
+    }
+
+    /** 守炉者封炉：傀儡没有真元，温养的真元只取环境那一份（和封炉人下线时一样）。 */
+    public BrewActionResult keeperSeal() {
+        if (furnace == null) {
+            return BrewActionResult.returned(message("open.empty"));
+        }
+        BrewActionResult sealed = furnace.seal();
+        if (sealed.accepted()) {
+            sealer = null;
+            temperingSecond = 0;
+            BrewSounds.atBlock(level, worldPosition, SEAL);
+            setChanged();
+        }
+        return sealed;
+    }
+
+    /** 守炉者开炉：温养走完才开，丹或丹渣交给 {@code sink}。 */
+    public Optional<BrewText> keeperOpen(java.util.function.Consumer<List<ItemStack>> sink) {
+        if (furnace == null || furnace.state() != PillFurnace.State.READY) {
+            return Optional.empty();
+        }
+        BrewText message = openFurnace(sink);
+        setChanged();
+        return Optional.of(message);
+    }
+
     /** 潜行空手：没起火时把主药拿回来，起火后强行开炉。 */
     public BrewText forceOpen(ServerPlayer player) {
         if (furnace == null) {
@@ -209,24 +248,31 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
             furnace = started;
             loose.clear();
             batchNumber++;
+            updateLit();
             BrewSounds.atBlock(level, worldPosition, IGNITE);
         }
         return result.message();
     }
 
     private BrewText openFurnace() {
+        return openFurnace(this::dropAll);
+    }
+
+    /** 开炉；出来的丹或丹渣交给 {@code sink}（人开炉掉在炉前，守炉傀儡放进丹盒）。 */
+    private BrewText openFurnace(java.util.function.Consumer<List<ItemStack>> sink) {
         PillFurnace.Outcome outcome = furnace.open(currentGameDay());
         if (outcome.dross()) {
-            dropAll(List.of(new ItemStack(AlchemyRegistry.PILL_DROSS)));
+            sink.accept(List.of(new ItemStack(AlchemyRegistry.PILL_DROSS)));
             BrewSounds.atBlock(level, worldPosition, DROSS);
         } else {
-            dropAll(List.of(PillItem.create(furnace.recipe().id(), outcome.quality().orElseThrow(),
+            sink.accept(List.of(PillItem.create(furnace.recipe().id(), outcome.quality().orElseThrow(),
                     outcome.count())));
             BrewSounds.atBlock(level, worldPosition, PILLS);
         }
         furnace = null;
         sealer = null;
         temperingSecond = 0;
+        updateLit();
         return outcome.message();
     }
 
@@ -243,7 +289,11 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
         if (pending != null) {
             resumePending(((ServerLevel) current).getServer());
         }
-        if (furnace == null || ticks % TICKS_PER_SECOND != 0) {
+        if (ticks % TICKS_PER_SECOND != 0) {
+            return;
+        }
+        updateLit();
+        if (furnace == null) {
             return;
         }
         PillFurnace.State before = furnace.state();
@@ -253,6 +303,20 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
             BrewSounds.atBlock(level, worldPosition, STAGE);
         }
         setChanged();
+    }
+
+    /** 方块状态上的「在烧」：一炉正在炼（起火后到出丹前）且底下有火。只影响模型、光和粒子。 */
+    private void updateLit() {
+        boolean lit = furnace != null && furnace.state() != PillFurnace.State.OPEN
+                && furnace.state() != PillFurnace.State.READY && heatSource() != HeatSourceKind.NONE;
+        BlockState state = getBlockState();
+        if (state.hasProperty(PillFurnaceBlock.LIT) && state.getValue(PillFurnaceBlock.LIT) != lit) {
+            level.setBlock(worldPosition, state.setValue(PillFurnaceBlock.LIT, lit), Block.UPDATE_ALL);
+        }
+    }
+
+    boolean lit() {
+        return getBlockState().getValue(PillFurnaceBlock.LIT);
     }
 
     private double payTempering(ServerLevel server) {
@@ -341,7 +405,7 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
         super.preRemoveSideEffects(pos, state);
     }
 
-    private void dropAll(List<ItemStack> stacks) {
+    void dropAll(List<ItemStack> stacks) {
         NonNullList<ItemStack> drops = NonNullList.create();
         drops.addAll(stacks);
         for (ItemStack stack : drops) {

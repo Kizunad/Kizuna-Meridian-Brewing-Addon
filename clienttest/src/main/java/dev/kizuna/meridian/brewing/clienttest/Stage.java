@@ -19,7 +19,10 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -151,6 +154,42 @@ final class Stage {
         double pitch = Math.toDegrees(Math.atan2(-direction.y, direction.horizontalDistance()));
         command(String.format(Locale.ROOT, "tp @a %.3f %.3f %.3f %.2f %.2f",
                 eye.x, eye.y - EYE_HEIGHT, eye.z, yaw, pitch));
+    }
+
+    /**
+     * 转过去，再等客户端的准星真落在 {@code offset} 那格上（{@code null} 表示对着天，什么都没点中）。
+     * tp 包到客户端要几刻，转完立刻右键会点在旧准星上，服务端按旧方块处理。
+     */
+    void aimAt(Vec3 eye, Vec3 target, BlockPos offset, int timeoutTicks) {
+        aim(eye, target);
+        BlockPos expected = offset == null ? null : block(offset);
+        context.waitFor(client -> expected == null
+                ? client.hitResult == null || client.hitResult.getType() == HitResult.Type.MISS
+                : client.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
+                        && hit.getBlockPos().equals(expected), timeoutTicks);
+        // tp 以后服务端要等客户端回执才收点击；回执前的右键原版直接丢掉，只提示「建筑高度上限」。
+        for (int tick = 0; tick < timeoutTicks && awaitingTeleport(); tick++) {
+            pause(1);
+        }
+        if (awaitingTeleport()) {
+            throw new AssertionError("tp 之后 " + timeoutTicks + " 刻服务端还在等客户端回执");
+        }
+    }
+
+    private boolean awaitingTeleport() {
+        return computeOnServer(server -> server.getPlayerList().getPlayers().stream()
+                .anyMatch(player -> awaitingPosition(player.connection) != null));
+    }
+
+    private static Object awaitingPosition(ServerGamePacketListenerImpl connection) {
+        // 原版没有公开入口，只在截图夹具里读私有字段。
+        try {
+            Field field = ServerGamePacketListenerImpl.class.getDeclaredField("awaitingPositionFromClient");
+            field.setAccessible(true);
+            return field.get(connection);
+        } catch (ReflectiveOperationException missing) {
+            throw new IllegalStateException("原版 ServerGamePacketListenerImpl 没有 awaitingPositionFromClient 字段", missing);
+        }
     }
 
     void selectHotbar(int slot) {

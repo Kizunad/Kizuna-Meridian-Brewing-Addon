@@ -11,7 +11,16 @@ import dev.kizuna.meridian.brewing.server.alchemy.PillKnowledge;
 import dev.kizuna.meridian.brewing.server.alchemy.PillRecipe;
 import dev.kizuna.meridian.brewing.test.BrewingTestPlayers;
 import dev.kizuna.meridian.protocol.pb.ActivityMessages.BodyActivity;
+import java.util.ArrayList;
 import java.util.List;
+import dev.kizuna.meridian.brewing.server.alchemy.PillKeeperPlan;
+import net.minecraft.world.Container;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -34,6 +43,8 @@ public final class PillFurnaceGameTest {
     private static final String RECIPE = "test_quick";
     private static final BlockPos FIRE = new BlockPos(1, 1, 1);
     private static final BlockPos CORE = FIRE.above();
+    private static final BlockPos STORES = FIRE.west();
+    private static final BlockPos PILL_BOX = FIRE.east();
     private static final int INTO_STRONG_FIRE = 60;
     private static final int STRONG_FIRE_DONE = 90;
     private static final int TEMPERING_DONE = 90;
@@ -52,8 +63,10 @@ public final class PillFurnaceGameTest {
         context.assertFalse(again.accepted(), "同一味主药收了两次");
         context.assertFalse(core.feed(player, new ItemStack(Items.DIRT)).accepted(), "丹方外的东西也收了");
         context.assertTrue(core.feed(player, new ItemStack(Items.BONE_MEAL)).accepted(), "第二味主药没收");
+        context.assertFalse(lit(context), "没起火炉子就显示在烧");
         core.advance(player);
         context.assertTrue(state(core) == PillFurnace.State.GENTLE_FIRE, "起火后不在文火：" + state(core));
+        context.assertTrue(lit(context), "起火后炉子不显示在烧");
 
         context.runAfterDelay(INTO_STRONG_FIRE, () -> {
             context.assertTrue(state(core) == PillFurnace.State.STRONG_FIRE, "该进武火了：" + state(core));
@@ -68,6 +81,7 @@ public final class PillFurnaceGameTest {
                     context.assertTrue(state(core) == PillFurnace.State.READY, "温养走完该能开炉：" + state(core));
                     core.advance(player);
                     context.assertTrue(core.furnace().isEmpty(), "开炉后炉里还留着这一炉");
+                    context.assertFalse(lit(context), "开炉出丹后炉子还显示在烧");
                     List<ItemStack> pills = drops(context);
                     context.assertTrue(pills.size() == 1 && pills.getFirst().is(AlchemyRegistry.PILL),
                             "开炉掉出来的不是一堆丹：" + pills);
@@ -96,6 +110,7 @@ public final class PillFurnaceGameTest {
         core.advance(player);
         context.assertTrue(core.furnace().isEmpty(), "阳火也起了魂火丹方");
         context.assertTrue(core.loosePrimaries().size() == 2, "没起成火，主药该还在炉里");
+        context.assertFalse(lit(context), "没起成火炉子就显示在烧");
 
         context.setBlock(FIRE, Blocks.SOUL_CAMPFIRE);
         core.advance(player);
@@ -105,6 +120,7 @@ public final class PillFurnaceGameTest {
         context.assertTrue(drops.size() == 1 && drops.getFirst().is(AlchemyRegistry.PILL_DROSS),
                 "提前开炉该只出丹渣：" + drops);
         context.assertTrue(context.getBlockState(CORE).is(AlchemyRegistry.PILL_FURNACE), "丹炉不该被炸掉");
+        context.assertFalse(lit(context), "出丹渣后炉子还显示在烧");
         BrewingTestPlayers.close(player);
         context.succeed();
     }
@@ -142,6 +158,95 @@ public final class PillFurnaceGameTest {
     private static double granted(ServerPlayer player, PillRecipe recipe, PillGrowth growth) {
         var body = BrewBodyHost.observe(player).found().orElseThrow().body();
         return HumanPillGrowth.INSTANCE.granted(body, growth.target(), recipe.growthSourceId());
+    }
+
+    @GameTest(maxTicks = TIMEOUT)
+    public void keeperTendsBatchIntoPillBox(GameTestHelper context) {
+        // 人投主药起火；之后守炉规则从药箱取辅药、引药按时窗投，封炉，温养满开炉，丹进铜丹盒。没有傀儡画面，直调规则。
+        ServerPlayer player = BrewingTestPlayers.create(context);
+        learn(player);
+        PillFurnaceBlockEntity core = build(context);
+        context.setBlock(STORES, Blocks.CHEST);
+        context.setBlock(PILL_BOX, Blocks.COPPER_CHEST.weathering().unaffected());
+        Container stores = (Container) context.getBlockEntity(STORES, net.minecraft.world.level.block.entity.BlockEntity.class);
+        Container box = (Container) context.getBlockEntity(PILL_BOX, net.minecraft.world.level.block.entity.BlockEntity.class);
+        stores.setItem(0, new ItemStack(Items.GLOWSTONE_DUST, 2));
+        stores.setItem(1, new ItemStack(Items.GLOW_BERRIES, 2));
+        core.feed(player, new ItemStack(Items.KELP));
+        core.feed(player, new ItemStack(Items.BONE_MEAL));
+        core.advance(player);
+        context.assertTrue(state(core) == PillFurnace.State.GENTLE_FIRE, "人起火没起来：" + state(core));
+        List<PillKeeperPlan.Step> done = new ArrayList<>();
+        context.onEachTick(() -> {
+            if (context.getTick() % 20 == 10) {
+                PillKeeperPlan.Step step = PillFurnaceKeeper.tend(core, stores, box);
+                if (step != PillKeeperPlan.Step.WAIT) {
+                    done.add(step);
+                }
+            }
+        });
+        context.succeedWhen(() -> {
+            context.assertTrue(done.contains(PillKeeperPlan.Step.OPEN), "还没开炉：" + done);
+            context.assertTrue(done.equals(List.of(PillKeeperPlan.Step.FEED_ACCESSORY, PillKeeperPlan.Step.FEED_CATALYST,
+                    PillKeeperPlan.Step.SEAL, PillKeeperPlan.Step.OPEN)), "守炉顺序不对：" + done);
+            ItemStack pills = box.getItem(0);
+            context.assertTrue(pills.is(AlchemyRegistry.PILL) && RECIPE.equals(pills.get(AlchemyRegistry.PILL_RECIPE)),
+                    "丹盒里不是这一炉的丹：" + pills);
+            context.assertTrue(stores.getItem(0).getCount() == 1 && stores.getItem(1).getCount() == 1,
+                    "辅药、引药该各取一份");
+            context.assertTrue(drops(context).isEmpty(), "守炉开炉不该把丹掉在地上");
+            context.assertFalse(lit(context), "开炉后炉子还显示在烧");
+            BrewingTestPlayers.close(player);
+        });
+    }
+
+    @GameTest(maxTicks = TIMEOUT)
+    public void scrollTeachesFormulaOnce(GameTestHelper context) {
+        // 读一张丹方记进身体，纸不消耗；再读只说已会；认不出的丹方不写身体。
+        ServerPlayer player = BrewingTestPlayers.create(context);
+        ItemStack scroll = PillScrollItem.stack(RECIPE);
+        context.assertTrue(known(player).isEmpty(), "新身体就会丹方");
+        String first = PillScrollItem.read(player, scroll).getContents().toString();
+        context.assertTrue(first.contains("scroll.learned"), "第一次读没学会：" + first);
+        context.assertTrue(known(player).equals(java.util.Set.of(RECIPE)), "账本里没记上：" + known(player));
+        String again = PillScrollItem.read(player, scroll).getContents().toString();
+        context.assertTrue(again.contains("scroll.already_known"), "再读该说已会：" + again);
+        String blank = PillScrollItem.read(player, PillScrollItem.stack("no_such_pill")).getContents().toString();
+        context.assertTrue(blank.contains("scroll.illegible"), "认不出的丹方该说字迹残缺：" + blank);
+        context.assertTrue(known(player).equals(java.util.Set.of(RECIPE)), "认不出的丹方也写进了账本");
+        BrewingTestPlayers.close(player);
+        context.succeed();
+    }
+
+    @GameTest(maxTicks = TIMEOUT)
+    public void strongholdLibraryHoldsFormulas(GameTestHelper context) {
+        // 要塞图书馆箱子按配置几率出一张丹方；抽两百次总该见到，且每张都记着本仓的丹方。
+        ServerLevel level = context.getLevel();
+        var table = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE,
+                Identifier.withDefaultNamespace("chests/stronghold_library")));
+        var params = new LootParams.Builder(level)
+                .withParameter(LootContextParams.ORIGIN, context.absoluteVec(net.minecraft.world.phys.Vec3.ZERO))
+                .create(LootContextParamSets.CHEST);
+        int scrolls = 0;
+        for (long seed = 0; seed < 200; seed++) {
+            for (ItemStack stack : table.getRandomItems(params, seed)) {
+                if (stack.is(AlchemyRegistry.PILL_SCROLL)) {
+                    scrolls++;
+                    String id = stack.get(AlchemyRegistry.PILL_RECIPE);
+                    context.assertTrue(PillLoot.recipes().contains(id), "箱子里的丹方不认得：" + id);
+                }
+            }
+        }
+        context.assertTrue(scrolls > 0, "两百个要塞图书馆箱子一张丹方也没有");
+        context.succeed();
+    }
+
+    private static java.util.SortedSet<String> known(ServerPlayer player) {
+        return PillKnowledge.read(BrewBodyHost.observe(player).found().orElseThrow().body());
+    }
+
+    private static boolean lit(GameTestHelper context) {
+        return context.getBlockState(CORE).getValue(PillFurnaceBlock.LIT);
     }
 
     private static PillFurnaceBlockEntity build(GameTestHelper context) {

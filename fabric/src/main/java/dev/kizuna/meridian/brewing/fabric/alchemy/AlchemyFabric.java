@@ -9,6 +9,7 @@ public final class AlchemyFabric {
 
     public static void init() {
         AlchemyRegistry.register();
+        AlchemyRegistry.registerLoot();
         PillRecipes.register();
     }
 }

@@ -1,0 +1,48 @@
+package dev.kizuna.meridian.brewing.server;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Properties;
+import org.junit.Test;
+
+public class PillLootSettingsTest {
+    @Test
+    public void defaultsCoverEverySource() throws IOException {
+        // 默认配置里四个来源都有，占位值照写。
+        PillLootSettings settings = PillLootSettings.read(defaults(), (key, fallback) -> {
+            throw new AssertionError("默认配置缺 " + key);
+        });
+        assertEquals(0.25, settings.chance("stronghold_library"), 1e-12);
+        assertEquals(0.15, settings.chance("jungle_temple"), 1e-12);
+        assertEquals(0.10, settings.chance("desert_pyramid"), 1e-12);
+        assertEquals(0.05, settings.chance(PillLootSettings.WITCH), 1e-12);
+    }
+
+    @Test
+    public void missingKeyFallsBackAndOutOfRangeFails() throws IOException {
+        // 旧配置缺键：用默认值并报一次；几率超过 1 直接拒绝。
+        Properties old = defaults();
+        old.remove("pill.scroll_chance.witch");
+        List<String> reported = new ArrayList<>();
+        PillLootSettings settings = PillLootSettings.read(old, (key, fallback) -> reported.add(key));
+        assertEquals(List.of("pill.scroll_chance.witch"), reported);
+        assertEquals(0.05, settings.chance(PillLootSettings.WITCH), 1e-12);
+
+        Properties wrong = defaults();
+        wrong.setProperty("pill.scroll_chance.jungle_temple", "1.5");
+        assertThrows(IllegalArgumentException.class, () -> PillLootSettings.read(wrong, (key, fallback) -> { }));
+    }
+
+    private static Properties defaults() throws IOException {
+        try (InputStream input = PillLootSettingsTest.class.getResourceAsStream("/meridian-brewing.properties")) {
+            var properties = new Properties();
+            properties.load(input);
+            return properties;
+        }
+    }
+}

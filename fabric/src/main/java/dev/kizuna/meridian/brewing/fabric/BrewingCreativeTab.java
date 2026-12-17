@@ -93,6 +93,9 @@ public final class BrewingCreativeTab {
             stacks.add(PillItem.create(recipe, BrewQuality.COMMON, 1));
         }
         stacks.add(new ItemStack(AlchemyRegistry.PILL_DROSS));
+        for (String recipe : PILL_ORDER) {
+            stacks.add(PillScrollItem.stack(recipe));
+        }
         return List.copyOf(stacks);
     }
 

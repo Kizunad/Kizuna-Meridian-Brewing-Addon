@@ -35,7 +35,8 @@ final class BrewingWeights {
             Map.entry("iron_stove", 12000),
             Map.entry("pill_furnace", 15000),
             Map.entry("pill", 5),
-            Map.entry("pill_dross", 5));
+            Map.entry("pill_dross", 5),
+            Map.entry("pill_scroll", 10));
 
     private BrewingWeights() {
     }

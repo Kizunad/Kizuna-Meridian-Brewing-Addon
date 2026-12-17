@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "lit=false": {
       "model": "meridian_brewing:block/pill_furnace"
+    },
+    "lit=true": {
+      "model": "meridian_brewing:block/pill_furnace_lit"
     }
   }
 }

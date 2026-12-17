@@ -455,5 +455,12 @@
   "message.meridian_brewing.alchemy.eat.taken": "Pill taken; its strength settles into the body",
   "message.meridian_brewing.alchemy.eat.dulled": "Pill toxin lingers; only part of this pill takes hold",
   "message.meridian_brewing.alchemy.eat.spent": "Pill toxin is too heavy; this pill did nothing",
-  "message.meridian_brewing.alchemy.eat.capped": "This recipe has given all it can to your body"
+  "message.meridian_brewing.alchemy.eat.capped": "This recipe has given all it can to your body",
+  "item.meridian_brewing.pill_scroll": "Pill Formula",
+  "item.meridian_brewing.pill_scroll.named": "Pill Formula: %s",
+  "message.meridian_brewing.alchemy.scroll.learned": "Formula learned: %s",
+  "message.meridian_brewing.alchemy.scroll.already_known": "You already know this formula: %s",
+  "message.meridian_brewing.alchemy.scroll.illegible": "The formula is too damaged to tell which pill it makes",
+  "message.meridian_brewing.alchemy.scroll.body_paused": "Your body is paused and cannot remember the formula; leave and rejoin the world to resume",
+  "message.meridian_brewing.alchemy.scroll.no_body": "Without a body you cannot remember the formula"
 }

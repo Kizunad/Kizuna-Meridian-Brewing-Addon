@@ -29,6 +29,7 @@ public final class AlchemyRegistry {
     static DataComponentType<String> PILL_RECIPE;
     static Item PILL;
     static Item PILL_DROSS;
+    static Item PILL_SCROLL;
 
     private AlchemyRegistry() {
     }
@@ -42,6 +43,7 @@ public final class AlchemyRegistry {
         Identifier furnaceId = id("pill_furnace");
         PILL_FURNACE = Registry.register(BuiltInRegistries.BLOCK, furnaceId,
                 new PillFurnaceBlock(BlockBehaviour.Properties.of().strength(FURNACE_STRENGTH).noOcclusion()
+                        .lightLevel(PillFurnaceBlock::lightLevel)
                         .setId(ResourceKey.create(Registries.BLOCK, furnaceId))));
         Registry.register(BuiltInRegistries.ITEM, furnaceId, new BlockItem(PILL_FURNACE, new Item.Properties()
                 .setId(ResourceKey.create(Registries.ITEM, furnaceId)).useBlockDescriptionPrefix()));
@@ -54,6 +56,14 @@ public final class AlchemyRegistry {
         Identifier drossId = id("pill_dross");
         PILL_DROSS = Registry.register(BuiltInRegistries.ITEM, drossId,
                 new Item(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, drossId))));
+        Identifier scrollId = id("pill_scroll");
+        PILL_SCROLL = Registry.register(BuiltInRegistries.ITEM, scrollId,
+                new PillScrollItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, scrollId)).stacksTo(1)));
+    }
+
+    /** 丹方的掉落来源；物品登记完以后调。 */
+    public static void registerLoot() {
+        PillLoot.register();
     }
 
     private static Identifier id(String path) {

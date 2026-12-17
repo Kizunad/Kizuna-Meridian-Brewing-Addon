@@ -455,5 +455,12 @@
   "message.meridian_brewing.alchemy.eat.taken": "丹已服下，药力化入身体",
   "message.meridian_brewing.alchemy.eat.dulled": "丹毒未散，这颗丹的药力只化开一部分",
   "message.meridian_brewing.alchemy.eat.spent": "丹毒太重，这颗丹白吃了",
-  "message.meridian_brewing.alchemy.eat.capped": "这张丹方的药力在你身上已经到头"
+  "message.meridian_brewing.alchemy.eat.capped": "这张丹方的药力在你身上已经到头",
+  "item.meridian_brewing.pill_scroll": "丹方",
+  "item.meridian_brewing.pill_scroll.named": "丹方：%s",
+  "message.meridian_brewing.alchemy.scroll.learned": "已读丹方：%s",
+  "message.meridian_brewing.alchemy.scroll.already_known": "这张丹方已经会了：%s",
+  "message.meridian_brewing.alchemy.scroll.illegible": "这张丹方字迹残缺，认不出是哪一味丹",
+  "message.meridian_brewing.alchemy.scroll.body_paused": "身体已暂停，记不下丹方；退出世界后重新加入即可恢复",
+  "message.meridian_brewing.alchemy.scroll.no_body": "没有身体，记不住丹方"
 }
