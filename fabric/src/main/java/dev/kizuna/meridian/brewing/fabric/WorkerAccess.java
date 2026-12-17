@@ -41,8 +41,14 @@ public interface WorkerAccess {
         jobs(holder).pill().save(output);
     }
 
+    /** 已成形药炉的输入木箱：原版铜傀儡送货时不往里放（取成药的铜箱照旧让它搬）。 */
     static boolean furnaceInput(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
-        return FurnaceWorkers.furnaceInput(level, pos) || PillKeepers.furnaceInput(level, pos);
+        return FurnaceWorkers.furnaceInput(level, pos);
+    }
+
+    /** 已成形三阶丹炉的药箱、丹盒：原版铜傀儡取、放都跳过。 */
+    static boolean pillFurnaceBox(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
+        return PillKeepers.furnaceBox(level, pos);
     }
 
     static void load(WorkerAccess holder, ValueInput input) {

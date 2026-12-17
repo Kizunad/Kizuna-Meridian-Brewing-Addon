@@ -42,6 +42,13 @@ public final class PillKeeperGameTest {
     private static final int FORM_TICKS = 25;
     private static final int BATCH_TICKS = 4_800;
     private static final double GAP_TOLERANCE = 0.02;
+    /** 普通搬运傀儡的场边箱子和出生点：在炉体南面，离丹盒、药箱都在它的搜箱范围里。 */
+    private static final BlockPos CARRIER_SOURCE = new BlockPos(14, 1, 17);
+    private static final BlockPos CARRIER_TARGET = new BlockPos(18, 1, 17);
+    private static final BlockPos CARRIER_SPAWN = new BlockPos(16, 1, 14);
+    /** 送完一趟以后再看的刻数：原版搬运傀儡两趟之间要歇一阵，这段时间够它再挑一次箱子。 */
+    private static final int WATCH_AFTER_DELIVERY = 400;
+    private static final int CARRIER_TICKS = 2_400;
 
     // ------------------------------------------------------------------ 认炉
 
@@ -187,6 +194,55 @@ public final class PillKeeperGameTest {
             context.assertTrue(RECIPE.equals(pill.get(AlchemyRegistry.PILL_RECIPE)), "丹上没记丹方");
             LOGGER.info("守丹炉时间线：{}", String.join(" | ", trace));
             BrewingTestPlayers.close(player);
+        });
+    }
+
+    // ------------------------------------------------------------------ 别的傀儡不碰炉子的箱子
+
+    @GameTest(environment = "meridian_brewing_test:pill_keeper_carrier", structure = ARENA, maxTicks = CARRIER_TICKS)
+    public void carrierGolemLeavesFurnaceBoxesAlone(GameTestHelper context) {
+        // 炉子招了守炉傀儡以后，旁边再放一只普通搬运傀儡。丹盒（铜箱）里放丹，药箱换成铜箱放药；
+        // 场边另有一只铜箱放圆石、一只木箱空着。它该把圆石搬进木箱，丹和药一样不动。
+        ground(context);
+        build(context, 0, false, Blocks.STONE_BRICKS, Blocks.DEEPSLATE_TILES, Blocks.SOUL_CAMPFIRE);
+        ServerLevel level = context.getLevel();
+        clearStrayGolems(level, context.absolutePos(CORE));
+        BlockPos stores = chest(context, "inputs");
+        BlockPos pillBox = chest(context, "outputs");
+        context.setBlock(context.relativePos(stores), Blocks.COPPER_CHEST.weathering().unaffected());
+        ((Container) level.getBlockEntity(stores)).setItem(0, new ItemStack(Items.GLOW_BERRIES, 4));
+        ((Container) level.getBlockEntity(pillBox)).setItem(0, new ItemStack(AlchemyRegistry.PILL, 3));
+        context.setBlock(CARRIER_SOURCE, Blocks.COPPER_CHEST.weathering().unaffected());
+        context.setBlock(CARRIER_TARGET, Blocks.CHEST);
+        Container source = (Container) level.getBlockEntity(context.absolutePos(CARRIER_SOURCE));
+        source.setItem(0, new ItemStack(Items.COBBLESTONE, 8));
+        BlockPos target = context.absolutePos(CARRIER_TARGET);
+        PillFurnaceBlockEntity core = context.getBlockEntity(CORE, PillFurnaceBlockEntity.class);
+        CopperGolem keeper = context.spawn(EntityTypes.COPPER_GOLEM, CORE.south(3).atY(1));
+        CopperGolem[] carrier = {null};
+        long[] delivered = {-1};
+        context.runAfterDelay(FORM_TICKS, () -> {
+            context.assertTrue(core.formed().isPresent(), "三阶炉没认出来");
+            context.assertTrue(keeper.getUUID().equals(core.keeper()), "守炉傀儡没被这座炉招去");
+            carrier[0] = context.spawn(EntityTypes.COPPER_GOLEM, CARRIER_SPAWN);
+        });
+        context.onEachTick(() -> {
+            if (carrier[0] == null) {
+                return;
+            }
+            context.assertTrue(count(level, pillBox, AlchemyRegistry.PILL) == 3, "丹盒里的丹被搬走了");
+            context.assertTrue(count(level, stores, Items.GLOW_BERRIES) == 4, "药箱里的药被搬走了");
+            ItemStack held = carrier[0].getMainHandItem();
+            context.assertTrue(held.isEmpty() || held.is(Items.COBBLESTONE), "搬运傀儡手上拿着 " + held);
+            context.assertTrue(PillKeeperWorker.of(carrier[0]).core() == null, "搬运傀儡也被招去守炉了");
+            if (delivered[0] < 0 && count(level, target, Items.COBBLESTONE) > 0) {
+                delivered[0] = context.getTick();
+            }
+        });
+        context.succeedWhen(() -> {
+            // 圆石到了木箱，说明它在干活；再看一段，确认干完这一趟也不回头碰丹盒、药箱。
+            context.assertTrue(delivered[0] >= 0, "搬运傀儡还没把圆石送到木箱");
+            context.assertTrue(context.getTick() - delivered[0] >= WATCH_AFTER_DELIVERY, "送完圆石后还要再看一会儿");
         });
     }
 
