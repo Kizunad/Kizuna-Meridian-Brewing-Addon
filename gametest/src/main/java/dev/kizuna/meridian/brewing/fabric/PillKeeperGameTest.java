@@ -49,6 +49,16 @@ public final class PillKeeperGameTest {
     /** 送完一趟以后再看的刻数：原版搬运傀儡两趟之间要歇一阵，这段时间够它再挑一次箱子。 */
     private static final int WATCH_AFTER_DELIVERY = 400;
     private static final int CARRIER_TICKS = 2_400;
+    /** 第二座炉的炉心：炉体 (13,1,4)–(19,7,10)，和第一座并排，相隔两格，离第一座的傀儡远在 35 格招工范围里。 */
+    private static final BlockPos SECOND_CORE = new BlockPos(16, 4, 9);
+    /** 起火后看多久：守炉用例里傀儡第 222 刻前后挂上墙，看到挂墙再多看一段。 */
+    private static final int BUSY_TICKS = 1_200;
+    private static final int WATCH_AFTER_HANG = 100;
+    /** 搬运傀儡场边的两只箱子离得远，搬一趟要走十几格，炉子在它半路上成形。 */
+    private static final BlockPos HAUL_SOURCE = new BlockPos(1, 1, 18);
+    private static final BlockPos HAUL_TARGET = new BlockPos(19, 1, 18);
+    private static final BlockPos HAUL_SPAWN = new BlockPos(2, 1, 16);
+    private static final int HAUL_STACK = 8;
 
     // ------------------------------------------------------------------ 认炉
 
@@ -246,6 +256,105 @@ public final class PillKeeperGameTest {
         });
     }
 
+    // ------------------------------------------------------------------ 两座炉、玩家自己的搬运傀儡
+
+    @GameTest(environment = "meridian_brewing_test:pill_keeper_neighbour", structure = ARENA, maxTicks = BUSY_TICKS)
+    public void boundKeeperIsNotTakenByNeighbourFurnace(GameTestHelper context) {
+        // 现状钉住：已经绑在 A 炉的守炉傀儡，不管闲着还是在干活，旁边新成形、缺人手的 B 炉都招不走它；
+        // B 炉只招空闲（没绑任何炉）的傀儡，这里没有，就一直空着。
+        ground(context);
+        build(context, 0, false, Blocks.STONE_BRICKS, Blocks.DEEPSLATE_TILES, Blocks.SOUL_CAMPFIRE);
+        ServerLevel level = context.getLevel();
+        clearStrayGolems(level, context.absolutePos(CORE));
+        ServerPlayer player = BrewingTestPlayers.create(context);
+        learn(player);
+        PillFurnaceBlockEntity first = context.getBlockEntity(CORE, PillFurnaceBlockEntity.class);
+        Container input = (Container) level.getBlockEntity(chest(context, "inputs"));
+        input.setItem(0, new ItemStack(Items.GLOW_BERRIES, 2));
+        input.setItem(1, new ItemStack(Items.GLOWSTONE_DUST, 2));
+        CopperGolem golem = context.spawn(EntityTypes.COPPER_GOLEM, CORE.south(3).atY(1));
+        PillFurnaceBlockEntity[] second = {null};
+        long[] hung = {-1};
+        List<String> trace = new ArrayList<>();
+        context.runAfterDelay(FORM_TICKS, () -> {
+            context.assertTrue(first.formed().isPresent(), "A 炉没认出来");
+            context.assertTrue(golem.getUUID().equals(first.keeper()), "傀儡没被 A 炉招去");
+            // A 炉还没起火、傀儡闲着的时候摆 B 炉。
+            buildAt(context, SECOND_CORE, 0, false, Blocks.STONE_BRICKS, Blocks.DEEPSLATE_TILES, Blocks.CAMPFIRE);
+            second[0] = context.getBlockEntity(SECOND_CORE, PillFurnaceBlockEntity.class);
+        });
+        context.runAfterDelay(FORM_TICKS * 3, () -> {
+            context.assertTrue(second[0].formed().isPresent(), "B 炉没认出来");
+            first.feed(player, new ItemStack(Items.DRIED_KELP));
+            first.feed(player, new ItemStack(Items.WHEAT_SEEDS));
+            first.advance(player);
+            context.assertTrue(state(first) == PillFurnace.State.GENTLE_FIRE, "A 炉起不了火：" + state(first));
+        });
+        context.onEachTick(() -> {
+            if (second[0] == null) {
+                return;
+            }
+            var keeper = PillKeeperWorker.of(golem);
+            String now = keeper.status();
+            if (trace.isEmpty() || !trace.getLast().endsWith(" " + now)) {
+                trace.add(context.getTick() + " " + now);
+            }
+            context.assertTrue(context.absolutePos(CORE).equals(keeper.core()),
+                    "傀儡被 A 炉以外的炉绑走了：" + keeper.core() + "；时间线 " + String.join(" | ", trace));
+            context.assertTrue(golem.getUUID().equals(first.keeper()), "A 炉的守炉登记丢了");
+            context.assertTrue(second[0].keeper() == null, "B 炉招到了人：" + second[0].keeper());
+            if (hung[0] < 0 && keeper.task() == PillKeeperWorker.Task.HANG) {
+                hung[0] = context.getTick();
+            }
+        });
+        context.succeedWhen(() -> {
+            context.assertTrue(hung[0] >= 0, "傀儡还没给 A 炉挂上墙；时间线 " + String.join(" | ", trace));
+            context.assertTrue(context.getTick() - hung[0] >= WATCH_AFTER_HANG, "挂墙后再看一会儿");
+            LOGGER.info("两座炉时间线：{}", String.join(" | ", trace));
+            BrewingTestPlayers.close(player);
+        });
+    }
+
+    @GameTest(environment = "meridian_brewing_test:pill_keeper_hauler", structure = ARENA, maxTicks = CARRIER_TICKS)
+    public void keeperlessFurnaceRecruitsHaulingGolem(GameTestHelper context) {
+        // 现状钉住：玩家自己放着搬箱子的普通铜傀儡（没绑任何炉），附近成形一座缺守炉傀儡的三阶炉，会被招去守炉，
+        // 招的时候手上那趟货不丢：先送到，炉上没活时照旧回去搬箱子。
+        ground(context);
+        ServerLevel level = context.getLevel();
+        clearStrayGolems(level, context.absolutePos(CORE));
+        context.setBlock(HAUL_SOURCE, Blocks.COPPER_CHEST.weathering().unaffected());
+        context.setBlock(HAUL_TARGET, Blocks.CHEST);
+        BlockPos source = context.absolutePos(HAUL_SOURCE);
+        BlockPos target = context.absolutePos(HAUL_TARGET);
+        ((Container) level.getBlockEntity(source)).setItem(0, new ItemStack(Items.COBBLESTONE, HAUL_STACK));
+        CopperGolem hauler = context.spawn(EntityTypes.COPPER_GOLEM, HAUL_SPAWN);
+        PillFurnaceBlockEntity[] core = {null};
+        ItemStack[] heldAtBind = {null};
+        context.onEachTick(() -> {
+            if (core[0] == null) {
+                if (hauler.getMainHandItem().is(Items.COBBLESTONE)) {
+                    // 它拿着货在路上：这时候摆炉。
+                    build(context, 0, false, Blocks.STONE_BRICKS, Blocks.DEEPSLATE_TILES, Blocks.CAMPFIRE);
+                    core[0] = context.getBlockEntity(CORE, PillFurnaceBlockEntity.class);
+                }
+                return;
+            }
+            if (heldAtBind[0] == null && hauler.getUUID().equals(core[0].keeper())) {
+                heldAtBind[0] = hauler.getMainHandItem().copy();
+            }
+            int total = count(level, source, Items.COBBLESTONE) + count(level, target, Items.COBBLESTONE)
+                    + (hauler.getMainHandItem().is(Items.COBBLESTONE) ? hauler.getMainHandItem().getCount() : 0);
+            context.assertTrue(total == HAUL_STACK, "圆石少了：一共 " + total);
+        });
+        context.succeedWhen(() -> {
+            context.assertTrue(core[0] != null && core[0].formed().isPresent(), "炉还没摆或没认出来");
+            context.assertTrue(heldAtBind[0] != null, "搬运傀儡没被招去守炉");
+            context.assertTrue(heldAtBind[0].is(Items.COBBLESTONE), "招的时候它手上没货，没钉住「半路被招」：" + heldAtBind[0]);
+            context.assertTrue(context.absolutePos(CORE).equals(PillKeeperWorker.of(hauler).core()), "傀儡没绑在这座炉上");
+            context.assertTrue(count(level, target, Items.COBBLESTONE) == HAUL_STACK, "圆石还没全送到木箱");
+        });
+    }
+
     // ------------------------------------------------------------------ 夹具
 
     private static void ground(GameTestHelper context) {
@@ -258,10 +367,16 @@ public final class PillKeeperGameTest {
 
     /** 按角色格临时摆一座三阶炉：炉身、炉盖用给的方块，火位用给的营火，药箱木箱、丹盒铜箱。 */
     private static void build(GameTestHelper context, int turns, boolean mirror, Block body, Block lid, Block fire) {
+        buildAt(context, CORE, turns, mirror, body, lid, fire);
+    }
+
+    /** 同上，炉心摆在 {@code core}（测试内坐标）。 */
+    private static void buildAt(GameTestHelper context, BlockPos core, int turns, boolean mirror, Block body, Block lid,
+            Block fire) {
         Map<BlockPos, String> cells = PillFurnaceForm.fixture(turns, mirror);
         // 先摆实格再摆炉心：炉心的方块实体要在火位、箱子都在的时候认。
         cells.forEach((offset, role) -> {
-            BlockPos pos = CORE.offset(offset);
+            BlockPos pos = core.offset(offset);
             switch (role) {
                 case "body" -> context.setBlock(pos, offset.equals(BlockPos.ZERO) ? Blocks.AIR : body);
                 case "lid" -> context.setBlock(pos, lid);
@@ -272,12 +387,16 @@ public final class PillKeeperGameTest {
                 default -> context.setBlock(pos, Blocks.AIR);
             }
         });
-        context.setBlock(CORE, AlchemyRegistry.PILL_FURNACE);
+        context.setBlock(core, AlchemyRegistry.PILL_FURNACE);
     }
 
     private static BlockPos chest(GameTestHelper context, String role) {
+        return chestAt(context, CORE, role);
+    }
+
+    private static BlockPos chestAt(GameTestHelper context, BlockPos core, String role) {
         return PillFurnaceForm.fixture(0, false).entrySet().stream().filter(entry -> entry.getValue().equals(role))
-                .map(entry -> context.absolutePos(CORE.offset(entry.getKey()))).findFirst().orElseThrow();
+                .map(entry -> context.absolutePos(core.offset(entry.getKey()))).findFirst().orElseThrow();
     }
 
     private static int count(ServerLevel level, BlockPos pos, net.minecraft.world.item.Item item) {
