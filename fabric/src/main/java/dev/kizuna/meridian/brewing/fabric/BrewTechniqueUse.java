@@ -6,8 +6,12 @@ import dev.kizuna.meridian.brewing.server.BrewPotency;
 import dev.kizuna.meridian.brewing.server.BrewUse;
 import dev.kizuna.meridian.technique.protocol.pb.TechniqueMessages.BrewPartGroup;
 import dev.kizuna.meridian.technique.protocol.pb.TechniqueMessages.BrewUseMethod;
+import dev.kizuna.meridian.technique.protocol.pb.TechniqueMessages.Timing;
+import dev.kizuna.meridian.technique.protocol.pb.TechniqueMessages.TimingKind;
 import dev.kizuna.meridian.technique.protocol.pb.TechniqueMessages.UseBrew;
+import dev.kizuna.meridian.technique.fabric.world.TechniqueAfflictions;
 import dev.kizuna.meridian.technique.fabric.world.TechniqueSounds;
+import dev.kizuna.meridian.technique.fabric.world.TechniqueTimingScope;
 import dev.kizuna.meridian.technique.server.EffectHandling;
 import dev.kizuna.meridian.technique.server.TechniqueEffectEvent;
 import java.util.Comparator;
@@ -31,6 +35,8 @@ final class BrewTechniqueUse {
     private static final String PROCESSOR = "meridian_brewing:use_brew";
     private static final String ANOINT_START = "meridian_brewing:anoint_start";
     private static final double HALF_ANGLE = 2;
+    /** 泼药是截击：泼中正在起手的人，那一式断掉，再给一段硬直（基准毫秒，占位）。只有扇面泼洒（泼引）走这条。 */
+    static final Timing FAN_TIMING = Timing.newBuilder().setKind(TimingKind.INTERCEPT).setStaggerMillis(500).build();
     private static final Set<EffectKey> handled = new HashSet<>();
     private static final Map<CastKey, BrewPartGroup> anointGroups = new HashMap<>();
 
@@ -142,7 +148,7 @@ final class BrewTechniqueUse {
         var potency = potency(quality, use);
         switch (method) {
             case DRINK, ANOINT -> self(actor, new SelfDose(kind, quality, potency), method, cast);
-            case FAN -> fan(actor, kind, quality, use);
+            case FAN -> fan(actor, kind, quality, use, TechniqueAfflictions.bodyScale(event.intent()));
             case MIST -> BrewResidues.trigger(actor, kind, use.getTechnique());
             case THROW -> BrewProjectiles.launch(actor, stack, event.intent().getLaunchProjectile().getProjectile(),
                     event.intent().getTargetId());
@@ -182,8 +188,8 @@ final class BrewTechniqueUse {
         BrewBodyEffects.apply(actor, application, delivery);
     }
 
-    private static void fan(LivingEntity actor, BrewKind kind, BrewQuality quality, UseBrew use) {
-        // 扇形按实际距离排序截断，视线阻挡仍挡泼洒，噀催才允许隔墙。
+    private static void fan(LivingEntity actor, BrewKind kind, BrewQuality quality, UseBrew use, double bodyScale) {
+        // 扇形按实际距离排序截断，视线阻挡仍挡泼洒，噀催才允许隔墙；泼中正在起手的人当场截断（硬直按身体加成缩放）。
         var parameters = use.getTechnique();
         double range = parameters.getRange().getValue();
         double cosine = Math.cos(Math.toRadians(parameters.getFanAngle().getValue() / HALF_ANGLE));
@@ -195,7 +201,9 @@ final class BrewTechniqueUse {
                 .limit(parameters.getMaximumTargets()).toList();
         for (LivingEntity target : targets) {
             var application = new BrewBodyEffects.Application(kind, quality, BrewUse.FAN, actor.position(), actor);
+            var judgement = TechniqueTimingScope.judge(target, FAN_TIMING);
             applySeed(target, application, use, BrewPartGroup.FRONT_CHEST_ARMS);
+            TechniqueTimingScope.settle(target, judgement, bodyScale);
         }
         if (kind == BrewKind.INSECT_LURE && !targets.isEmpty()) {
             BrewingRuntime.spawnSilverfish((ServerLevel) actor.level(), targets.getFirst().position(),

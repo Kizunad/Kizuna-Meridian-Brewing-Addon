@@ -10,6 +10,7 @@ import dev.kizuna.meridian.brewing.server.ResidueSnapshot;
 import dev.kizuna.meridian.brewing.server.ResidueStore;
 import dev.kizuna.meridian.brewing.server.ResidueTrigger;
 import dev.kizuna.meridian.brewing.server.BrewPotency;
+import dev.kizuna.meridian.brewing.server.BrewQuality;
 import dev.kizuna.meridian.brewing.server.BrewUse;
 import dev.kizuna.meridian.technique.fabric.TechniqueFabric;
 import dev.kizuna.meridian.technique.protocol.pb.TechniqueMessages.BrewTechniqueParameters;
@@ -44,6 +45,9 @@ import net.minecraft.world.entity.LivingEntity;
  * 肾脏档的变化最多晚一秒。下引时总是现读。</p>
  */
 public final class BrewResidues {
+    /** 噀催催发时目标身上同种药还在：品质升这么多档（占位）。 */
+    static final int SAME_BREW_QUALITY_STEPS = 1;
+
     public interface Triggered {
         void onTriggered(LivingEntity source, BrewKind kind, int targets);
     }
@@ -110,6 +114,7 @@ public final class BrewResidues {
 
     static int trigger(LivingEntity source, BrewKind kind, BrewTechniqueParameters parameters) {
         // 距离过滤没有视线检查；同种同源残药取出后按各部位原品质重新生效。
+        // 催发那一刻目标身上同种药还在发作，这次发作品质升一档（顶档不再升）。
         int count = 0;
         var scale = new ResidueStore.ActivationScale(parameters.getStrengthMultiplier(),
                 parameters.getDurationMultiplier());
@@ -118,14 +123,19 @@ public final class BrewResidues {
             if (target.level() != source.level() || distance > parameters.getRange().getValue()) {
                 continue;
             }
+            boolean already = target.hasEffect(BrewingEffects.status(kind));
             var trigger = new ResidueTrigger(source.getUUID(), target.getUUID(), kind, distance);
             var activations = store.trigger(trigger, scale);
             for (var activation : activations) {
-                var potency = new BrewPotency(activation.quality(), activation.doseMultiplier(),
+                BrewQuality quality = activation.quality();
+                if (already) {
+                    quality = promoted(quality);
+                }
+                var potency = new BrewPotency(quality, activation.doseMultiplier(),
                         activation.durationMultiplier(), 0);
                 var delivery = new BrewDelivery(potency, BrewPartGroup.BREW_PART_GROUP_UNSPECIFIED,
                         List.of(activation.key().partId()));
-                var application = new BrewBodyEffects.Application(kind, activation.quality(), BrewUse.MIST,
+                var application = new BrewBodyEffects.Application(kind, quality, BrewUse.MIST,
                         target.position(), source);
                 BrewBodyEffects.apply(target, application, delivery);
             }
@@ -144,6 +154,12 @@ public final class BrewResidues {
             TRIGGERED.invoker().onTriggered(source, kind, count);
         }
         return count;
+    }
+
+    static BrewQuality promoted(BrewQuality quality) {
+        // 升档只看品质档位，顶档不再升。
+        int maximum = BrewQuality.SUPERIOR.componentValue();
+        return BrewQuality.fromComponentValue(Math.min(maximum, quality.componentValue() + SAME_BREW_QUALITY_STEPS));
     }
 
     static List<ResidueSnapshot> snapshots() {

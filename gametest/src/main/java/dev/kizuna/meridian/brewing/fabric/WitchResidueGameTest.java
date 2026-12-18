@@ -94,7 +94,9 @@ public final class WitchResidueGameTest {
                 ClearAllStatusEffectsConsumeEffect.INSTANCE.apply(context.getLevel(),
                         new ItemStack(Items.MILK_BUCKET), milk);
                 context.assertTrue(!has(first, milk) && !has(second, milk), "无可见药效时牛奶没清残药");
-                far.setPos(first.getX(), first.getY(), first.getZ() + OUT_OF_RANGE);
+                // 远靶抬到施药者正上方 17 米（不受重力）：横着挪会落进旁边用例的地块，
+                // 那个用例摆结构时清场会把它 discard 掉；正上方这一列只属于本用例。
+                far.setPos(first.getX(), first.getY() + OUT_OF_RANGE, first.getZ());
             });
             context.runAfterDelay(FAN_FINISHED, () -> {
                 WitchBrewGameTest.hold(first, BrewKind.INSECT_LURE, BrewQuality.COMMON, BrewUse.SPLASH);
@@ -108,7 +110,8 @@ public final class WitchResidueGameTest {
                 mist(context, first, BrewKind.ARMOR_ROT);
                 context.runAfterDelay(MIST_EFFECT, () -> {
                     context.assertTrue(!has(first, near) && has(second, near), "催发混用了别人的残药");
-                    context.assertTrue(has(first, far), "噀催越过 16 米");
+                    context.assertTrue(has(first, far), "噀催越过 16 米（远靶 " + (far.isRemoved()
+                            ? "已移除：" + far.getRemovalReason() : "还在，离施药者 " + far.distanceTo(first)) + "）");
                     List.of(near, far, milk).forEach(LivingEntity::discard);
                     BrewingTestPlayers.close(second);
                     WitchBrewGameTest.finish(context, first);
