@@ -15,6 +15,7 @@
       "dev.kizuna.meridian.brewing.test.HerbKnifeGameTest",
       "dev.kizuna.meridian.brewing.fabric.BrewingBodyGameTest",
       "dev.kizuna.meridian.brewing.fabric.BrewingHostGameTest",
+      "dev.kizuna.meridian.brewing.fabric.BrewingInspectGameTest",
       "dev.kizuna.meridian.brewing.fabric.BrewingCharmGameTest",
       "dev.kizuna.meridian.brewing.fabric.BrewingCharmProjectileGameTest",
       "dev.kizuna.meridian.brewing.fabric.BrewingCharmPerfGameTest",

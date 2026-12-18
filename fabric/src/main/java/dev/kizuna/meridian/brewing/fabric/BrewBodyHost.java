@@ -52,26 +52,24 @@ final class BrewBodyHost {
 
     static Observation observe(LivingEntity entity) {
         // 登录恢复与周期结算：宿主暂停的身体保留现场，这一次跳过；其他宿主失败照旧向上传递。
-        String requestId = UUID.randomUUID().toString();
-        var request = HealthHostRequest.newBuilder()
-                .setProtocolVersion(MeridianProtocol.VERSION)
-                .setRequestId(requestId)
-                .setSubjectId(entity.getStringUUID())
-                .setInspect(true /* inspect */)
-                .build();
-        byte[] payload = HealthHostProtobuf.encodeRequest(request);
+        // 进程内读身体，不编码、不解析整具身体。
+        String subjectId = entity.getStringUUID();
         Binding result = null;
         for (BodyHealthHost host : healthHosts) {
-            var response = HealthHostProtobuf.decodeResponse(host.exchange(payload));
-            if (paused(response, requestId)) {
-                return new Observation(Presence.PAUSED, Optional.empty());
+            Optional<BodySnapshot> body;
+            try {
+                body = host.inspect(subjectId);
+            } catch (BodyHealthHost.Rejected rejected) {
+                if (rejected.code() == FailureCode.BODY_PAUSED) {
+                    return new Observation(Presence.PAUSED, Optional.empty());
+                }
+                throw new IllegalStateException(REJECTED + rejected.code());
             }
-            validateResponse(response, requestId);
-            if (response.hasBody()) {
+            if (body.isPresent()) {
                 if (result != null) {
                     throw new IllegalStateException("同一实体被多个身体宿主认领");
                 }
-                result = new Binding(entity.getStringUUID(), host, response.getBody());
+                result = new Binding(subjectId, host, body.get());
             }
         }
         if (result == null) {
@@ -80,12 +78,6 @@ final class BrewBodyHost {
         return new Observation(Presence.BOUND, Optional.of(result));
     }
 
-    private static boolean paused(HealthHostResponse response, String requestId) {
-        // 只认本次请求的明确暂停答复；身份不符仍由 validateResponse 报错。
-        return response.getRequestId().equals(requestId)
-                && response.hasFailure()
-                && response.getFailure().getCode() == FailureCode.BODY_PAUSED;
-    }
 
     static Binding activity(Binding binding, BodyActivity plan) {
         // 请求固定预期修订，宿主不能刷新版本掩盖读写冲突。
