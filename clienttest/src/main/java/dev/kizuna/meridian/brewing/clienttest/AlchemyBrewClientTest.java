@@ -1,6 +1,7 @@
 package dev.kizuna.meridian.brewing.clienttest;
 
 import dev.kizuna.meridian.brewing.fabric.PillFurnaceBlockEntity;
+import dev.kizuna.meridian.brewing.fabric.PillMotionScenes;
 import dev.kizuna.meridian.brewing.server.BrewFireState;
 import dev.kizuna.meridian.brewing.server.alchemy.PillFurnace;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -18,6 +19,7 @@ import org.slf4j.LoggerFactory;
  * → 时窗里投辅药、引药 → 封炉、铲灰降回一档温养 → 开炉出丹。等火的几段稀疏拍（快进），动手的几段每刻一帧。
  * 第二段：同样起火后潜行强开，只出丹渣、炉不坏。另拍三张静图：空炉、在烧、出丹。
  * 日志里「alchemy_brew 帧 N 段 X」是剪片时上字幕用的分段点。
+ * 这一场是第一人称，玩家自己的动作看不见（剪辑 fpv: false）；七段动作的实拍在 {@link AlchemyMotionsClientTest}。
  */
 public final class AlchemyBrewClientTest implements FabricClientGameTest {
     private static final Logger LOGGER = LoggerFactory.getLogger(AlchemyBrewClientTest.class);
@@ -49,6 +51,8 @@ public final class AlchemyBrewClientTest implements FabricClientGameTest {
     /** 换手里东西、转身后等客户端跟上的刻数。 */
     private static final int HOLD_TICKS = 3;
     private static final int AIM_TIMEOUT = 60;
+    /** 炉上一段动作最长等多久（掀盖接投药、身体慢时放到半速）。 */
+    private static final int MOTION_TIMEOUT = 300;
     /** 炉心的世界坐标；setUp 里按场地原点算一次，服务端线程读。 */
     private static volatile BlockPos corePos;
 
@@ -238,8 +242,13 @@ public final class AlchemyBrewClientTest implements FabricClientGameTest {
     }
 
     private static void act(Stage stage, int ticks) {
+        // 右键丹炉起播一段动作，规则到剪辑的事件刻才结算：等炉上的动作（掀盖接投药算一下）放完。
         stage.use();
         stage.pause(ticks);
+        for (int tick = 0; tick < MOTION_TIMEOUT
+                && stage.computeOnServer(server -> PillMotionScenes.motion(server, corePos)) != null; tick++) {
+            stage.pause(1);
+        }
     }
 
     /** 等炉子到某一段（以及这一段过了 {@code seconds} 秒；负数表示一进这一段就停），其间看着火盆保持 {@code fireLevel} 档。 */

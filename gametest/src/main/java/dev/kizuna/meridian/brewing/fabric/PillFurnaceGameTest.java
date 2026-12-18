@@ -28,6 +28,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -50,6 +51,14 @@ public final class PillFurnaceGameTest {
     private static final int TEMPERING_DONE = 90;
     private static final int TIMEOUT = 400;
     private static final int SUPERIOR_YIELD = 3;
+    /** 剪辑原速时的事件刻（PA 资源契约）：身体只会让它更晚，不会更早。 */
+    private static final int LID_ASIDE_TICK = 17;
+    private static final int LID_OPEN_TICKS = 30;
+    private static final int FEED_TICK = 14;
+    private static final int FIRE_WEN_TICK = 27;
+    private static final int WALK_AWAY_AFTER = 5;
+    private static final double WALK_AWAY_UP = 7;
+    private static final int PLAYER_BATCH_TICKS = 800;
 
     @GameTest(maxTicks = TIMEOUT)
     public void carefulBatchGivesSuperiorPills(GameTestHelper context) {
@@ -123,6 +132,145 @@ public final class PillFurnaceGameTest {
         context.assertFalse(lit(context), "出丹渣后炉子还显示在烧");
         BrewingTestPlayers.close(player);
         context.succeed();
+    }
+
+    // ------------------------------------------------------------------ 玩家右键：起播动作，到事件刻才结算
+
+    @GameTest(maxTicks = TIMEOUT)
+    public void playerFeedLiftsLidThenFeedsOnClipEvents(GameTestHelper context) {
+        // 盖着时手拿主药右键：先掀盖（第 17 刻盖放到人的左手边），接着投药（第 14 刻药进炉，手上这时才少一个）。
+        ServerPlayer player = BrewingTestPlayers.create(context);
+        learn(player);
+        PillFurnaceBlockEntity core = build(context);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.KELP, 3));
+        long start = context.getTick();
+        core.useItem(player, InteractionHand.MAIN_HAND);
+        context.assertTrue(step(core) == PillFurnaceMotions.Step.LID_OPEN, "盖着时投药该先掀盖：" + step(core));
+        context.assertTrue(core.loosePrimaries().isEmpty() && player.getMainHandItem().getCount() == 3,
+                "右键当下就结算了");
+        PillFurnaceBlock.Lid left = PillFurnaceBlock.Lid.aside(player.getDirection().getCounterClockWise());
+        long[] asideAt = {-1};
+        long[] fedAt = {-1};
+        context.onEachTick(() -> {
+            long now = context.getTick();
+            if (asideAt[0] < 0 && core.lid() == left) {
+                asideAt[0] = now;
+            }
+            if (fedAt[0] < 0 && !core.loosePrimaries().isEmpty()) {
+                fedAt[0] = now;
+                context.assertTrue(player.getMainHandItem().getCount() == 2, "药进炉了手上没少");
+            }
+            if (fedAt[0] < 0 || core.motion() != null) {
+                return;
+            }
+            context.assertTrue(asideAt[0] >= 0, "盖没放到人的左手边（" + left + "）：" + core.lid());
+            context.assertTrue(asideAt[0] - start >= LID_ASIDE_TICK, "盖放早了：第 " + (asideAt[0] - start) + " 刻");
+            context.assertTrue(fedAt[0] - start >= LID_OPEN_TICKS + FEED_TICK, "药投早了：第 " + (fedAt[0] - start) + " 刻");
+            context.assertTrue(alchemyPlays(player).equals(List.of("alchemy_lid_open", "alchemy_feed")),
+                    "播的段不对：" + alchemyPlays(player));
+            BrewingTestPlayers.close(player);
+            context.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = TIMEOUT)
+    public void refusedOrAbandonedFeedSettlesNothing(GameTestHelper context) {
+        // 丹方外的东西不起播；投药投到一半人走开（升到七格外），剪辑停，药不进炉、手上不少。
+        ServerPlayer player = BrewingTestPlayers.create(context);
+        learn(player);
+        PillFurnaceBlockEntity core = build(context);
+        core.lid(PillFurnaceBlock.Lid.WEST);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT));
+        core.useItem(player, InteractionHand.MAIN_HAND);
+        context.assertTrue(core.motion() == null && alchemyPlays(player).isEmpty(), "丹方外的东西也起播了");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.KELP, 3));
+        core.useItem(player, InteractionHand.MAIN_HAND);
+        context.assertTrue(step(core) == PillFurnaceMotions.Step.FEED, "盖已掀开该直接投药：" + step(core));
+        context.runAfterDelay(WALK_AWAY_AFTER, () -> player.setPos(player.getX(), player.getY() + WALK_AWAY_UP,
+                player.getZ()));
+        context.runAfterDelay(LID_OPEN_TICKS * 2, () -> {
+            context.assertTrue(core.motion() == null, "人走了动作还挂着");
+            context.assertTrue(core.loosePrimaries().isEmpty(), "人走了药还进了炉");
+            context.assertTrue(player.getMainHandItem().getCount() == 3, "人走了手上的药少了");
+            context.assertTrue(BrewingTestPlayers.playsAndStops(player, "alchemy_feed").equals(List.of(true, false)),
+                    "投药那段没停：" + BrewingTestPlayers.playsAndStops(player, "alchemy_feed"));
+            BrewingTestPlayers.close(player);
+            context.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = PLAYER_BATCH_TICKS)
+    public void playerBatchRunsOnClipsAndPillsGoToBackpack(GameTestHelper context) {
+        // 玩家空手走完一炉：文火诀起火 → 进武火时自动播武火诀 → 封炉（盖合上）→ 开炉取丹（盖提起又放回，丹进背包）。
+        // 辅药、引药直接投（投药那段上面测过）。
+        ServerPlayer player = BrewingTestPlayers.create(context);
+        learn(player);
+        PillFurnaceBlockEntity core = build(context);
+        core.feed(player, new ItemStack(Items.KELP));
+        core.feed(player, new ItemStack(Items.BONE_MEAL));
+        core.lid(PillFurnaceBlock.Lid.WEST);
+        long start = context.getTick();
+        core.useEmptyHand(player);
+        context.assertTrue(step(core) == PillFurnaceMotions.Step.FIRE_WEN, "空手起火该播文火诀：" + step(core));
+        context.assertTrue(core.furnace().isEmpty(), "右键当下就起了火");
+        var seen = new Object() {
+            long ignitedAt = -1;
+            boolean accessories;
+            boolean sealClicked;
+            boolean takeClicked;
+            boolean ajar;
+        };
+        context.onEachTick(() -> {
+            long now = context.getTick();
+            PillFurnace.State state = state(core);
+            if (seen.ignitedAt < 0 && state != null) {
+                seen.ignitedAt = now;
+                context.assertTrue(now - start >= FIRE_WEN_TICK, "起火早了：第 " + (now - start) + " 刻");
+            }
+            if (state == PillFurnace.State.STRONG_FIRE && !seen.accessories) {
+                context.assertTrue(core.feed(player, new ItemStack(Items.GLOW_BERRIES)).accepted(), "武火里辅药没收");
+                context.assertTrue(core.feed(player, new ItemStack(Items.GLOWSTONE_DUST)).accepted(), "武火里引药没收");
+                seen.accessories = true;
+            }
+            if (state == PillFurnace.State.AWAITING_SEAL && !seen.sealClicked && core.motion() == null) {
+                core.useEmptyHand(player);
+                context.assertTrue(step(core) == PillFurnaceMotions.Step.LID_CLOSE, "封炉该播封炉：" + step(core));
+                seen.sealClicked = true;
+            }
+            if (state == PillFurnace.State.TEMPERING) {
+                context.assertTrue(core.lid() == PillFurnaceBlock.Lid.CLOSED, "封了炉盖没合上：" + core.lid());
+            }
+            if (state == PillFurnace.State.READY && !seen.takeClicked && core.motion() == null) {
+                core.useEmptyHand(player);
+                context.assertTrue(step(core) == PillFurnaceMotions.Step.PILL_TAKE, "开炉该播取丹：" + step(core));
+                seen.takeClicked = true;
+            }
+            seen.ajar |= core.lid() == PillFurnaceBlock.Lid.AJAR;
+            if (!seen.takeClicked || core.motion() != null) {
+                return;
+            }
+            context.assertTrue(core.furnace().isEmpty(), "取丹那段放完了炉里还留着这一炉");
+            context.assertTrue(seen.ajar, "开炉时盖没提起来");
+            context.assertTrue(core.lid() == PillFurnaceBlock.Lid.CLOSED, "取完丹盖没放回：" + core.lid());
+            context.assertTrue(drops(context).isEmpty(), "丹该进背包，不该掉在炉前：" + drops(context));
+            int pills = player.getInventory().countItem(AlchemyRegistry.PILL);
+            context.assertTrue(pills == SUPERIOR_YIELD, "背包里该有三颗丹：" + pills);
+            context.assertTrue(alchemyPlays(player).equals(List.of("alchemy_fire_seal_wen", "alchemy_fire_seal_wu",
+                    "alchemy_lid_close", "alchemy_pill_take")), "播的段不对：" + alchemyPlays(player));
+            BrewingTestPlayers.close(player);
+            context.succeed();
+        });
+    }
+
+    private static PillFurnaceMotions.Step step(PillFurnaceBlockEntity core) {
+        return core.motion() == null ? null : core.motion().step;
+    }
+
+    private static List<String> alchemyPlays(ServerPlayer player) {
+        return BrewingTestPlayers.animations(player).stream()
+                .filter(sent -> sent.play() && sent.animationId().startsWith("alchemy_"))
+                .map(BrewingTestPlayers.AnimationSent::animationId)
+                .toList();
     }
 
     @GameTest

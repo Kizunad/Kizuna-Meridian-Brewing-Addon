@@ -7,19 +7,21 @@
     "band": "meridian_brewing:block/pill_furnace_band",
     "lid": "meridian_brewing:block/pill_furnace_lid",
     "leg": "meridian_brewing:block/pill_furnace_leg",
-    "vent": "meridian_brewing:block/pill_furnace_vent"
+    "vent": "meridian_brewing:block/pill_furnace_vent",
+    "vent_lit": "meridian_brewing:block/pill_furnace_vent_lit",
+    "glow": "meridian_brewing:block/pill_furnace_glow"
   },
   "elements": [
     {
       "__comment": "leg_fl",
       "from": [
         3.5,
-        -7.0,
+        -5.95,
         10
       ],
       "to": [
         5.5,
-        -4.0,
+        -2.95,
         12
       ],
       "faces": {
@@ -47,12 +49,12 @@
       "__comment": "leg_fr",
       "from": [
         10.5,
-        -7.0,
+        -5.95,
         10
       ],
       "to": [
         12.5,
-        -4.0,
+        -2.95,
         12
       ],
       "faces": {
@@ -80,12 +82,12 @@
       "__comment": "leg_b",
       "from": [
         7,
-        -7.0,
+        -5.95,
         3.5
       ],
       "to": [
         9,
-        -4.0,
+        -2.95,
         5.5
       ],
       "faces": {
@@ -113,12 +115,12 @@
       "__comment": "foot_fl",
       "from": [
         2.5,
-        -8.0,
+        -6.95,
         10.5
       ],
       "to": [
         5,
-        -7.0,
+        -5.95,
         13
       ],
       "faces": {
@@ -146,12 +148,12 @@
       "__comment": "foot_fr",
       "from": [
         11,
-        -8.0,
+        -6.95,
         10.5
       ],
       "to": [
         13.5,
-        -7.0,
+        -5.95,
         13
       ],
       "faces": {
@@ -179,12 +181,12 @@
       "__comment": "foot_b",
       "from": [
         6.75,
-        -8.0,
+        -6.95,
         2.5
       ],
       "to": [
         9.25,
-        -7.0,
+        -5.95,
         4.5
       ],
       "faces": {
@@ -212,12 +214,12 @@
       "__comment": "belly_0_x",
       "from": [
         5,
-        -5.0,
+        -3.95,
         6.0
       ],
       "to": [
         11,
-        -3.5,
+        -2.45,
         10.0
       ],
       "faces": {
@@ -245,12 +247,12 @@
       "__comment": "belly_0_z",
       "from": [
         6.0,
-        -5.0,
+        -3.95,
         5
       ],
       "to": [
         10.0,
-        -3.5,
+        -2.45,
         11
       ],
       "faces": {
@@ -278,12 +280,12 @@
       "__comment": "belly_1_x",
       "from": [
         3.5,
-        -3.5,
+        -2.45,
         5.0
       ],
       "to": [
         12.5,
-        -2.0,
+        -0.95,
         11.0
       ],
       "faces": {
@@ -311,12 +313,12 @@
       "__comment": "belly_1_z",
       "from": [
         5.0,
-        -3.5,
+        -2.45,
         3.5
       ],
       "to": [
         11.0,
-        -2.0,
+        -0.95,
         12.5
       ],
       "faces": {
@@ -344,12 +346,12 @@
       "__comment": "belly_2_x",
       "from": [
         2.5,
-        -2.0,
+        -0.95,
         4.5
       ],
       "to": [
         13.5,
-        1.5,
+        2.55,
         11.5
       ],
       "faces": {
@@ -377,12 +379,12 @@
       "__comment": "belly_2_z",
       "from": [
         4.5,
-        -2.0,
+        -0.95,
         2.5
       ],
       "to": [
         11.5,
-        1.5,
+        2.55,
         13.5
       ],
       "faces": {
@@ -410,12 +412,12 @@
       "__comment": "belly_3_x",
       "from": [
         3.5,
-        1.5,
+        2.55,
         5.0
       ],
       "to": [
         12.5,
-        3.0,
+        4.05,
         11.0
       ],
       "faces": {
@@ -443,12 +445,12 @@
       "__comment": "belly_3_z",
       "from": [
         5.0,
-        1.5,
+        2.55,
         3.5
       ],
       "to": [
         11.0,
-        3.0,
+        4.05,
         12.5
       ],
       "faces": {
@@ -476,12 +478,12 @@
       "__comment": "shoulder_x",
       "from": [
         4.5,
-        3.0,
+        4.05,
         5.5
       ],
       "to": [
         11.5,
-        4.0,
+        5.05,
         10.5
       ],
       "faces": {
@@ -509,12 +511,12 @@
       "__comment": "shoulder_z",
       "from": [
         5.5,
-        3.0,
+        4.05,
         4.5
       ],
       "to": [
         10.5,
-        4.0,
+        5.05,
         11.5
       ],
       "faces": {
@@ -542,12 +544,12 @@
       "__comment": "ear_w_post1",
       "from": [
         3,
-        3.0,
+        4.05,
         6.5
       ],
       "to": [
         4,
-        5.5,
+        6.55,
         7.25
       ],
       "faces": {
@@ -575,12 +577,12 @@
       "__comment": "ear_w_post2",
       "from": [
         3,
-        3.0,
+        4.05,
         8.75
       ],
       "to": [
         4,
-        5.5,
+        6.55,
         9.5
       ],
       "faces": {
@@ -608,12 +610,12 @@
       "__comment": "ear_w_top",
       "from": [
         3,
-        5.5,
+        6.55,
         6.5
       ],
       "to": [
         4,
-        6.5,
+        7.55,
         9.5
       ],
       "faces": {
@@ -641,12 +643,12 @@
       "__comment": "ear_e_post1",
       "from": [
         12,
-        3.0,
+        4.05,
         6.5
       ],
       "to": [
         13,
-        5.5,
+        6.55,
         7.25
       ],
       "faces": {
@@ -674,12 +676,12 @@
       "__comment": "ear_e_post2",
       "from": [
         12,
-        3.0,
+        4.05,
         8.75
       ],
       "to": [
         13,
-        5.5,
+        6.55,
         9.5
       ],
       "faces": {
@@ -707,12 +709,12 @@
       "__comment": "ear_e_top",
       "from": [
         12,
-        5.5,
+        6.55,
         6.5
       ],
       "to": [
         13,
-        6.5,
+        7.55,
         9.5
       ],
       "faces": {
@@ -737,231 +739,35 @@
       }
     },
     {
-      "__comment": "lid_x",
+      "__comment": "underglow",
       "from": [
-        4.5,
-        4.0,
-        6.5
+        5.5,
+        -4.0,
+        5.5
       ],
       "to": [
-        11.5,
-        5.5,
-        9.5
+        10.5,
+        -3.95,
+        10.5
       ],
       "faces": {
-        "north": {
-          "texture": "#lid"
-        },
-        "south": {
-          "texture": "#lid"
-        },
-        "east": {
-          "texture": "#lid"
-        },
-        "west": {
-          "texture": "#lid"
-        },
-        "up": {
-          "texture": "#lid"
-        },
         "down": {
-          "texture": "#lid"
+          "texture": "#glow"
         }
-      }
-    },
-    {
-      "__comment": "lid_z",
-      "from": [
-        6.5,
-        4.0,
-        4.5
-      ],
-      "to": [
-        9.5,
-        5.5,
-        11.5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#lid"
-        },
-        "south": {
-          "texture": "#lid"
-        },
-        "east": {
-          "texture": "#lid"
-        },
-        "west": {
-          "texture": "#lid"
-        },
-        "up": {
-          "texture": "#lid"
-        },
-        "down": {
-          "texture": "#lid"
-        }
-      }
-    },
-    {
-      "__comment": "knob_n",
-      "from": [
-        7,
-        5.5,
-        6.5
-      ],
-      "to": [
-        9,
-        7.0,
-        7
-      ],
-      "faces": {
-        "north": {
-          "texture": "#lid"
-        },
-        "south": {
-          "texture": "#lid"
-        },
-        "east": {
-          "texture": "#lid"
-        },
-        "west": {
-          "texture": "#lid"
-        },
-        "up": {
-          "texture": "#lid"
-        },
-        "down": {
-          "texture": "#lid"
-        }
-      }
-    },
-    {
-      "__comment": "knob_s",
-      "from": [
-        7,
-        5.5,
-        9
-      ],
-      "to": [
-        9,
-        7.0,
-        9.5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#lid"
-        },
-        "south": {
-          "texture": "#lid"
-        },
-        "east": {
-          "texture": "#lid"
-        },
-        "west": {
-          "texture": "#lid"
-        },
-        "up": {
-          "texture": "#lid"
-        },
-        "down": {
-          "texture": "#lid"
-        }
-      }
-    },
-    {
-      "__comment": "knob_w",
-      "from": [
-        6.5,
-        5.5,
-        7
-      ],
-      "to": [
-        7,
-        7.0,
-        9
-      ],
-      "faces": {
-        "north": {
-          "texture": "#lid"
-        },
-        "south": {
-          "texture": "#lid"
-        },
-        "east": {
-          "texture": "#lid"
-        },
-        "west": {
-          "texture": "#lid"
-        },
-        "up": {
-          "texture": "#lid"
-        },
-        "down": {
-          "texture": "#lid"
-        }
-      }
-    },
-    {
-      "__comment": "knob_e",
-      "from": [
-        9,
-        5.5,
-        7
-      ],
-      "to": [
-        9.5,
-        7.0,
-        9
-      ],
-      "faces": {
-        "north": {
-          "texture": "#lid"
-        },
-        "south": {
-          "texture": "#lid"
-        },
-        "east": {
-          "texture": "#lid"
-        },
-        "west": {
-          "texture": "#lid"
-        },
-        "up": {
-          "texture": "#lid"
-        },
-        "down": {
-          "texture": "#lid"
-        }
-      }
-    },
-    {
-      "__comment": "vent_hole",
-      "from": [
-        7,
-        5.5,
-        7
-      ],
-      "to": [
-        9,
-        5.6,
-        9
-      ],
-      "faces": {
-        "up": {
-          "texture": "#vent"
-        }
-      }
+      },
+      "light_emission": 15,
+      "shade": false
     },
     {
       "__comment": "seat_bar_back",
       "from": [
         0.25,
-        -9.0,
+        -7.95,
         10.25
       ],
       "to": [
         15.75,
-        -8.0,
+        -6.95,
         13.25
       ],
       "faces": {
@@ -989,12 +795,12 @@
       "__comment": "seat_bar_front",
       "from": [
         0.25,
-        -9.0,
+        -7.95,
         2.25
       ],
       "to": [
         15.75,
-        -8.0,
+        -6.95,
         4.75
       ],
       "faces": {

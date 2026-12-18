@@ -52,6 +52,9 @@ import net.minecraft.world.level.storage.ValueOutput;
  *
  * <p>空手右键：没起火时起火，武火走完封炉，温养走完开炉；其余时候报炉况。潜行空手右键：没起火时取回主药，
  * 起火后强行开炉（出丹渣）。</p>
+ *
+ * <p>玩家右键走 {@link PillFurnaceMotions}：先起播动作，到剪辑的事件刻才调这里直接结算的入口
+ * （{@link #feed}、{@link #advance}、{@link #forceOpen}、{@link #openInto}）。GameTest 和铜傀儡直接调这些入口。</p>
  */
 public final class PillFurnaceBlockEntity extends BlockEntity {
     private static final int TICKS_PER_SECOND = 20;
@@ -78,6 +81,10 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
     private PillFurnaceForm.Formed formed;
     /** 守这座三阶炉的铜傀儡。 */
     private UUID keeper;
+    /** 玩家正在这座炉上做的那段动作；不存档，读档后没做完的就作废。 */
+    private PillFurnaceMotions.Motion motion;
+    /** 这一炉是谁起的火（进武火时给他播武火诀）；不存档。 */
+    private UUID igniter;
 
     public PillFurnaceBlockEntity(BlockPos pos, BlockState state) {
         super(AlchemyRegistry.PILL_FURNACE_ENTITY, pos, state);
@@ -108,34 +115,27 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
         if (!serverSide() || !mayUse(player)) {
             return deny();
         }
-        ItemStack stack = player.getItemInHand(hand);
-        BrewActionResult result = feed((ServerPlayer) player, stack);
-        BrewTexts.sendOverlay(player, result.message());
-        if (result.accepted()) {
-            stack.consume(1, player);
-            BrewSounds.atBlock(level, worldPosition, FEED);
-            setChanged();
-        }
-        return InteractionResult.SUCCESS;
+        return PillFurnaceMotions.useItem(this, (ServerPlayer) player, hand);
     }
 
     InteractionResult useEmptyHand(Player player) {
         if (!serverSide() || !mayUse(player)) {
             return deny();
         }
-        ServerPlayer actor = (ServerPlayer) player;
-        BrewText message = player.isShiftKeyDown() ? forceOpen(actor) : advance(actor);
-        BrewTexts.sendOverlay(player, message);
-        setChanged();
-        return InteractionResult.SUCCESS;
+        return PillFurnaceMotions.useEmptyHand(this, (ServerPlayer) player);
     }
 
-    /** 投一味药；GameTest 和铜傀儡也走这里。 */
-    public BrewActionResult feed(ServerPlayer player, ItemStack stack) {
+    /** 这一味现在投会不会收：在副本上试，不动炉里的东西。 */
+    BrewActionResult feedVerdict(ServerPlayer player, ItemStack stack) {
         IngredientBatch batch = batchOf(stack);
         if (furnace != null) {
-            return furnace.feed(batch);
+            return PillFurnace.restore(furnace.recipe(), furnace.snapshot()).feed(batch);
         }
+        return looseVerdict(player, batch);
+    }
+
+    /** 没起火时投主药收不收（不改炉里的东西）。 */
+    private BrewActionResult looseVerdict(ServerPlayer player, IngredientBatch batch) {
         Optional<SortedSet<String>> known = knownRecipes(player);
         if (known.isEmpty()) {
             return BrewActionResult.returned(message("body_paused"));
@@ -151,8 +151,20 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
         if (!usable) {
             return BrewActionResult.returned(message("feed.not_primary"), batch);
         }
-        loose.add(batch);
         return BrewActionResult.accepted(message("feed.primary"));
+    }
+
+    /** 投一味药；GameTest 和铜傀儡也走这里。 */
+    public BrewActionResult feed(ServerPlayer player, ItemStack stack) {
+        IngredientBatch batch = batchOf(stack);
+        if (furnace != null) {
+            return furnace.feed(batch);
+        }
+        BrewActionResult verdict = looseVerdict(player, batch);
+        if (verdict.accepted()) {
+            loose.add(batch);
+        }
+        return verdict;
     }
 
     /** 空手右键的正常一步：起火、封炉、开炉，别的时候报炉况。 */
@@ -226,37 +238,83 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
         return openFurnace();
     }
 
-    private BrewText ignite(ServerPlayer player) {
+    /** 现在起火会被拒的话，拒的理由（不改炉里的东西）。 */
+    Optional<BrewText> igniteRefusal(ServerPlayer player) {
+        var chosen = igniteRecipe(player);
+        if (chosen.refusal() != null) {
+            return Optional.of(chosen.refusal());
+        }
+        var trial = new PillFurnace(chosen.recipe());
+        loose.forEach(trial::feed);
+        BrewActionResult result = trial.ignite();
+        return result.accepted() ? Optional.empty() : Optional.of(result.message());
+    }
+
+    private record IgniteChoice(PillRecipe recipe, BrewText refusal) {
+    }
+
+    /** 按投进来的主药挑丹方，再核火种和炉阶。 */
+    private IgniteChoice igniteRecipe(ServerPlayer player) {
         Optional<SortedSet<String>> known = knownRecipes(player);
         if (known.isEmpty()) {
-            return message("body_paused");
+            return new IgniteChoice(null, message("body_paused"));
         }
         Set<String> fed = new HashSet<>(itemIds(loose));
         Optional<PillRecipe> match = candidates(known.orElseThrow()).stream()
                 .filter(recipe -> new HashSet<>(recipe.primaries()).equals(fed))
                 .findFirst();
         if (match.isEmpty()) {
-            return message("ignite.missing_primary");
+            return new IgniteChoice(null, message("ignite.missing_primary"));
         }
         PillRecipe recipe = match.orElseThrow();
         HeatSourceKind heat = heatSource();
         if (heat.fireKind() != recipe.fire()) {
-            return message("ignite.wrong_fire");
+            return new IgniteChoice(null, message("ignite.wrong_fire"));
         }
         if (recipe.qi().minVesselTier() > tier()) {
-            return message("ignite.tier_low", recipe.qi().minVesselTier());
+            return new IgniteChoice(null, message("ignite.tier_low", recipe.qi().minVesselTier()));
         }
-        var started = new PillFurnace(recipe);
+        return new IgniteChoice(recipe, null);
+    }
+
+    private BrewText ignite(ServerPlayer player) {
+        var chosen = igniteRecipe(player);
+        if (chosen.refusal() != null) {
+            return chosen.refusal();
+        }
+        var started = new PillFurnace(chosen.recipe());
         loose.forEach(started::feed);
         BrewActionResult result = started.ignite();
         if (result.accepted()) {
             furnace = started;
             loose.clear();
             batchNumber++;
+            igniter = player.getUUID();
             updateLit();
             BrewSounds.atBlock(level, worldPosition, IGNITE);
         }
         return result.message();
+    }
+
+    /** 温养走完、现在开炉会不会只出丹渣（挑开炉取丹还是出丹渣那段动作）。 */
+    boolean wouldYieldDross() {
+        return furnace != null && furnace.score(currentGameDay()).dross();
+    }
+
+    /** 人开炉取丹：丹收进背包（满了掉在脚下），丹渣照旧掉在炉前。温养没走完就报炉况。 */
+    BrewText openInto(ServerPlayer player) {
+        if (furnace == null || furnace.state() != PillFurnace.State.READY) {
+            return furnace == null ? message("open.empty") : status();
+        }
+        return openFurnace(stacks -> {
+            for (ItemStack stack : stacks) {
+                if (stack.is(AlchemyRegistry.PILL_DROSS)) {
+                    dropAll(List.of(stack));
+                } else {
+                    player.getInventory().placeItemBackInInventory(stack);
+                }
+            }
+        });
     }
 
     private BrewText openFurnace() {
@@ -294,6 +352,7 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
         if (pending != null) {
             resumePending(((ServerLevel) current).getServer());
         }
+        PillFurnaceMotions.tick(this, (ServerLevel) current);
         if (ticks % TICKS_PER_SECOND != 0) {
             return;
         }
@@ -308,6 +367,9 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
         furnace.tick(1.0, targetTemperature(), share);
         if (furnace.state() != before) {
             BrewSounds.atBlock(level, worldPosition, STAGE);
+            if (furnace.state() == PillFurnace.State.STRONG_FIRE) {
+                PillFurnaceMotions.strongFire(this, (ServerLevel) current);
+            }
         }
         setChanged();
     }
@@ -363,6 +425,42 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
 
     UUID keeper() {
         return keeper;
+    }
+
+    PillFurnaceMotions.Motion motion() {
+        return motion;
+    }
+
+    void motion(PillFurnaceMotions.Motion next) {
+        motion = next;
+    }
+
+    UUID igniter() {
+        return igniter;
+    }
+
+    PillFurnaceBlock.Lid lid() {
+        BlockState state = getBlockState();
+        return state.hasProperty(PillFurnaceBlock.LID) ? state.getValue(PillFurnaceBlock.LID)
+                : PillFurnaceBlock.Lid.CLOSED;
+    }
+
+    /** 换炉盖的样子（只给人看，规则不读）。 */
+    void lid(PillFurnaceBlock.Lid lid) {
+        BlockState state = getBlockState();
+        if (level != null && state.hasProperty(PillFurnaceBlock.LID) && state.getValue(PillFurnaceBlock.LID) != lid) {
+            level.setBlock(worldPosition, state.setValue(PillFurnaceBlock.LID, lid), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /** 炉子坐在火源上往下沉了几格。 */
+    double seatDrop() {
+        BlockState state = getBlockState();
+        return state.hasProperty(PillFurnaceBlock.SEAT) ? state.getValue(PillFurnaceBlock.SEAT).drop / 16.0 : 0;
+    }
+
+    void fedSound() {
+        BrewSounds.atBlock(level, worldPosition, FEED);
     }
 
     void keeper(UUID id) {
@@ -430,6 +528,7 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         // 拆掉炉心：没起火的主药、炉里正炼的药都掉出来，不给丹。
         if (level != null && !level.isClientSide()) {
+            PillFurnaceMotions.removed(this, (ServerLevel) level);
             var batches = new ArrayList<>(loose);
             PillFurnace.Snapshot snapshot = furnace != null ? furnace.snapshot() : pending;
             if (snapshot != null) {

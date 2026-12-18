@@ -27,8 +27,10 @@
       "dev.kizuna.meridian.brewing.clienttest.AlchemyBrewClientTest",
       "dev.kizuna.meridian.brewing.clienttest.AlchemyGolemReachClientTest",
       "dev.kizuna.meridian.brewing.clienttest.AlchemyKeeperClientTest",
-      "dev.kizuna.meridian.brewing.clienttest.FurnaceSeatsClientTest"
+      "dev.kizuna.meridian.brewing.clienttest.FurnaceSeatsClientTest",
+      "dev.kizuna.meridian.brewing.clienttest.AlchemyMotionsClientTest"
     ]
   },
+  "mixins": ["meridian_brewing_clienttest.mixins.json"],
   "depends": {"fabric-api": "*", "meridian_brewing": "*", "meridian_brewing_client": "*"}
 }

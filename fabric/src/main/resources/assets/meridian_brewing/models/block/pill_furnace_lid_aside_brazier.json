@@ -1,0 +1,311 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "meridian_brewing:block/pill_furnace_body",
+    "body": "meridian_brewing:block/pill_furnace_body",
+    "band": "meridian_brewing:block/pill_furnace_band",
+    "lid": "meridian_brewing:block/pill_furnace_lid",
+    "leg": "meridian_brewing:block/pill_furnace_leg",
+    "vent": "meridian_brewing:block/pill_furnace_vent"
+  },
+  "elements": [
+    {
+      "__comment": "lid_x",
+      "from": [
+        -2.0,
+        -6.95,
+        6.5
+      ],
+      "to": [
+        -0.5,
+        0.05,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lid"
+        },
+        "south": {
+          "texture": "#lid"
+        },
+        "up": {
+          "texture": "#lid"
+        },
+        "down": {
+          "texture": "#lid"
+        },
+        "east": {
+          "texture": "#lid"
+        },
+        "west": {
+          "texture": "#lid"
+        }
+      },
+      "rotation": {
+        "origin": [
+          -2.0,
+          -6.95,
+          8.0
+        ],
+        "axis": "z",
+        "angle": -22.5
+      }
+    },
+    {
+      "__comment": "lid_z",
+      "from": [
+        -2.0,
+        -4.95,
+        4.5
+      ],
+      "to": [
+        -0.5,
+        -1.95,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lid"
+        },
+        "south": {
+          "texture": "#lid"
+        },
+        "up": {
+          "texture": "#lid"
+        },
+        "down": {
+          "texture": "#lid"
+        },
+        "east": {
+          "texture": "#lid"
+        },
+        "west": {
+          "texture": "#lid"
+        }
+      },
+      "rotation": {
+        "origin": [
+          -2.0,
+          -6.95,
+          8.0
+        ],
+        "axis": "z",
+        "angle": -22.5
+      }
+    },
+    {
+      "__comment": "knob_n",
+      "from": [
+        -0.5,
+        -4.45,
+        6.5
+      ],
+      "to": [
+        1.0,
+        -2.45,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lid"
+        },
+        "south": {
+          "texture": "#lid"
+        },
+        "up": {
+          "texture": "#lid"
+        },
+        "down": {
+          "texture": "#lid"
+        },
+        "east": {
+          "texture": "#lid"
+        },
+        "west": {
+          "texture": "#lid"
+        }
+      },
+      "rotation": {
+        "origin": [
+          -2.0,
+          -6.95,
+          8.0
+        ],
+        "axis": "z",
+        "angle": -22.5
+      }
+    },
+    {
+      "__comment": "knob_s",
+      "from": [
+        -0.5,
+        -4.45,
+        9
+      ],
+      "to": [
+        1.0,
+        -2.45,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lid"
+        },
+        "south": {
+          "texture": "#lid"
+        },
+        "up": {
+          "texture": "#lid"
+        },
+        "down": {
+          "texture": "#lid"
+        },
+        "east": {
+          "texture": "#lid"
+        },
+        "west": {
+          "texture": "#lid"
+        }
+      },
+      "rotation": {
+        "origin": [
+          -2.0,
+          -6.95,
+          8.0
+        ],
+        "axis": "z",
+        "angle": -22.5
+      }
+    },
+    {
+      "__comment": "knob_w",
+      "from": [
+        -0.5,
+        -4.95,
+        7
+      ],
+      "to": [
+        1.0,
+        -4.45,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lid"
+        },
+        "south": {
+          "texture": "#lid"
+        },
+        "up": {
+          "texture": "#lid"
+        },
+        "down": {
+          "texture": "#lid"
+        },
+        "east": {
+          "texture": "#lid"
+        },
+        "west": {
+          "texture": "#lid"
+        }
+      },
+      "rotation": {
+        "origin": [
+          -2.0,
+          -6.95,
+          8.0
+        ],
+        "axis": "z",
+        "angle": -22.5
+      }
+    },
+    {
+      "__comment": "knob_e",
+      "from": [
+        -0.5,
+        -2.45,
+        7
+      ],
+      "to": [
+        1.0,
+        -1.95,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lid"
+        },
+        "south": {
+          "texture": "#lid"
+        },
+        "up": {
+          "texture": "#lid"
+        },
+        "down": {
+          "texture": "#lid"
+        },
+        "east": {
+          "texture": "#lid"
+        },
+        "west": {
+          "texture": "#lid"
+        }
+      },
+      "rotation": {
+        "origin": [
+          -2.0,
+          -6.95,
+          8.0
+        ],
+        "axis": "z",
+        "angle": -22.5
+      }
+    },
+    {
+      "__comment": "vent_hole",
+      "from": [
+        -0.5,
+        -4.45,
+        7
+      ],
+      "to": [
+        -0.4,
+        -2.45,
+        9
+      ],
+      "faces": {
+        "east": {
+          "texture": "#vent"
+        }
+      },
+      "rotation": {
+        "origin": [
+          -2.0,
+          -6.95,
+          8.0
+        ],
+        "axis": "z",
+        "angle": -22.5
+      }
+    },
+    {
+      "__comment": "open_mouth",
+      "from": [
+        5.5,
+        5.05,
+        5.5
+      ],
+      "to": [
+        10.5,
+        5.07,
+        10.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#vent"
+        }
+      }
+    }
+  ]
+}

@@ -36,13 +36,19 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * 丹炉炉心的方块入口；一炉丹的全部状态在方块实体里。
  * {@link #LIT} 只给人看：一炉正在炼、底下有火时为真，模型换成出气孔和腹底发光的那一份，并冒烟。
  * {@link #SEAT} 也只给人看：一阶炉坐在营火、火盆、铁灶上时，整只炉往下沉，三足立在一副横架上，横架搭在火源顶沿，
- * 不再悬在半空。三阶炉心底下是空格，照旧不沉。模型由 scripts/seat_pill_furnace.py 按下沉量从基础模型生成。
+ * 不再悬在半空。三阶炉心底下是空格，照旧不沉。
+ * {@link #LID} 也只给人看：玩家掀盖、封炉、开炉的剪辑在事件刻改它（{@link PillFurnaceMotions}），规则不读它。
+ * 模型由 scripts/seat_pill_furnace.py 按下沉量和盖的摆法从基础模型生成（炉身、盖各一份，multipart 拼）。
  */
 final class PillFurnaceBlock extends Block implements EntityBlock {
     static final BooleanProperty LIT = BlockStateProperties.LIT;
     static final EnumProperty<Seat> SEAT = EnumProperty.create("seat", Seat.class);
+    static final EnumProperty<Lid> LID = EnumProperty.create("lid", Lid.class);
     /** 在烧时的亮度：比营火暗，只够看出炉膛有火。 */
     static final int LIT_LIGHT = 7;
+    /** 出烟高度（像素，没下沉时）：盖钮出气孔、炉口。 */
+    private static final double VENT_Y = 15.2;
+    private static final double MOUTH_Y = 12.2;
     // 跟着方块模型走：三足、鼓腹、盖和盖钮（耳不算，太细）；坐在火源上时整体下沉，横架也算进去。
     private static final Map<Seat, VoxelShape> SHAPES = new EnumMap<>(Seat.class);
 
@@ -101,9 +107,48 @@ final class PillFurnaceBlock extends Block implements EntityBlock {
         }
     }
 
+    /** 炉盖在哪：盖在炉口上、提起悬着，或斜靠在炉身某一侧。 */
+    enum Lid implements StringRepresentable {
+        CLOSED("closed", null),
+        AJAR("ajar", null),
+        NORTH("north", Direction.NORTH),
+        EAST("east", Direction.EAST),
+        SOUTH("south", Direction.SOUTH),
+        WEST("west", Direction.WEST);
+
+        private final String name;
+        private final Direction side;
+
+        Lid(String name, Direction side) {
+            this.name = name;
+            this.side = side;
+        }
+
+        /** 斜靠在炉身 {@code side} 这一侧。 */
+        static Lid aside(Direction side) {
+            for (Lid lid : values()) {
+                if (lid.side == side) {
+                    return lid;
+                }
+            }
+            throw new IllegalArgumentException("盖只能靠在水平四侧：" + side);
+        }
+
+        /** 炉口露着（盖不在炉口上）。 */
+        boolean mouthOpen() {
+            return this != CLOSED;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return name;
+        }
+    }
+
     PillFurnaceBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(LIT, false).setValue(SEAT, Seat.GROUND));
+        registerDefaultState(stateDefinition.any().setValue(LIT, false).setValue(SEAT, Seat.GROUND)
+                .setValue(LID, Lid.CLOSED));
     }
 
     static int lightLevel(BlockState state) {
@@ -112,7 +157,7 @@ final class PillFurnaceBlock extends Block implements EntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(LIT, SEAT);
+        builder.add(LIT, SEAT, LID);
     }
 
     @Override
@@ -139,21 +184,25 @@ final class PillFurnaceBlock extends Block implements EntityBlock {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        // 只在烧时：盖钮出气孔冒烟，腹底偶尔窜一点火苗。粒子只在客户端，出错也不碰游戏状态。
+        // 只在烧时：盖着从盖钮出气孔冒烟，盖不在炉口上就从炉口冒、冒得更散；腹底偶尔窜一点火苗。
+        // 粒子只在客户端，出错也不碰游戏状态。
         if (!state.getValue(LIT)) {
             return;
         }
         double x = pos.getX() + 0.5;
         double z = pos.getZ() + 0.5;
         double y = pos.getY() - state.getValue(SEAT).drop / 16.0;
-        level.addParticle(ParticleTypes.SMOKE, x + (random.nextDouble() - 0.5) * 0.08, y + 15.2 / 16.0,
-                z + (random.nextDouble() - 0.5) * 0.08, 0, 0.04, 0);
+        boolean open = state.getValue(LID).mouthOpen();
+        double spread = open ? 0.25 : 0.08;
+        level.addParticle(ParticleTypes.SMOKE, x + (random.nextDouble() - 0.5) * spread,
+                y + (open ? MOUTH_Y : VENT_Y) / 16.0, z + (random.nextDouble() - 0.5) * spread, 0, 0.04, 0);
         if (random.nextInt(3) == 0) {
             level.addParticle(ParticleTypes.SMALL_FLAME, x + (random.nextDouble() - 0.5) * 0.3, y + 2.5 / 16.0,
                     z + (random.nextDouble() - 0.5) * 0.3, 0, 0.005, 0);
         }
         if (random.nextInt(8) == 0) {
-            level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y + 15.5 / 16.0, z, 0, 0.02, 0);
+            level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y + (open ? MOUTH_Y : VENT_Y) / 16.0 + 0.02,
+                    z, 0, 0.02, 0);
         }
     }
 

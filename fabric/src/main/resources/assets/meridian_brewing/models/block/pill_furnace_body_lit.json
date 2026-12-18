@@ -16,12 +16,12 @@
       "__comment": "leg_fl",
       "from": [
         3.5,
-        -2.32,
+        1.0,
         10
       ],
       "to": [
         5.5,
-        0.68,
+        4.0,
         12
       ],
       "faces": {
@@ -49,12 +49,12 @@
       "__comment": "leg_fr",
       "from": [
         10.5,
-        -2.32,
+        1.0,
         10
       ],
       "to": [
         12.5,
-        0.68,
+        4.0,
         12
       ],
       "faces": {
@@ -82,12 +82,12 @@
       "__comment": "leg_b",
       "from": [
         7,
-        -2.32,
+        1.0,
         3.5
       ],
       "to": [
         9,
-        0.68,
+        4.0,
         5.5
       ],
       "faces": {
@@ -115,12 +115,12 @@
       "__comment": "foot_fl",
       "from": [
         2.5,
-        -3.32,
+        0.0,
         10.5
       ],
       "to": [
         5,
-        -2.32,
+        1.0,
         13
       ],
       "faces": {
@@ -148,12 +148,12 @@
       "__comment": "foot_fr",
       "from": [
         11,
-        -3.32,
+        0.0,
         10.5
       ],
       "to": [
         13.5,
-        -2.32,
+        1.0,
         13
       ],
       "faces": {
@@ -181,12 +181,12 @@
       "__comment": "foot_b",
       "from": [
         6.75,
-        -3.32,
+        0.0,
         2.5
       ],
       "to": [
         9.25,
-        -2.32,
+        1.0,
         4.5
       ],
       "faces": {
@@ -214,12 +214,12 @@
       "__comment": "belly_0_x",
       "from": [
         5,
-        -0.32,
+        3.0,
         6.0
       ],
       "to": [
         11,
-        1.18,
+        4.5,
         10.0
       ],
       "faces": {
@@ -247,12 +247,12 @@
       "__comment": "belly_0_z",
       "from": [
         6.0,
-        -0.32,
+        3.0,
         5
       ],
       "to": [
         10.0,
-        1.18,
+        4.5,
         11
       ],
       "faces": {
@@ -280,12 +280,12 @@
       "__comment": "belly_1_x",
       "from": [
         3.5,
-        1.18,
+        4.5,
         5.0
       ],
       "to": [
         12.5,
-        2.68,
+        6.0,
         11.0
       ],
       "faces": {
@@ -313,12 +313,12 @@
       "__comment": "belly_1_z",
       "from": [
         5.0,
-        1.18,
+        4.5,
         3.5
       ],
       "to": [
         11.0,
-        2.68,
+        6.0,
         12.5
       ],
       "faces": {
@@ -346,12 +346,12 @@
       "__comment": "belly_2_x",
       "from": [
         2.5,
-        2.68,
+        6.0,
         4.5
       ],
       "to": [
         13.5,
-        6.18,
+        9.5,
         11.5
       ],
       "faces": {
@@ -379,12 +379,12 @@
       "__comment": "belly_2_z",
       "from": [
         4.5,
-        2.68,
+        6.0,
         2.5
       ],
       "to": [
         11.5,
-        6.18,
+        9.5,
         13.5
       ],
       "faces": {
@@ -412,12 +412,12 @@
       "__comment": "belly_3_x",
       "from": [
         3.5,
-        6.18,
+        9.5,
         5.0
       ],
       "to": [
         12.5,
-        7.68,
+        11.0,
         11.0
       ],
       "faces": {
@@ -445,12 +445,12 @@
       "__comment": "belly_3_z",
       "from": [
         5.0,
-        6.18,
+        9.5,
         3.5
       ],
       "to": [
         11.0,
-        7.68,
+        11.0,
         12.5
       ],
       "faces": {
@@ -478,12 +478,12 @@
       "__comment": "shoulder_x",
       "from": [
         4.5,
-        7.68,
+        11.0,
         5.5
       ],
       "to": [
         11.5,
-        8.68,
+        12.0,
         10.5
       ],
       "faces": {
@@ -511,12 +511,12 @@
       "__comment": "shoulder_z",
       "from": [
         5.5,
-        7.68,
+        11.0,
         4.5
       ],
       "to": [
         10.5,
-        8.68,
+        12.0,
         11.5
       ],
       "faces": {
@@ -544,12 +544,12 @@
       "__comment": "ear_w_post1",
       "from": [
         3,
-        7.68,
+        11.0,
         6.5
       ],
       "to": [
         4,
-        10.18,
+        13.5,
         7.25
       ],
       "faces": {
@@ -577,12 +577,12 @@
       "__comment": "ear_w_post2",
       "from": [
         3,
-        7.68,
+        11.0,
         8.75
       ],
       "to": [
         4,
-        10.18,
+        13.5,
         9.5
       ],
       "faces": {
@@ -610,12 +610,12 @@
       "__comment": "ear_w_top",
       "from": [
         3,
-        10.18,
+        13.5,
         6.5
       ],
       "to": [
         4,
-        11.18,
+        14.5,
         9.5
       ],
       "faces": {
@@ -643,12 +643,12 @@
       "__comment": "ear_e_post1",
       "from": [
         12,
-        7.68,
+        11.0,
         6.5
       ],
       "to": [
         13,
-        10.18,
+        13.5,
         7.25
       ],
       "faces": {
@@ -676,12 +676,12 @@
       "__comment": "ear_e_post2",
       "from": [
         12,
-        7.68,
+        11.0,
         8.75
       ],
       "to": [
         13,
-        10.18,
+        13.5,
         9.5
       ],
       "faces": {
@@ -709,12 +709,12 @@
       "__comment": "ear_e_top",
       "from": [
         12,
-        10.18,
+        13.5,
         6.5
       ],
       "to": [
         13,
-        11.18,
+        14.5,
         9.5
       ],
       "faces": {
@@ -737,235 +737,17 @@
           "texture": "#leg"
         }
       }
-    },
-    {
-      "__comment": "lid_x",
-      "from": [
-        4.5,
-        8.68,
-        6.5
-      ],
-      "to": [
-        11.5,
-        10.18,
-        9.5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#lid"
-        },
-        "south": {
-          "texture": "#lid"
-        },
-        "east": {
-          "texture": "#lid"
-        },
-        "west": {
-          "texture": "#lid"
-        },
-        "up": {
-          "texture": "#lid"
-        },
-        "down": {
-          "texture": "#lid"
-        }
-      }
-    },
-    {
-      "__comment": "lid_z",
-      "from": [
-        6.5,
-        8.68,
-        4.5
-      ],
-      "to": [
-        9.5,
-        10.18,
-        11.5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#lid"
-        },
-        "south": {
-          "texture": "#lid"
-        },
-        "east": {
-          "texture": "#lid"
-        },
-        "west": {
-          "texture": "#lid"
-        },
-        "up": {
-          "texture": "#lid"
-        },
-        "down": {
-          "texture": "#lid"
-        }
-      }
-    },
-    {
-      "__comment": "knob_n",
-      "from": [
-        7,
-        10.18,
-        6.5
-      ],
-      "to": [
-        9,
-        11.68,
-        7
-      ],
-      "faces": {
-        "north": {
-          "texture": "#lid"
-        },
-        "south": {
-          "texture": "#lid"
-        },
-        "east": {
-          "texture": "#lid"
-        },
-        "west": {
-          "texture": "#lid"
-        },
-        "up": {
-          "texture": "#lid"
-        },
-        "down": {
-          "texture": "#lid"
-        }
-      }
-    },
-    {
-      "__comment": "knob_s",
-      "from": [
-        7,
-        10.18,
-        9
-      ],
-      "to": [
-        9,
-        11.68,
-        9.5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#lid"
-        },
-        "south": {
-          "texture": "#lid"
-        },
-        "east": {
-          "texture": "#lid"
-        },
-        "west": {
-          "texture": "#lid"
-        },
-        "up": {
-          "texture": "#lid"
-        },
-        "down": {
-          "texture": "#lid"
-        }
-      }
-    },
-    {
-      "__comment": "knob_w",
-      "from": [
-        6.5,
-        10.18,
-        7
-      ],
-      "to": [
-        7,
-        11.68,
-        9
-      ],
-      "faces": {
-        "north": {
-          "texture": "#lid"
-        },
-        "south": {
-          "texture": "#lid"
-        },
-        "east": {
-          "texture": "#lid"
-        },
-        "west": {
-          "texture": "#lid"
-        },
-        "up": {
-          "texture": "#lid"
-        },
-        "down": {
-          "texture": "#lid"
-        }
-      }
-    },
-    {
-      "__comment": "knob_e",
-      "from": [
-        9,
-        10.18,
-        7
-      ],
-      "to": [
-        9.5,
-        11.68,
-        9
-      ],
-      "faces": {
-        "north": {
-          "texture": "#lid"
-        },
-        "south": {
-          "texture": "#lid"
-        },
-        "east": {
-          "texture": "#lid"
-        },
-        "west": {
-          "texture": "#lid"
-        },
-        "up": {
-          "texture": "#lid"
-        },
-        "down": {
-          "texture": "#lid"
-        }
-      }
-    },
-    {
-      "__comment": "vent_hole",
-      "from": [
-        7,
-        10.18,
-        7
-      ],
-      "to": [
-        9,
-        10.28,
-        9
-      ],
-      "faces": {
-        "up": {
-          "texture": "#vent_lit"
-        }
-      },
-      "light_emission": 15,
-      "shade": false
     },
     {
       "__comment": "underglow",
       "from": [
         5.5,
-        -0.37,
+        2.95,
         5.5
       ],
       "to": [
         10.5,
-        -0.32,
+        3.0,
         10.5
       ],
       "faces": {
@@ -975,72 +757,6 @@
       },
       "light_emission": 15,
       "shade": false
-    },
-    {
-      "__comment": "seat_bar_back",
-      "from": [
-        0.25,
-        -4.32,
-        10.25
-      ],
-      "to": [
-        15.75,
-        -3.32,
-        13.25
-      ],
-      "faces": {
-        "north": {
-          "texture": "#leg"
-        },
-        "south": {
-          "texture": "#leg"
-        },
-        "east": {
-          "texture": "#leg"
-        },
-        "west": {
-          "texture": "#leg"
-        },
-        "up": {
-          "texture": "#leg"
-        },
-        "down": {
-          "texture": "#leg"
-        }
-      }
-    },
-    {
-      "__comment": "seat_bar_front",
-      "from": [
-        0.25,
-        -4.32,
-        2.25
-      ],
-      "to": [
-        15.75,
-        -3.32,
-        4.75
-      ],
-      "faces": {
-        "north": {
-          "texture": "#leg"
-        },
-        "south": {
-          "texture": "#leg"
-        },
-        "east": {
-          "texture": "#leg"
-        },
-        "west": {
-          "texture": "#leg"
-        },
-        "up": {
-          "texture": "#leg"
-        },
-        "down": {
-          "texture": "#leg"
-        }
-      }
     }
   ]
 }

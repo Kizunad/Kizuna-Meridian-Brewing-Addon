@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.kizuna.meridian.brewing.clienttest.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "CameraPinMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

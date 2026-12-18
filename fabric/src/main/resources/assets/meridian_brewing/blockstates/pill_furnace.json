@@ -1,28 +1,580 @@
 {
-  "variants": {
-    "lit=false,seat=ground": {
-      "model": "meridian_brewing:block/pill_furnace"
+  "multipart": [
+    {
+      "when": {
+        "lit": "false",
+        "seat": "ground"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_body"
+      }
     },
-    "lit=false,seat=campfire": {
-      "model": "meridian_brewing:block/pill_furnace_campfire"
+    {
+      "when": {
+        "lit": "false",
+        "seat": "ground",
+        "lid": "closed"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid"
+      }
     },
-    "lit=false,seat=brazier": {
-      "model": "meridian_brewing:block/pill_furnace_brazier"
+    {
+      "when": {
+        "lit": "false",
+        "seat": "ground",
+        "lid": "ajar"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_ajar"
+      }
     },
-    "lit=false,seat=stove": {
-      "model": "meridian_brewing:block/pill_furnace_stove"
+    {
+      "when": {
+        "lit": "false",
+        "seat": "ground",
+        "lid": "west"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside"
+      }
     },
-    "lit=true,seat=ground": {
-      "model": "meridian_brewing:block/pill_furnace_lit"
+    {
+      "when": {
+        "lit": "false",
+        "seat": "ground",
+        "lid": "north"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside",
+        "y": 90
+      }
     },
-    "lit=true,seat=campfire": {
-      "model": "meridian_brewing:block/pill_furnace_lit_campfire"
+    {
+      "when": {
+        "lit": "false",
+        "seat": "ground",
+        "lid": "east"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside",
+        "y": 180
+      }
     },
-    "lit=true,seat=brazier": {
-      "model": "meridian_brewing:block/pill_furnace_lit_brazier"
+    {
+      "when": {
+        "lit": "false",
+        "seat": "ground",
+        "lid": "south"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside",
+        "y": 270
+      }
     },
-    "lit=true,seat=stove": {
-      "model": "meridian_brewing:block/pill_furnace_lit_stove"
+    {
+      "when": {
+        "lit": "false",
+        "seat": "campfire"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_body_campfire"
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "seat": "campfire",
+        "lid": "closed"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_campfire"
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "seat": "campfire",
+        "lid": "ajar"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_ajar_campfire"
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "seat": "campfire",
+        "lid": "west"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_campfire"
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "seat": "campfire",
+        "lid": "north"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_campfire",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "seat": "campfire",
+        "lid": "east"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_campfire",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "seat": "campfire",
+        "lid": "south"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_campfire",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "seat": "brazier"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_body_brazier"
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "seat": "brazier",
+        "lid": "closed"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_brazier"
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "seat": "brazier",
+        "lid": "ajar"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_ajar_brazier"
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "seat": "brazier",
+        "lid": "west"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_brazier"
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "seat": "brazier",
+        "lid": "north"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_brazier",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "seat": "brazier",
+        "lid": "east"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_brazier",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "seat": "brazier",
+        "lid": "south"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_brazier",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "seat": "stove"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_body_stove"
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "seat": "stove",
+        "lid": "closed"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_stove"
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "seat": "stove",
+        "lid": "ajar"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_ajar_stove"
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "seat": "stove",
+        "lid": "west"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_stove"
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "seat": "stove",
+        "lid": "north"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_stove",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "seat": "stove",
+        "lid": "east"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_stove",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "seat": "stove",
+        "lid": "south"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_stove",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "ground"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_body_lit"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "ground",
+        "lid": "closed"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_lit"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "ground",
+        "lid": "ajar"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_ajar_lit"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "ground",
+        "lid": "west"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_lit"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "ground",
+        "lid": "north"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_lit",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "ground",
+        "lid": "east"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_lit",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "ground",
+        "lid": "south"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_lit",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "campfire"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_body_lit_campfire"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "campfire",
+        "lid": "closed"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_lit_campfire"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "campfire",
+        "lid": "ajar"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_ajar_lit_campfire"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "campfire",
+        "lid": "west"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_lit_campfire"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "campfire",
+        "lid": "north"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_lit_campfire",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "campfire",
+        "lid": "east"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_lit_campfire",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "campfire",
+        "lid": "south"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_lit_campfire",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "brazier"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_body_lit_brazier"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "brazier",
+        "lid": "closed"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_lit_brazier"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "brazier",
+        "lid": "ajar"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_ajar_lit_brazier"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "brazier",
+        "lid": "west"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_lit_brazier"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "brazier",
+        "lid": "north"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_lit_brazier",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "brazier",
+        "lid": "east"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_lit_brazier",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "brazier",
+        "lid": "south"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_lit_brazier",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "stove"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_body_lit_stove"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "stove",
+        "lid": "closed"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_lit_stove"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "stove",
+        "lid": "ajar"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_ajar_lit_stove"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "stove",
+        "lid": "west"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_lit_stove"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "stove",
+        "lid": "north"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_lit_stove",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "stove",
+        "lid": "east"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_lit_stove",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "stove",
+        "lid": "south"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_aside_lit_stove",
+        "y": 270
+      }
     }
-  }
+  ]
 }

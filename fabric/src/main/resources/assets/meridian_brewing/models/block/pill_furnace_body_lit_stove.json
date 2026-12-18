@@ -7,7 +7,9 @@
     "band": "meridian_brewing:block/pill_furnace_band",
     "lid": "meridian_brewing:block/pill_furnace_lid",
     "leg": "meridian_brewing:block/pill_furnace_leg",
-    "vent": "meridian_brewing:block/pill_furnace_vent"
+    "vent": "meridian_brewing:block/pill_furnace_vent",
+    "vent_lit": "meridian_brewing:block/pill_furnace_vent_lit",
+    "glow": "meridian_brewing:block/pill_furnace_glow"
   },
   "elements": [
     {
@@ -737,220 +739,24 @@
       }
     },
     {
-      "__comment": "lid_x",
+      "__comment": "underglow",
       "from": [
-        4.5,
-        8.68,
-        6.5
+        5.5,
+        -0.37,
+        5.5
       ],
       "to": [
-        11.5,
-        10.18,
-        9.5
+        10.5,
+        -0.32,
+        10.5
       ],
       "faces": {
-        "north": {
-          "texture": "#lid"
-        },
-        "south": {
-          "texture": "#lid"
-        },
-        "east": {
-          "texture": "#lid"
-        },
-        "west": {
-          "texture": "#lid"
-        },
-        "up": {
-          "texture": "#lid"
-        },
         "down": {
-          "texture": "#lid"
+          "texture": "#glow"
         }
-      }
-    },
-    {
-      "__comment": "lid_z",
-      "from": [
-        6.5,
-        8.68,
-        4.5
-      ],
-      "to": [
-        9.5,
-        10.18,
-        11.5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#lid"
-        },
-        "south": {
-          "texture": "#lid"
-        },
-        "east": {
-          "texture": "#lid"
-        },
-        "west": {
-          "texture": "#lid"
-        },
-        "up": {
-          "texture": "#lid"
-        },
-        "down": {
-          "texture": "#lid"
-        }
-      }
-    },
-    {
-      "__comment": "knob_n",
-      "from": [
-        7,
-        10.18,
-        6.5
-      ],
-      "to": [
-        9,
-        11.68,
-        7
-      ],
-      "faces": {
-        "north": {
-          "texture": "#lid"
-        },
-        "south": {
-          "texture": "#lid"
-        },
-        "east": {
-          "texture": "#lid"
-        },
-        "west": {
-          "texture": "#lid"
-        },
-        "up": {
-          "texture": "#lid"
-        },
-        "down": {
-          "texture": "#lid"
-        }
-      }
-    },
-    {
-      "__comment": "knob_s",
-      "from": [
-        7,
-        10.18,
-        9
-      ],
-      "to": [
-        9,
-        11.68,
-        9.5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#lid"
-        },
-        "south": {
-          "texture": "#lid"
-        },
-        "east": {
-          "texture": "#lid"
-        },
-        "west": {
-          "texture": "#lid"
-        },
-        "up": {
-          "texture": "#lid"
-        },
-        "down": {
-          "texture": "#lid"
-        }
-      }
-    },
-    {
-      "__comment": "knob_w",
-      "from": [
-        6.5,
-        10.18,
-        7
-      ],
-      "to": [
-        7,
-        11.68,
-        9
-      ],
-      "faces": {
-        "north": {
-          "texture": "#lid"
-        },
-        "south": {
-          "texture": "#lid"
-        },
-        "east": {
-          "texture": "#lid"
-        },
-        "west": {
-          "texture": "#lid"
-        },
-        "up": {
-          "texture": "#lid"
-        },
-        "down": {
-          "texture": "#lid"
-        }
-      }
-    },
-    {
-      "__comment": "knob_e",
-      "from": [
-        9,
-        10.18,
-        7
-      ],
-      "to": [
-        9.5,
-        11.68,
-        9
-      ],
-      "faces": {
-        "north": {
-          "texture": "#lid"
-        },
-        "south": {
-          "texture": "#lid"
-        },
-        "east": {
-          "texture": "#lid"
-        },
-        "west": {
-          "texture": "#lid"
-        },
-        "up": {
-          "texture": "#lid"
-        },
-        "down": {
-          "texture": "#lid"
-        }
-      }
-    },
-    {
-      "__comment": "vent_hole",
-      "from": [
-        7,
-        10.18,
-        7
-      ],
-      "to": [
-        9,
-        10.28,
-        9
-      ],
-      "faces": {
-        "up": {
-          "texture": "#vent"
-        }
-      }
+      },
+      "light_emission": 15,
+      "shade": false
     },
     {
       "__comment": "seat_bar_back",
