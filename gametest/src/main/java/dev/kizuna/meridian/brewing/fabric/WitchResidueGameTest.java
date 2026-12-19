@@ -22,6 +22,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.consume_effects.ClearAllStatusEffectsConsumeEffect;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.Blocks;
 
 /** 残药必须由真实玩家施放产生，随后在世界时钟、身体和牛奶入口中验证。 */
@@ -41,6 +44,11 @@ public final class WitchResidueGameTest {
     private static final double WEAK_KIDNEY = 0.1;
     private static final long KIDNEY_DURATION = 30_000;
     private static final int RECOVERY_OBSERVATION = 20;
+    private static final int OFFLINE_TICKS = 100;
+    private static final int DIMENSION_TICKS = 5;
+    private static final double NETHER_SCALE = 8;
+    private static final double ABOVE_ROOF = 200;
+    private static final double EXACT = 1e-9;
     private static final double RECOVERY_DIVISOR = 3;
 
     @GameTest(maxTicks = TIMEOUT)
@@ -118,6 +126,51 @@ public final class WitchResidueGameTest {
                 });
             });
         }));
+    }
+
+    @GameTest(maxTicks = TIMEOUT)
+    public void playerResidueFollowsSaveAcrossLogoutAndDimension(GameTestHelper context) {
+        // 玩家目标真实下线再上线：残药按下线时的剂量放回，离线期间不衰减；去下界再回来也还在、还能催。
+        WitchBrewGameTest.ready(context, caster -> WitchBrewGameTest.ready(context, target -> {
+            target.setPos(caster.getX(), caster.getY(), caster.getZ() + TARGET_DISTANCE);
+            fan(context, caster, BrewKind.ARMOR_ROT);
+            context.runAfterDelay(FAN_EFFECT, () -> {
+                context.assertTrue(has(caster, target), "泼引没有在玩家目标身上留残药");
+                double saved = dose(caster, target);
+                BrewingTestPlayers.close(target);
+                context.assertTrue(!has(caster, target), "下线后账本里还留着玩家残药，离线会接着衰减");
+                context.runAfterDelay(OFFLINE_TICKS, () -> {
+                    ServerPlayer back = BrewingTestPlayers.rejoin(context, target);
+                    context.assertTrue(has(caster, back), "上线没有放回存档里的残药");
+                    double restored = dose(caster, back);
+                    context.assertTrue(Math.abs(restored - saved) < EXACT,
+                            "离线期间残药变了：" + restored + " != " + saved);
+                    changeDimension(context, caster, back);
+                });
+            });
+        }));
+    }
+
+    private static void changeDimension(GameTestHelper context, ServerPlayer caster, ServerPlayer target) {
+        // 换到下界再回来，原版换维度会把玩家从旧世界卸载；残药不能因此清掉，回来后噀催照样找得到。
+        var nether = context.getLevel().getServer().getLevel(Level.NETHER);
+        context.assertTrue(nether != null, "测试服没有下界");
+        var home = context.getLevel();
+        var away = new Vec3(target.getX() / NETHER_SCALE, ABOVE_ROOF, target.getZ() / NETHER_SCALE);
+        target.teleport(new TeleportTransition(nether, away, Vec3.ZERO, 0, 0, TeleportTransition.DO_NOTHING));
+        context.runAfterDelay(DIMENSION_TICKS, () -> {
+            context.assertTrue(target.level() == nether, "没去成下界");
+            context.assertTrue(has(caster, target), "去下界清掉了玩家残药");
+            var front = new Vec3(caster.getX(), caster.getY(), caster.getZ() + TARGET_DISTANCE);
+            target.teleport(new TeleportTransition(home, front, Vec3.ZERO, 0, 0, TeleportTransition.DO_NOTHING));
+            context.runAfterDelay(DIMENSION_TICKS, () -> {
+                context.assertTrue(has(caster, target), "从下界回来残药没了");
+                context.assertTrue(BrewResidues.canTrigger(caster, BrewKind.ARMOR_ROT, OUT_OF_RANGE - 1),
+                        "回到原维度后噀催找不到玩家身上的残药");
+                BrewingTestPlayers.close(target);
+                WitchBrewGameTest.finish(context, caster);
+            });
+        });
     }
 
     @GameTest(maxTicks = TIMEOUT)

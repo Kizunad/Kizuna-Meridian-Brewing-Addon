@@ -30,12 +30,15 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * 世界只提供当前身体事实；剂量、覆盖与指数衰减复用纯规则存储。
@@ -66,16 +69,24 @@ public final class BrewResidues {
     private static BrewThresholds thresholds;
 
     private BrewResidues() {
-        // 残药只活在当前服务端进程中。
+        // 残药活在当前服务端进程中；玩家身上的那份下线时交给 BrewResidueSaves 存进玩家存档。
     }
 
     static void initialize() {
-        // 与身体死亡、实体卸载和停服共同清理，不能把旧世界对象带到新会话。
+        // 死亡和停服清除；非玩家实体随区块卸载清除，换维度不清。玩家不随卸载清除：下线由
+        // BrewResidueSaves 先取出存档，换维度、从末地回来的复制体都按 UUID 接回同一份残药。
         thresholds = BrewThresholds.load(FabricLoader.getInstance().getConfigDir()
                 .resolve("meridian-brewing.properties"));
         ServerTickEvents.END_SERVER_TICK.register(BrewResidues::tick);
-        ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> clear(entity.getUUID()));
+        ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+            if (!(entity instanceof Player) && entity.getRemovalReason() != Entity.RemovalReason.CHANGED_DIMENSION) {
+                clear(entity.getUUID());
+            }
+        });
+        ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> follow(entity));
+        ServerPlayerEvents.AFTER_RESPAWN.register((previous, player, alive) -> follow(player));
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> clear(entity.getUUID()));
+        BrewResidueSaves.initialize();
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             targets.clear();
             conditionsByTarget.clear();
@@ -120,7 +131,7 @@ public final class BrewResidues {
                 parameters.getDurationMultiplier());
         for (LivingEntity target : List.copyOf(targets.values())) {
             double distance = source.distanceTo(target);
-            if (target.level() != source.level() || distance > parameters.getRange().getValue()) {
+            if (target.isRemoved() || target.level() != source.level() || distance > parameters.getRange().getValue()) {
                 continue;
             }
             boolean already = target.hasEffect(BrewingEffects.status(kind));
@@ -183,6 +194,31 @@ public final class BrewResidues {
                     && target != null && target.isAlive() && target.level() == source.level()
                     && source.distanceToSqr(target) <= range * range;
         });
+    }
+
+    static List<ResidueSnapshot> takeTarget(UUID target) {
+        // 玩家下线：整份取出交给存档，账本和实体索引里都不再留这名玩家。
+        targets.remove(target);
+        conditionsByTarget.remove(target);
+        return store.takeTarget(target);
+    }
+
+    static void restore(LivingEntity target, List<ResidueSnapshot> saved) {
+        // 玩家上线：存档里的残药原样放回，并登记当前实体，供噀催按距离找到。
+        if (saved.isEmpty()) {
+            return;
+        }
+        saved.forEach(store::restore);
+        targets.put(target.getUUID(), target);
+        conditionsByTarget.remove(target.getUUID());
+    }
+
+    private static void follow(Entity entity) {
+        // 换维度、从末地回来时同一 UUID 换了实体对象；账本里有它的残药就改指新对象。
+        if (entity instanceof LivingEntity living && targets.containsKey(entity.getUUID())) {
+            targets.put(entity.getUUID(), living);
+            conditionsByTarget.remove(entity.getUUID());
+        }
     }
 
     public static void clear(UUID target) {

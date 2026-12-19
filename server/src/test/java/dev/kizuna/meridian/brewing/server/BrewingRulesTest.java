@@ -105,6 +105,31 @@ public final class BrewingRulesTest {
     }
 
     @Test
+    public void residueTakenAtLogoutRestoresWithoutOfflineDecay() {
+        // 下线取出后账本推进不影响存档那份；上线放回时剂量、品质和已过时间都和下线时一样。
+        UUID source = UUID.randomUUID();
+        UUID player = UUID.randomUUID();
+        UUID bystander = UUID.randomUUID();
+        ResidueStore store = new ResidueStore();
+        store.put(new ResidueSeed(source, player, BrewKind.ARMOR_ROT, BrewQuality.FINE, "chest", 1.0));
+        store.put(new ResidueSeed(source, bystander, BrewKind.ARMOR_ROT, BrewQuality.FINE, "chest", 1.0));
+        store.tick(20.0, RecoveryState.INACTIVE);
+        List<ResidueSnapshot> saved = store.takeTarget(player);
+        assertEquals(1, saved.size());
+        assertEquals(0.5, saved.get(0).dose(), 0.0001);
+        assertEquals(1, store.snapshots().size());
+        store.tick(20.0, RecoveryState.INACTIVE);
+        saved.forEach(store::restore);
+        ResidueSnapshot restored = store.snapshots().stream()
+                .filter(snapshot -> snapshot.key().target().equals(player)).findFirst().orElseThrow();
+        assertEquals(saved.get(0), restored);
+        store.tick(20.0, RecoveryState.INACTIVE);
+        assertEquals(0.25, store.snapshots().stream()
+                .filter(snapshot -> snapshot.key().target().equals(player))
+                .findFirst().orElseThrow().dose(), 0.0001);
+    }
+
+    @Test
     public void witchCauldronCollectsQualityCheckedBottles() {
         BrewCauldron cauldron = new BrewCauldron(VesselKind.WITCH_CAULDRON, BrewForm.DRINK);
         cauldron.addWater(3);

@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** 只存在于服务端内存的残药账本；实体卸载时由宿主丢弃。 */
+/** 服务端内存里的残药账本；宿主在实体卸载时丢弃，玩家下线时取出存进玩家存档、上线时原样放回。 */
 public final class ResidueStore {
     public static final double HALF_LIFE_SECONDS = 20.0;
     public static final double RECOVERY_HALF_LIFE_DIVISOR = 3.0;
@@ -75,6 +75,28 @@ public final class ResidueStore {
             return matches;
         });
         return List.copyOf(activations);
+    }
+
+    public List<ResidueSnapshot> takeTarget(UUID target) {
+        // 玩家下线：取出这个目标身上的全部残药交给存档，账本里不再留、不再衰减。
+        if (target == null) {
+            throw new IllegalArgumentException("取出目标不能为空");
+        }
+        List<ResidueSnapshot> taken = snapshots().stream()
+                .filter(snapshot -> snapshot.key().target().equals(target)).toList();
+        clearTarget(target);
+        return taken;
+    }
+
+    public void restore(ResidueSnapshot snapshot) {
+        // 玩家上线：按下线那一刻的剂量和已过时间放回，离线期间不补算衰减；同键以存档为准。
+        if (snapshot == null) {
+            throw new IllegalArgumentException("恢复的残药快照不能为空");
+        }
+        if (snapshot.dose() < MINIMUM_TRACKED_DOSE) {
+            return;
+        }
+        entries.put(snapshot.key(), new Entry(snapshot.quality(), snapshot.dose(), snapshot.elapsedSeconds()));
     }
 
     public void clearTarget(UUID target) {
