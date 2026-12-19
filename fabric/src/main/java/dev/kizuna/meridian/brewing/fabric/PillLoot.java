@@ -15,7 +15,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCon
 
 /**
  * 丹方从哪来：几处原版遗迹箱子各有几率出一张，修炼者女巫被玩家打死时也有小几率掉；六张丹方等权抽一张。
- * 几率在配置 {@code pill.scroll_chance.*}（占位）。只往原版自带的表加池，数据包替换过的表不动。
+ * 几率在配置 {@code pill.scroll_chance.*}，默认值是用户 12-18 定的。只往原版自带的表加池，数据包替换过的表不动。
  */
 final class PillLoot {
     private static final String CHESTS = "chests/";

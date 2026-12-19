@@ -19,7 +19,7 @@ import net.minecraft.world.level.Level;
  */
 final class PillItem extends Item {
     static final String NAME_PREFIX = "pill.meridian_brewing.";
-    /** 一颗丹含下去比吃一口饭快。 */
+    /** 一颗丹含下去比吃一口饭快；1.2 秒是用户 12-18 定的。 */
     private static final float SWALLOW_SECONDS = 1.2F;
 
     /** 丹能吃：不看饱不饱，吃的动作和声音用公共饮食那一套。 */

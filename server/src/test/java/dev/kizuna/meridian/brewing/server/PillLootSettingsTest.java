@@ -13,7 +13,7 @@ import org.junit.Test;
 public class PillLootSettingsTest {
     @Test
     public void defaultsCoverEverySource() throws IOException {
-        // 默认配置里四个来源都有，占位值照写。
+        // 默认配置里四个来源都有，定下的值照写。
         PillLootSettings settings = PillLootSettings.read(defaults(), (key, fallback) -> {
             throw new AssertionError("默认配置缺 " + key);
         });

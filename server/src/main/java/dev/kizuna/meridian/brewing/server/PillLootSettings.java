@@ -8,7 +8,7 @@ import java.util.Properties;
 import java.util.function.BiConsumer;
 
 /**
- * 丹方掉落几率，在 {@code meridian-brewing.properties} 的 {@code pill.scroll_chance.*} 里（全是占位值）。
+ * 丹方掉落几率，在 {@code meridian-brewing.properties} 的 {@code pill.scroll_chance.*} 里，默认值是用户 12-18 定的。
  * 键名是来源：{@link #CHEST_SOURCES} 里的原版箱子表路径（去掉 {@code chests/}），加修炼者女巫 {@code witch}。
  */
 public record PillLootSettings(Map<String, Double> chances) {
