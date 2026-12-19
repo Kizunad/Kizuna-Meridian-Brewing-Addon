@@ -118,8 +118,8 @@ final class BrewBodyHost {
                 .setSubjectId(binding.subjectId())
                 .setEffect(envelope)
                 .build();
-        byte[] payload = HealthHostProtobuf.encodeRequest(request);
-        var response = HealthHostProtobuf.decodeResponse(binding.host().exchange(payload));
+        // 走宿主的进程内对象入口，整份身体不再编字节、解开；请求号和拒绝照旧核。
+        var response = binding.host().handle(request);
         validateResponse(response, request.getRequestId());
         if (!response.hasBody()) {
             throw new IllegalStateException("治疗期间身体宿主失去绑定");
