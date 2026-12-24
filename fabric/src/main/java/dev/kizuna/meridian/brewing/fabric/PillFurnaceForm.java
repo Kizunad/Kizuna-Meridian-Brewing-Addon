@@ -18,27 +18,36 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * 三阶丹炉的认炉规则：按角色格 {@code pill-v1-lv3-auto} 只认功能格——炉心、火位（点着的营火）、药箱、丹盒、
- * 空腔和傀儡那一列净空、出气孔、炉膛格不许有火，再加傀儡爬的那面墙是实面、脚下站得住。
- * 炉身、炉盖用什么方块都不比对（Agent 搭的样子、玩家换外墙材质都认）。四个朝向、左右镜像都认。
+ * 二、三阶丹炉的认炉规则：按角色格 {@code pill-v1-lv2}、{@code pill-v1-lv3-auto} 只认功能格——炉心、火位（营火）、
+ * 空腔、出气孔、炉膛格不许多塞火；三阶另认药箱、丹盒、傀儡那一列净空、傀儡爬的那面墙是实面、脚下站得住。
+ * 炉身、炉盖用什么方块都不比对（搭好的样子、玩家换外墙材质都认）。四个朝向、左右镜像都认。
+ *
+ * <p>二阶是人手炼：没有药箱丹盒，不招铜傀儡；两口火可以一口营火、一口魂火，丹方要哪种火就用哪一口。</p>
  */
 final class PillFurnaceForm {
-    static final String RULE = "pill-v1-lv3-auto";
-    static final int TIER = 3;
-    private static final Rule LV3 = Rule.load(RULE);
+    static final int SECOND_TIER = 2;
+    static final int THIRD_TIER = 3;
+    private static final Rule LV2 = Rule.load("pill-v1-lv2");
+    private static final Rule LV3 = Rule.load("pill-v1-lv3-auto");
 
     private PillFurnaceForm() {
     }
 
-    /** 认出来的一座三阶炉，坐标都是世界坐标。 */
-    record Formed(BlockPos core, Direction front, List<BlockPos> fires, List<BlockPos> inputs, List<BlockPos> outputs,
-                  List<BlockPos> column) {
+    /** 认出来的一座二阶或三阶炉，坐标都是世界坐标；二阶的药箱、丹盒和傀儡那一列都是空的。 */
+    record Formed(int tier, BlockPos core, Direction front, List<BlockPos> fires, List<BlockPos> inputs,
+                  List<BlockPos> outputs, List<BlockPos> column, List<BlockPos> vents) {
+        /** 这座炉由铜傀儡守（只有三阶）。 */
+        boolean keptByGolem() {
+            return tier == THIRD_TIER;
+        }
+
         /** 傀儡挂墙的那一格（炉心正前方、低半格的那一层）。 */
         BlockPos hangCell() {
             return core.relative(front).below();
@@ -59,8 +68,20 @@ final class PillFurnaceForm {
             return column.stream().min(Comparator.comparingInt(BlockPos::getY)).orElseThrow();
         }
 
-        /** 火位上点着的营火给的火：全是营火给阳火，全是魂火给阴火，混着的不认。 */
-        HeatSourceKind heat(Level level) {
+        /**
+         * 火位上点着的营火给 {@code wanted} 这种火的丹方供什么热。二阶两口火各烧各的，有一口对得上就算；
+         * 三阶四口火要一样：全是营火给阳火，全是魂火给阴火，混着的不认。
+         */
+        HeatSourceKind heat(Level level, FireKind wanted) {
+            if (tier == SECOND_TIER) {
+                Block campfire = wanted == FireKind.SOUL_FIRE ? Blocks.SOUL_CAMPFIRE : Blocks.CAMPFIRE;
+                boolean burning = fires.stream().map(level::getBlockState)
+                        .anyMatch(state -> state.is(campfire) && CampfireBlock.isLitCampfire(state));
+                if (!burning) {
+                    return HeatSourceKind.NONE;
+                }
+                return wanted == FireKind.SOUL_FIRE ? HeatSourceKind.SOUL_CAMPFIRE : HeatSourceKind.SUN_CAMPFIRE;
+            }
             HeatSourceKind kind = HeatSourceKind.NONE;
             for (BlockPos pos : fires) {
                 BlockState state = level.getBlockState(pos);
@@ -76,50 +97,59 @@ final class PillFurnaceForm {
             }
             return kind;
         }
-
-        FireKind fireKind(Level level) {
-            return heat(level).fireKind();
-        }
     }
 
-    /** 从炉心认三阶炉；认不出返回空。 */
+    /** 从炉心认二、三阶炉；认不出返回空。两套角色格的火位高低不同，同一座炉不会两阶都对得上。 */
     static Optional<Formed> match(Level level, BlockPos core) {
-        for (int turns = 0; turns < 4; turns++) {
-            for (boolean mirror : new boolean[] {false, true}) {
-                Optional<Formed> formed = LV3.match(level, core, turns, mirror);
-                if (formed.isPresent()) {
-                    return formed;
+        for (Rule rule : List.of(LV3, LV2)) {
+            for (int turns = 0; turns < 4; turns++) {
+                for (boolean mirror : new boolean[] {false, true}) {
+                    Optional<Formed> formed = rule.match(level, core, turns, mirror);
+                    if (formed.isPresent()) {
+                        return formed;
+                    }
                 }
             }
         }
         return Optional.empty();
     }
 
-    /** 认不出时第一处不对的格和原因（GameTest 和炉窗提示用）；按炉正面朝 {@code front}、不镜像比对。 */
-    static String firstProblem(Level level, BlockPos core, Direction front) {
+    /** 认不出时第一处不对的格和原因（GameTest 和实拍报错用）；按炉正面朝 {@code front}、不镜像比对。 */
+    static String firstProblem(int tier, Level level, BlockPos core, Direction front) {
         int turns = 0;
         for (Direction side = Direction.SOUTH; side != front; side = side.getClockWise()) {
             turns++;
         }
-        return LV3.problem(level, core, turns, false);
+        return rule(tier).problem(level, core, turns, false);
     }
 
     /**
      * 测试夹具用：角色格里每一格相对炉心的位置和角色名（body、fires、inputs、outputs、clear、hearth、lid、vent），
      * 按转几次、镜不镜像摆好。只给 GameTest 和实拍临时摆方块，不生成任何结构文件。
      */
-    static java.util.Map<BlockPos, String> fixture(int turns, boolean mirror) {
+    static java.util.Map<BlockPos, String> fixture(int tier, int turns, boolean mirror) {
+        Rule rule = rule(tier);
         java.util.Map<BlockPos, String> cells = new java.util.LinkedHashMap<>();
-        LV3.roles().forEach((cell, role) -> cells.put(LV3.at(BlockPos.ZERO, cell, turns, mirror), role));
+        rule.roles().forEach((cell, role) -> cells.put(rule.at(BlockPos.ZERO, cell, turns, mirror), role));
         return cells;
+    }
+
+    private static Rule rule(int tier) {
+        // 一阶是炉心直接坐在火上，没有角色格。
+        return switch (tier) {
+            case SECOND_TIER -> LV2;
+            case THIRD_TIER -> LV3;
+            default -> throw new IllegalArgumentException("没有 " + tier + " 阶丹炉的角色格");
+        };
     }
 
     private record Cell(int x, int y, int z) {
     }
 
-    private record Rule(Cell anchor, List<Cell> fires, List<Cell> inputs, List<Cell> outputs, List<Cell> clear,
-                        List<Cell> vents, List<Cell> hearth, List<Cell> column, List<Cell> climb, Cell floor,
-                        java.util.Map<Cell, String> roles) {
+    /** 一套角色格；没有傀儡那一列的炉（二阶）{@code column}、{@code climb} 是空的，{@code floor} 为 null。 */
+    private record Rule(int tier, Cell anchor, List<Cell> fires, List<Cell> inputs, List<Cell> outputs,
+                        List<Cell> clear, List<Cell> vents, List<Cell> hearth, List<Cell> column,
+                        List<Cell> climb, Cell floor, java.util.Map<Cell, String> roles) {
         private static final List<String> ROLE_NAMES = List.of("body", "fires", "inputs", "outputs", "clear",
                 "hearth", "lid", "vent");
 
@@ -138,19 +168,21 @@ final class PillFurnaceForm {
                 // 傀儡那一列：炉心正前方（南一格）的净空格；它背后的炉身格就是爬的墙面，列底下那格是落脚处。
                 List<Cell> column = clear.stream()
                         .filter(c -> c.x() == anchor.x() && c.z() == anchor.z() + 1).toList();
-                if (column.isEmpty()) {
+                int tier = json.get("tier").getAsInt();
+                if (column.isEmpty() && tier == THIRD_TIER) {
                     throw new IllegalStateException(name + " 没给傀儡留那一列净空");
                 }
                 List<Cell> climb = column.stream().map(c -> new Cell(c.x(), c.y(), anchor.z()))
                         .filter(c -> !c.equals(anchor) && body.contains(c)).toList();
-                int bottom = column.stream().mapToInt(Cell::y).min().orElseThrow();
-                Cell floor = new Cell(anchor.x(), bottom - 1, anchor.z() + 1);
+                Cell floor = column.stream().min(Comparator.comparingInt(Cell::y))
+                        .map(c -> new Cell(c.x(), c.y() - 1, c.z())).orElse(null);
                 java.util.Map<Cell, String> roles = new java.util.LinkedHashMap<>();
                 for (String role : ROLE_NAMES) {
                     cells(json, role).forEach(cell -> roles.put(cell, role));
                 }
-                return new Rule(anchor, cells(json, "fires"), cells(json, "inputs"), cells(json, "outputs"), clear,
-                        cells(json, "vent"), cells(json, "hearth"), column, climb, floor, java.util.Map.copyOf(roles));
+                return new Rule(tier, anchor, cells(json, "fires"), cells(json, "inputs"), cells(json, "outputs"),
+                        clear, cells(json, "vent"), cells(json, "hearth"), column, climb, floor,
+                        java.util.Map.copyOf(roles));
             } catch (IOException failure) {
                 throw new UncheckedIOException(failure);
             }
@@ -177,9 +209,9 @@ final class PillFurnaceForm {
                 return Optional.empty();
             }
             Direction front = rotate(Direction.SOUTH, turns);
-            return Optional.of(new Formed(core.immutable(), front, world(core, fires, turns, mirror),
+            return Optional.of(new Formed(tier, core.immutable(), front, world(core, fires, turns, mirror),
                     world(core, inputs, turns, mirror), world(core, outputs, turns, mirror),
-                    world(core, column, turns, mirror)));
+                    world(core, column, turns, mirror), world(core, vents, turns, mirror)));
         }
 
         /** 第一处不对的格；都对返回 null。 */
@@ -232,6 +264,9 @@ final class PillFurnaceForm {
                 if (!level.getBlockState(pos).isFaceSturdy(level, pos, front)) {
                     return "傀儡爬的墙面不实 " + pos;
                 }
+            }
+            if (this.floor == null) {
+                return null;
             }
             BlockPos floor = at(core, this.floor, turns, mirror);
             if (!level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP)) {

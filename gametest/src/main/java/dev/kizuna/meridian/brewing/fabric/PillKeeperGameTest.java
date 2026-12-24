@@ -70,20 +70,20 @@ public final class PillKeeperGameTest {
         ServerLevel level = context.getLevel();
         var formed = PillFurnaceForm.match(level, core);
         context.assertTrue(formed.isPresent(), "石砖外墙的三阶炉没认出来："
-                + PillFurnaceForm.firstProblem(level, core, Direction.SOUTH));
+                + PillFurnaceForm.firstProblem(PillFurnaceForm.THIRD_TIER, level, core, Direction.SOUTH));
 
         // 外墙、炉盖整个换掉（铜块、苔石、木板混着用），功能格不动：照样认。
         int index = 0;
         Block[] outer = {Blocks.CUT_COPPER.weathering().unaffected(), Blocks.MOSSY_COBBLESTONE, Blocks.OAK_PLANKS,
                 Blocks.POLISHED_BLACKSTONE};
-        for (var entry : PillFurnaceForm.fixture(0, false).entrySet()) {
+        for (var entry : PillFurnaceForm.fixture(PillFurnaceForm.THIRD_TIER, 0, false).entrySet()) {
             if (entry.getValue().equals("body") && !entry.getKey().equals(BlockPos.ZERO)
                     || entry.getValue().equals("lid")) {
                 context.setBlock(CORE.offset(entry.getKey()), outer[index++ % outer.length]);
             }
         }
         context.assertTrue(PillFurnaceForm.match(level, core).isPresent(), "换了外墙方块就不认了："
-                + PillFurnaceForm.firstProblem(level, core, Direction.SOUTH));
+                + PillFurnaceForm.firstProblem(PillFurnaceForm.THIRD_TIER, level, core, Direction.SOUTH));
 
         // 傀儡那一列被堵：不认。
         BlockPos column = CORE.south();
@@ -98,7 +98,7 @@ public final class PillKeeperGameTest {
         context.setBlock(climb, Blocks.CUT_COPPER.weathering().unaffected());
 
         // 炉膛格多塞一口火：不认。
-        BlockPos hearth = PillFurnaceForm.fixture(0, false).entrySet().stream()
+        BlockPos hearth = PillFurnaceForm.fixture(PillFurnaceForm.THIRD_TIER, 0, false).entrySet().stream()
                 .filter(entry -> entry.getValue().equals("hearth")).map(Map.Entry::getKey).findFirst().orElseThrow();
         context.setBlock(CORE.offset(hearth), Blocks.CAMPFIRE);
         context.assertFalse(PillFurnaceForm.match(level, core).isPresent(), "炉膛多塞了火还认");
@@ -130,6 +130,7 @@ public final class PillKeeperGameTest {
         PillFurnaceBlockEntity core = context.getBlockEntity(CORE, PillFurnaceBlockEntity.class);
         context.runAfterDelay(FORM_TICKS, () -> {
             context.assertTrue(core.formed().isPresent(), "炉心一秒后还没认出三阶");
+            context.assertTrue(core.formed().orElseThrow().tier() == PillFurnaceForm.THIRD_TIER, "三阶炉认成了别的阶");
             context.assertTrue(core.feed(player, new ItemStack(Items.DRIED_KELP)).accepted(), "主药没收");
             context.assertTrue(core.feed(player, new ItemStack(Items.WHEAT_SEEDS)).accepted(), "主药没收");
             core.advance(player);
@@ -373,7 +374,7 @@ public final class PillKeeperGameTest {
     /** 同上，炉心摆在 {@code core}（测试内坐标）。 */
     private static void buildAt(GameTestHelper context, BlockPos core, int turns, boolean mirror, Block body, Block lid,
             Block fire) {
-        Map<BlockPos, String> cells = PillFurnaceForm.fixture(turns, mirror);
+        Map<BlockPos, String> cells = PillFurnaceForm.fixture(PillFurnaceForm.THIRD_TIER, turns, mirror);
         // 先摆实格再摆炉心：炉心的方块实体要在火位、箱子都在的时候认。
         cells.forEach((offset, role) -> {
             BlockPos pos = core.offset(offset);
@@ -395,7 +396,8 @@ public final class PillKeeperGameTest {
     }
 
     private static BlockPos chestAt(GameTestHelper context, BlockPos core, String role) {
-        return PillFurnaceForm.fixture(0, false).entrySet().stream().filter(entry -> entry.getValue().equals(role))
+        return PillFurnaceForm.fixture(PillFurnaceForm.THIRD_TIER, 0, false).entrySet().stream()
+                .filter(entry -> entry.getValue().equals(role))
                 .map(entry -> context.absolutePos(core.offset(entry.getKey()))).findFirst().orElseThrow();
     }
 

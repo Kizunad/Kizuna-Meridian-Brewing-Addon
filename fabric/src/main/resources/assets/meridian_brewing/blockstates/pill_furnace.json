@@ -33,6 +33,16 @@
       "when": {
         "lit": "false",
         "seat": "ground",
+        "lid": "raised"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_raised"
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "seat": "ground",
         "lid": "west"
       },
       "apply": {
@@ -99,6 +109,16 @@
       },
       "apply": {
         "model": "meridian_brewing:block/pill_furnace_lid_ajar_campfire"
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "seat": "campfire",
+        "lid": "raised"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_raised_campfire"
       }
     },
     {
@@ -177,6 +197,16 @@
       "when": {
         "lit": "false",
         "seat": "brazier",
+        "lid": "raised"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_raised_brazier"
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "seat": "brazier",
         "lid": "west"
       },
       "apply": {
@@ -243,6 +273,16 @@
       },
       "apply": {
         "model": "meridian_brewing:block/pill_furnace_lid_ajar_stove"
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "seat": "stove",
+        "lid": "raised"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_raised_stove"
       }
     },
     {
@@ -321,6 +361,16 @@
       "when": {
         "lit": "true",
         "seat": "ground",
+        "lid": "raised"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_raised_lit"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "ground",
         "lid": "west"
       },
       "apply": {
@@ -387,6 +437,16 @@
       },
       "apply": {
         "model": "meridian_brewing:block/pill_furnace_lid_ajar_lit_campfire"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "campfire",
+        "lid": "raised"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_raised_lit_campfire"
       }
     },
     {
@@ -465,6 +525,16 @@
       "when": {
         "lit": "true",
         "seat": "brazier",
+        "lid": "raised"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_raised_lit_brazier"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "brazier",
         "lid": "west"
       },
       "apply": {
@@ -531,6 +601,16 @@
       },
       "apply": {
         "model": "meridian_brewing:block/pill_furnace_lid_ajar_lit_stove"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "seat": "stove",
+        "lid": "raised"
+      },
+      "apply": {
+        "model": "meridian_brewing:block/pill_furnace_lid_raised_lit_stove"
       }
     },
     {

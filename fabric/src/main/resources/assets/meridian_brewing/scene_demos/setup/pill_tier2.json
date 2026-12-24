@@ -1,0 +1,202 @@
+{
+  "title": "screen.meridian_brewing.demo.build.pill_tier2",
+  "camera": {
+    "yaw": 35,
+    "pitch": 30
+  },
+  "structures": [
+    {
+      "id": "furnace",
+      "template": "meridian_brewing:pill-v1-lv2"
+    }
+  ],
+  "steps": [
+    {
+      "text": "screen.meridian_brewing.demo.build.pill.base",
+      "detail": "screen.meridian_brewing.demo.build.pill.base.detail",
+      "ticks": 80,
+      "actions": [
+        {
+          "do": "camera",
+          "yaw": 60,
+          "pitch": 45,
+          "to": 0.6
+        },
+        {
+          "do": "build",
+          "structure": "furnace",
+          "layers": [
+            0,
+            0
+          ],
+          "to": 0.7
+        },
+        {
+          "do": "highlight",
+          "box": [
+            1,
+            0,
+            2,
+            1,
+            0,
+            2
+          ],
+          "tone": "note",
+          "from": 0.7,
+          "label": "screen.meridian_brewing.demo.build.label.campfire"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            3,
+            0,
+            2,
+            3,
+            0,
+            2
+          ],
+          "tone": "note",
+          "from": 0.7,
+          "label": "screen.meridian_brewing.demo.build.label.soul_campfire"
+        }
+      ]
+    },
+    {
+      "text": "screen.meridian_brewing.demo.build.pill.belly",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "camera",
+          "yaw": 35,
+          "pitch": 30,
+          "to": 0.6
+        },
+        {
+          "do": "build",
+          "structure": "furnace",
+          "layers": [
+            1,
+            1
+          ],
+          "to": 0.7
+        }
+      ]
+    },
+    {
+      "text": "screen.meridian_brewing.demo.build.pill.core",
+      "detail": "screen.meridian_brewing.demo.build.pill.core.detail",
+      "ticks": 80,
+      "actions": [
+        {
+          "do": "build",
+          "structure": "furnace",
+          "layers": [
+            2,
+            2
+          ],
+          "to": 0.7
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            2,
+            3,
+            2,
+            2,
+            3
+          ],
+          "tone": "note",
+          "from": 0.7,
+          "label": "screen.meridian_brewing.demo.build.label.pill_core"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            2
+          ],
+          "tone": "place",
+          "from": 0.7,
+          "label": "screen.meridian_brewing.demo.build.label.liquid"
+        }
+      ]
+    },
+    {
+      "text": "screen.meridian_brewing.demo.build.pill.shoulder",
+      "detail": "screen.meridian_brewing.demo.build.pill.shoulder.detail",
+      "ticks": 60,
+      "actions": [
+        {
+          "do": "build",
+          "structure": "furnace",
+          "layers": [
+            3,
+            3
+          ],
+          "to": 0.7
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            3,
+            2,
+            2,
+            3,
+            2
+          ],
+          "tone": "place",
+          "from": 0.7,
+          "label": "screen.meridian_brewing.demo.build.label.liquid"
+        }
+      ]
+    },
+    {
+      "text": "screen.meridian_brewing.demo.build.pill.lid",
+      "detail": "screen.meridian_brewing.demo.build.pill.lid.detail",
+      "ticks": 80,
+      "actions": [
+        {
+          "do": "build",
+          "structure": "furnace",
+          "layers": [
+            4,
+            5
+          ],
+          "to": 0.7
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            4,
+            2,
+            2,
+            4,
+            2
+          ],
+          "tone": "place",
+          "from": 0.7,
+          "label": "screen.meridian_brewing.demo.build.label.vent"
+        }
+      ]
+    },
+    {
+      "text": "screen.meridian_brewing.demo.build.done",
+      "detail": "screen.meridian_brewing.demo.build.pill.done.detail",
+      "ticks": 80,
+      "actions": [
+        {
+          "do": "camera",
+          "yaw": 395,
+          "pitch": 30
+        }
+      ]
+    }
+  ]
+}

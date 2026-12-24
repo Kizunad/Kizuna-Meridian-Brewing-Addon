@@ -34,9 +34,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * 丹炉炉心的方块入口；一炉丹的全部状态在方块实体里。
- * {@link #LIT} 只给人看：一炉正在炼、底下有火时为真，模型换成出气孔和腹底发光的那一份，并冒烟。
+ * {@link #LIT} 只给人看：一炉正在炼、底下有火时为真，模型换成出气孔和腹底发光的那一份，并冒烟；
+ * 二、三阶炉的烟和火苗另由 {@link PillFurnaceFireLook} 出。
  * {@link #SEAT} 也只给人看：一阶炉坐在营火、火盆、铁灶上时，整只炉往下沉，三足立在一副横架上，横架搭在火源顶沿，
- * 不再悬在半空。三阶炉心底下是空格，照旧不沉。
+ * 不再悬在半空。二、三阶炉心站在炉膛地面上，照旧不沉。
  * {@link #LID} 也只给人看：玩家掀盖、封炉、开炉的剪辑在事件刻改它（{@link PillFurnaceMotions}），规则不读它。
  * 模型由 scripts/seat_pill_furnace.py 按下沉量和盖的摆法从基础模型生成（炉身、盖各一份，multipart 拼）。
  */
@@ -44,8 +45,8 @@ final class PillFurnaceBlock extends Block implements EntityBlock {
     static final BooleanProperty LIT = BlockStateProperties.LIT;
     static final EnumProperty<Seat> SEAT = EnumProperty.create("seat", Seat.class);
     static final EnumProperty<Lid> LID = EnumProperty.create("lid", Lid.class);
-    /** 在烧时的亮度：比营火暗，只够看出炉膛有火。 */
-    static final int LIT_LIGHT = 7;
+    /** 在烧时的亮度：比灯笼低一档，白天从炉膛口也看得出里面有火。 */
+    static final int LIT_LIGHT = 14;
     /** 出烟高度（像素，没下沉时）：盖钮出气孔、炉口。 */
     private static final double VENT_Y = 15.2;
     private static final double MOUTH_Y = 12.2;
@@ -107,10 +108,11 @@ final class PillFurnaceBlock extends Block implements EntityBlock {
         }
     }
 
-    /** 炉盖在哪：盖在炉口上、提起悬着，或斜靠在炉身某一侧。 */
+    /** 炉盖在哪：盖在炉口上、提起悬着、上方被挡时刚离炉口，或斜靠在炉身某一侧。 */
     enum Lid implements StringRepresentable {
         CLOSED("closed", null),
         AJAR("ajar", null),
+        RAISED("raised", null),
         NORTH("north", Direction.NORTH),
         EAST("east", Direction.EAST),
         SOUTH("south", Direction.SOUTH),
@@ -187,6 +189,10 @@ final class PillFurnaceBlock extends Block implements EntityBlock {
         // 只在烧时：盖着从盖钮出气孔冒烟，盖不在炉口上就从炉口冒、冒得更散；腹底偶尔窜一点火苗。
         // 粒子只在客户端，出错也不碰游戏状态。
         if (!state.getValue(LIT)) {
+            return;
+        }
+        // 二、三阶炉的炉心嵌在炉身里，从盖钮冒的烟出不去；它们从炉顶出气孔冒烟，见 PillFurnaceFireLook。
+        if (level.getBlockEntity(pos) instanceof PillFurnaceBlockEntity furnace && furnace.formed().isPresent()) {
             return;
         }
         double x = pos.getX() + 0.5;

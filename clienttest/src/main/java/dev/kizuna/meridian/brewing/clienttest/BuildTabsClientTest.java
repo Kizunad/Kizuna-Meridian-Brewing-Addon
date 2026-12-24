@@ -71,7 +71,7 @@ public final class BuildTabsClientTest implements FabricClientGameTest {
     }
 
     /** 和炉窗、药方书里点「搭法」一样先看一阶；faults 时和点到没成形的药炉一样多一面「不对的格子」。 */
-    private static Screen screen(boolean faults) {
+    static Screen screen(boolean faults) {
         Optional<FurnaceBlueprint> blueprint = Optional.empty();
         if (faults) {
             blueprint = Optional.of(FurnaceBlueprint.newBuilder()

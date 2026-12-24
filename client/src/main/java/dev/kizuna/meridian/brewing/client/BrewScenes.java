@@ -141,6 +141,11 @@ final class BrewScenes {
         return template.step(step.getItem().isEmpty() ? OTHER_FIRE : OTHER_ITEM);
     }
 
+    /** 二阶丹炉的搭法；示范没读到时为空。 */
+    static Optional<SceneScript> buildPillFurnace() {
+        return SceneLibrary.find(BrewSceneFiles.PILL_TIER_TWO).map(SceneScript::of);
+    }
+
     /** 某一阶药炉的搭法；这一阶的示范没读到时为空。 */
     static Optional<SceneScript> build(int tier) {
         return SceneLibrary.find(BrewSceneFiles.setup(tier)).map(SceneScript::of);

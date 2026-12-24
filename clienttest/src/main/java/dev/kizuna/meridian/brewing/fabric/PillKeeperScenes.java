@@ -30,7 +30,7 @@ public final class PillKeeperScenes {
 
     /** 炉心在 {@code core}，正面朝南；地面一层石头垫平。 */
     public static void build(ServerLevel level, BlockPos core) {
-        PillFurnaceForm.fixture(0, false).forEach((offset, role) -> {
+        PillFurnaceForm.fixture(PillFurnaceForm.THIRD_TIER, 0, false).forEach((offset, role) -> {
             BlockPos pos = core.offset(offset);
             var state = switch (role) {
                 case "body" -> offset.equals(BlockPos.ZERO) ? Blocks.AIR.defaultBlockState()
@@ -62,7 +62,8 @@ public final class PillKeeperScenes {
         BrewBodyHost.activity(binding, activity.build());
         PillFurnaceBlockEntity furnace = (PillFurnaceBlockEntity) level.getBlockEntity(core);
         var formed = furnace.formed().orElseThrow(() -> new AssertionError("三阶炉没认出来："
-                + PillFurnaceForm.firstProblem(level, core, net.minecraft.core.Direction.SOUTH)));
+                + PillFurnaceForm.firstProblem(PillFurnaceForm.THIRD_TIER, level, core,
+                        net.minecraft.core.Direction.SOUTH)));
         Container stores = (Container) level.getBlockEntity(formed.inputs().getFirst());
         stores.setItem(0, new ItemStack(Items.HONEY_BOTTLE));
         stores.setItem(1, new ItemStack(Items.GOLDEN_APPLE));

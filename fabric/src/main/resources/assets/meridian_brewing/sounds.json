@@ -290,6 +290,15 @@
       }
     ]
   },
+  "pill_furnace.burning": {
+    "subtitle": "subtitles.meridian_brewing.pill_furnace.burning",
+    "sounds": [
+      {
+        "name": "minecraft:block.fire.ambient",
+        "type": "event"
+      }
+    ]
+  },
   "pill_furnace.stage": {
     "subtitle": "subtitles.meridian_brewing.pill_furnace.stage",
     "sounds": [

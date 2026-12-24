@@ -16,22 +16,21 @@ import java.util.Map;
 import org.junit.Test;
 
 /**
- * 二、三阶丹炉的角色格草稿（Agent 搭好 nbt 前放在测试资源里，nbt 到了再挪进 furnace_pattern 并按模板校）。
- * 这里只校草稿自身：格式、一格不兼两职、炉心是锚点、炉心背后是炉膛空腔、盖上出气孔、上方留空、火位数、三阶有药箱丹盒和傀儡站位。
+ * 二、三阶丹炉的角色格（PillFurnaceForm 读的认炉规则）。这里只校角色格自身：格式、一格不兼两职、炉心是锚点、炉心背后是炉膛空腔、盖上出气孔、上方留空、火位数、三阶有药箱丹盒和傀儡站位。
  */
-public class PillPatternDraftsTest {
+public class PillFormRulesTest {
     private static final List<String> ROLES = List.of("body", "fires", "inputs", "outputs", "clear", "hearth", "lid",
             "vent");
 
     @Test
-    public void tierTwoDraftIsConsistent() throws IOException {
+    public void tierTwoIsHandWorked() throws IOException {
         Map<List<Integer>, String> cells = check("pill-v1-lv2", 2, 2, new int[] {5, 6, 5});
         ok(cells.values().stream().noneMatch(role -> role.equals("inputs") || role.equals("outputs")),
                 "二阶是手炼，不该有药箱丹盒");
     }
 
     @Test
-    public void tierThreeDraftHasChestsAndGolemSpot() throws IOException {
+    public void tierThreeHasChestsAndGolemSpot() throws IOException {
         Map<List<Integer>, String> cells = check("pill-v1-lv3-auto", 3, 4, new int[] {7, 7, 7});
         eq(1, count(cells, "inputs"), "三阶该有一个药箱");
         eq(1, count(cells, "outputs"), "三阶该有一个丹盒");
@@ -103,13 +102,9 @@ public class PillPatternDraftsTest {
     }
 
     private static JsonObject load(String name) throws IOException {
-        // 三阶已转正成认炉规则（PillFurnaceForm 读的主资源），二阶还是测试资源里的草稿。
-        InputStream found = PillPatternDraftsTest.class.getResourceAsStream("/pill_pattern_drafts/" + name + ".json");
-        if (found == null) {
-            found = PillPatternDraftsTest.class.getResourceAsStream("/meridian_brewing/pill_form/" + name + ".json");
-        }
-        try (InputStream input = found) {
-            notNull(input, "缺草稿 " + name);
+        try (InputStream input = PillFormRulesTest.class.getResourceAsStream(
+                "/meridian_brewing/pill_form/" + name + ".json")) {
+            notNull(input, "缺角色格 " + name);
             return JsonParser.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8)).getAsJsonObject();
         }
     }

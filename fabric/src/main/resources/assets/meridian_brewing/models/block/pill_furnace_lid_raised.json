@@ -1,0 +1,248 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "meridian_brewing:block/pill_furnace_body",
+    "body": "meridian_brewing:block/pill_furnace_body",
+    "band": "meridian_brewing:block/pill_furnace_band",
+    "lid": "meridian_brewing:block/pill_furnace_lid",
+    "leg": "meridian_brewing:block/pill_furnace_leg",
+    "vent": "meridian_brewing:block/pill_furnace_vent"
+  },
+  "elements": [
+    {
+      "__comment": "lid_x",
+      "from": [
+        4.5,
+        12.9,
+        6.5
+      ],
+      "to": [
+        11.5,
+        14.4,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lid"
+        },
+        "south": {
+          "texture": "#lid"
+        },
+        "east": {
+          "texture": "#lid"
+        },
+        "west": {
+          "texture": "#lid"
+        },
+        "up": {
+          "texture": "#lid"
+        },
+        "down": {
+          "texture": "#lid"
+        }
+      }
+    },
+    {
+      "__comment": "lid_z",
+      "from": [
+        6.5,
+        12.9,
+        4.5
+      ],
+      "to": [
+        9.5,
+        14.4,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lid"
+        },
+        "south": {
+          "texture": "#lid"
+        },
+        "east": {
+          "texture": "#lid"
+        },
+        "west": {
+          "texture": "#lid"
+        },
+        "up": {
+          "texture": "#lid"
+        },
+        "down": {
+          "texture": "#lid"
+        }
+      }
+    },
+    {
+      "__comment": "knob_n",
+      "from": [
+        7,
+        14.4,
+        6.5
+      ],
+      "to": [
+        9,
+        15.9,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lid"
+        },
+        "south": {
+          "texture": "#lid"
+        },
+        "east": {
+          "texture": "#lid"
+        },
+        "west": {
+          "texture": "#lid"
+        },
+        "up": {
+          "texture": "#lid"
+        },
+        "down": {
+          "texture": "#lid"
+        }
+      }
+    },
+    {
+      "__comment": "knob_s",
+      "from": [
+        7,
+        14.4,
+        9
+      ],
+      "to": [
+        9,
+        15.9,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lid"
+        },
+        "south": {
+          "texture": "#lid"
+        },
+        "east": {
+          "texture": "#lid"
+        },
+        "west": {
+          "texture": "#lid"
+        },
+        "up": {
+          "texture": "#lid"
+        },
+        "down": {
+          "texture": "#lid"
+        }
+      }
+    },
+    {
+      "__comment": "knob_w",
+      "from": [
+        6.5,
+        14.4,
+        7
+      ],
+      "to": [
+        7,
+        15.9,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lid"
+        },
+        "south": {
+          "texture": "#lid"
+        },
+        "east": {
+          "texture": "#lid"
+        },
+        "west": {
+          "texture": "#lid"
+        },
+        "up": {
+          "texture": "#lid"
+        },
+        "down": {
+          "texture": "#lid"
+        }
+      }
+    },
+    {
+      "__comment": "knob_e",
+      "from": [
+        9,
+        14.4,
+        7
+      ],
+      "to": [
+        9.5,
+        15.9,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lid"
+        },
+        "south": {
+          "texture": "#lid"
+        },
+        "east": {
+          "texture": "#lid"
+        },
+        "west": {
+          "texture": "#lid"
+        },
+        "up": {
+          "texture": "#lid"
+        },
+        "down": {
+          "texture": "#lid"
+        }
+      }
+    },
+    {
+      "__comment": "vent_hole",
+      "from": [
+        7,
+        14.4,
+        7
+      ],
+      "to": [
+        9,
+        14.5,
+        9
+      ],
+      "faces": {
+        "up": {
+          "texture": "#vent"
+        }
+      }
+    },
+    {
+      "__comment": "open_mouth",
+      "from": [
+        5.5,
+        12.0,
+        5.5
+      ],
+      "to": [
+        10.5,
+        12.02,
+        10.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#vent"
+        }
+      }
+    }
+  ]
+}

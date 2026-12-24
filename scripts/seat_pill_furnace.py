@@ -8,9 +8,11 @@ pill_furnace.json、pill_furnace_lit.json 整体往下挪（下沉量和 PillFur
 盖从基础模型里拆出来单做（PillFurnaceBlock.Lid）：
 - closed：盖在炉口上，和基础模型一样。
 - ajar：开炉取丹、出丹渣时左手提着盖钮把盖掀起悬着，盖整体抬高 LIFT 像素，炉口露出来。
+- raised：炉心正上方被炉肩盖住（二、三阶）时用，只抬 LOW_LIFT 像素，刚离炉口、不进上面的方块；接着就斜放到一边。
 - 斜放（north/east/south/west）：掀炉盖后盖斜靠在炉身这一侧，盖口朝外、盖钮朝炉身，底沿落在炉座上。
   模型按西侧做，其余三侧在方块状态里绕 y 转。
 盖不在炉口上时炉口画一层：没烧是黑洞（vent），在烧是火光（vent_lit，自发光）。
+炉脚直接站在炉膛地面上（ground）又在烧时，腹下铺一层发亮的炭火：二、三阶炉的营火埋在下面，从炉膛口看不见。
 
 改了基础模型、Seat 的下沉量或盖的摆法后重跑：python3 scripts/seat_pill_furnace.py
 """
@@ -33,6 +35,11 @@ LID_X = (4.5, 11.5)
 LID_CENTER = 8.0
 # 掀起悬着时抬多高（像素）。
 LIFT = 4.0
+# 上方有方块挡着时抬多高：盖连钮高到 y=15，抬这么多仍在本格里。
+LOW_LIFT = 0.9
+# 腹下的炭火：在三足中间，贴图取发亮的中间一块。
+EMBERS = ([5.5, 0.0, 5.5], [10.5, 0.6, 11.5])
+EMBERS_UV = [4, 4, 12, 12]
 # 斜放：盖口所在平面离方块西沿多远（负数伸出方块外），往炉身倾斜的角度。
 ASIDE_RIM_X = -2.0
 ASIDE_LEAN = 22.5
@@ -70,10 +77,18 @@ def part(model, elements):
     return out
 
 
-def body(model, drop):
+def embers():
+    faces = {side: {"uv": list(EMBERS_UV), "texture": "#glow"} for side in ("north", "south", "east", "west", "up")}
+    return {"__comment": "embers", "from": list(EMBERS[0]), "to": list(EMBERS[1]), "faces": faces,
+            "light_emission": 15, "shade": False}
+
+
+def body(model, lit, drop):
     elements = [shift(copy.deepcopy(e), -drop) for e in model["elements"] if not is_lid(e)]
     if drop > 0:
         elements += [bar(name, z0, z1, drop) for name, z0, z1 in BARS]
+    elif lit:
+        elements.append(embers())
     return part(model, elements)
 
 
@@ -90,8 +105,8 @@ def mouth(lit):
     return element
 
 
-def lid_ajar(model, lit, drop):
-    lifted = [shift(copy.deepcopy(e), LIFT - drop) for e in model["elements"] if is_lid(e)]
+def lid_lifted(model, lit, drop, lift):
+    lifted = [shift(copy.deepcopy(e), lift - drop) for e in model["elements"] if is_lid(e)]
     return part(model, lifted + [shift(mouth(lit), -drop)])
 
 
@@ -137,11 +152,13 @@ def main():
         for seat, drop in SEATS.items():
             when = {"lit": str(lit).lower(), "seat": seat}
             tail = suffix(lit, seat)
-            parts.append({"when": dict(when), "apply": {"model": write(f"pill_furnace_body{tail}", body(model, drop))}})
+            shell = write(f"pill_furnace_body{tail}", body(model, lit, drop))
+            parts.append({"when": dict(when), "apply": {"model": shell}})
             parts.append({"when": dict(when, lid="closed"),
                           "apply": {"model": write(f"pill_furnace_lid{tail}", lid_closed(model, drop))}})
-            parts.append({"when": dict(when, lid="ajar"),
-                          "apply": {"model": write(f"pill_furnace_lid_ajar{tail}", lid_ajar(model, lit, drop))}})
+            for lid, lift in (("ajar", LIFT), ("raised", LOW_LIFT)):
+                lifted = write(f"pill_furnace_lid_{lid}{tail}", lid_lifted(model, lit, drop, lift))
+                parts.append({"when": dict(when, lid=lid), "apply": {"model": lifted}})
             aside = write(f"pill_furnace_lid_aside{tail}", lid_aside(model, lit, drop))
             for side, turn in ASIDE_SIDES.items():
                 apply = {"model": aside}

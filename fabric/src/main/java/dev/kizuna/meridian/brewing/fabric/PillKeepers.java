@@ -33,7 +33,7 @@ final class PillKeepers {
     }
 
     static void tend(ServerLevel level, PillFurnaceBlockEntity core) {
-        var formed = core.formed().orElse(null);
+        var formed = core.keptForm().orElse(null);
         BlockPos anchor = core.getBlockPos();
         var boxes = BOXES.computeIfAbsent(level.dimension(), key -> new HashMap<>());
         if (formed == null) {

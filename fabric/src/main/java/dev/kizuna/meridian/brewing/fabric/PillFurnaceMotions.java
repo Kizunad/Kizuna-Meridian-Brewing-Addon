@@ -56,7 +56,7 @@ final class PillFurnaceMotions {
     }
 
     /** 剪辑里游戏要做的事；刻数按原速，事件刻见 PA 资源契约。 */
-    enum Cue { LID_ASIDE, LID_AJAR, LID_CLOSED, SETTLE, FIRE_PUSH }
+    enum Cue { LID_ASIDE, LID_AJAR, LID_SLIDE, LID_BACK, LID_CLOSED, SETTLE, FIRE_PUSH }
 
     record Event(int tick, Cue cue) {
     }
@@ -73,9 +73,13 @@ final class PillFurnaceMotions {
         /** 封炉：第 20 刻双掌按盖，盖合上、封炉。 */
         LID_CLOSE(PlayerAnimationAction.ALCHEMY_LID_CLOSE, false,
                 new Event(20, Cue.LID_CLOSED), new Event(20, Cue.SETTLE)),
-        /** 开炉取丹：第 10 刻左手把盖提起悬着，第 17 刻拈丹（丹进背包），第 23 刻左手把盖放回炉口（剪辑 1.16 s）。 */
+        /**
+         * 开炉取丹：第 10 刻左手把盖提起悬着，第 17 刻拈丹（丹进背包），第 23 刻左手把盖放回炉口（剪辑 1.16 s）。
+         * 炉心上方有炉肩挡着时盖提不高：刚离炉口，第 12 刻移到人的左手边，第 21 刻移回来。
+         */
         PILL_TAKE(PlayerAnimationAction.ALCHEMY_PILL_TAKE, false,
-                new Event(10, Cue.LID_AJAR), new Event(17, Cue.SETTLE), new Event(23, Cue.LID_CLOSED)),
+                new Event(10, Cue.LID_AJAR), new Event(12, Cue.LID_SLIDE), new Event(17, Cue.SETTLE),
+                new Event(21, Cue.LID_BACK), new Event(23, Cue.LID_CLOSED)),
         /** 出丹渣：第 9 刻左手提钮把盖掀起（剪辑 0.44 s），第 10 刻冒烟出渣，第 12 刻一呛松手、盖落回（剪辑 0.58 s）。 */
         FAIL(PlayerAnimationAction.ALCHEMY_FAIL, false,
                 new Event(9, Cue.LID_AJAR), new Event(10, Cue.SETTLE), new Event(12, Cue.LID_CLOSED));
@@ -105,7 +109,7 @@ final class PillFurnaceMotions {
         /** 投药那一味：结算时手上还得是它。 */
         final ItemStack held;
         final InteractionHand hand;
-        /** 掀盖放到哪一侧（人的左手边）。 */
+        /** 盖移开时放到哪一侧（人的左手边）。 */
         final Direction side;
         /** 掀完盖接着投药。 */
         final boolean thenFeed;
@@ -249,7 +253,17 @@ final class PillFurnaceMotions {
             case LID_ASIDE -> furnace.lid(PillFurnaceBlock.Lid.aside(motion.side));
             case LID_AJAR -> {
                 if (motion.lidOn) {
-                    furnace.lid(PillFurnaceBlock.Lid.AJAR);
+                    furnace.lid(furnace.roofed() ? PillFurnaceBlock.Lid.RAISED : PillFurnaceBlock.Lid.AJAR);
+                }
+            }
+            case LID_SLIDE -> {
+                if (furnace.lid() == PillFurnaceBlock.Lid.RAISED) {
+                    furnace.lid(PillFurnaceBlock.Lid.aside(motion.side));
+                }
+            }
+            case LID_BACK -> {
+                if (motion.lidOn && furnace.lid() == PillFurnaceBlock.Lid.aside(motion.side)) {
+                    furnace.lid(PillFurnaceBlock.Lid.RAISED);
                 }
             }
             case LID_CLOSED -> {
@@ -317,8 +331,8 @@ final class PillFurnaceMotions {
             return;
         }
         BUSY.remove(motion.player);
-        // 提着的盖不能悬在半空：放回炉口。
-        if (furnace.lid() == PillFurnaceBlock.Lid.AJAR) {
+        // 起播时盖着、中途提起或移开的盖：放回炉口，不能悬在半空。
+        if (motion.lidOn && (motion.step == Step.PILL_TAKE || motion.step == Step.FAIL)) {
             furnace.lid(PillFurnaceBlock.Lid.CLOSED);
         }
         if (player != null) {

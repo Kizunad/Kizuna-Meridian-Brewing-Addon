@@ -137,7 +137,7 @@ final class PillKeeperWorker {
             release(golem);
             return;
         }
-        PillFurnaceForm.Formed formed = furnace.formed().orElse(null);
+        PillFurnaceForm.Formed formed = furnace.keptForm().orElse(null);
         if (formed == null) {
             waiting = "furnace";
             return;

@@ -1,0 +1,337 @@
+{
+  "type": "minecraft:notice",
+  "title": {
+    "translate": "guide.meridian_brewing.herbs.title"
+  },
+  "body": [
+    {
+      "type": "minecraft:plain_message",
+      "contents": {
+        "translate": "guide.meridian_brewing.herbs.note"
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "meridian_brewing:herb_knife"
+      },
+      "description": {
+        "contents": {
+          "translate": "item.meridian_brewing.herb_knife",
+          "extra": [
+            {
+              "text": "  "
+            },
+            {
+              "translate": "item.meridian_brewing.herb_knife.description"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "meridian_brewing:herb_crate"
+      },
+      "description": {
+        "contents": {
+          "translate": "block.meridian_brewing.herb_crate",
+          "extra": [
+            {
+              "text": "  "
+            },
+            {
+              "translate": "item.meridian_brewing.herb_crate.description"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "meridian_brewing:withered_bush_ash"
+      },
+      "description": {
+        "contents": {
+          "translate": "item.meridian_brewing.withered_bush_ash",
+          "extra": [
+            {
+              "text": "  "
+            },
+            {
+              "translate": "item.meridian_brewing.withered_bush_ash.description"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "meridian_brewing:dry_moss"
+      },
+      "description": {
+        "contents": {
+          "translate": "item.meridian_brewing.dry_moss",
+          "extra": [
+            {
+              "text": "  "
+            },
+            {
+              "translate": "item.meridian_brewing.dry_moss.description"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "meridian_brewing:dry_poppy"
+      },
+      "description": {
+        "contents": {
+          "translate": "item.meridian_brewing.dry_poppy",
+          "extra": [
+            {
+              "text": "  "
+            },
+            {
+              "translate": "item.meridian_brewing.dry_poppy.description"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "meridian_brewing:dried_pufferfish"
+      },
+      "description": {
+        "contents": {
+          "translate": "item.meridian_brewing.dried_pufferfish",
+          "extra": [
+            {
+              "text": "  "
+            },
+            {
+              "translate": "item.meridian_brewing.dried_pufferfish.description"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "meridian_brewing:poison_potato_slice"
+      },
+      "description": {
+        "contents": {
+          "translate": "item.meridian_brewing.poison_potato_slice",
+          "extra": [
+            {
+              "text": "  "
+            },
+            {
+              "translate": "item.meridian_brewing.poison_potato_slice.description"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "meridian_brewing:berry_mash"
+      },
+      "description": {
+        "contents": {
+          "translate": "item.meridian_brewing.berry_mash",
+          "extra": [
+            {
+              "text": "  "
+            },
+            {
+              "translate": "item.meridian_brewing.berry_mash.description"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "meridian_brewing:brew_residue"
+      },
+      "description": {
+        "contents": {
+          "translate": "item.meridian_brewing.brew_residue",
+          "extra": [
+            {
+              "text": "  "
+            },
+            {
+              "translate": "item.meridian_brewing.brew_residue.description"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "meridian_brewing:copper_cauldron"
+      },
+      "description": {
+        "contents": {
+          "translate": "block.meridian_brewing.copper_cauldron",
+          "extra": [
+            {
+              "text": "  "
+            },
+            {
+              "translate": "item.meridian_brewing.copper_cauldron.description"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "meridian_brewing:witch_cauldron"
+      },
+      "description": {
+        "contents": {
+          "translate": "block.meridian_brewing.witch_cauldron",
+          "extra": [
+            {
+              "text": "  "
+            },
+            {
+              "translate": "item.meridian_brewing.witch_cauldron.description"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "meridian_brewing:iron_brazier"
+      },
+      "description": {
+        "contents": {
+          "translate": "block.meridian_brewing.iron_brazier",
+          "extra": [
+            {
+              "text": "  "
+            },
+            {
+              "translate": "item.meridian_brewing.iron_brazier.description"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "meridian_brewing:iron_stove"
+      },
+      "description": {
+        "contents": {
+          "translate": "block.meridian_brewing.iron_stove",
+          "extra": [
+            {
+              "text": "  "
+            },
+            {
+              "translate": "item.meridian_brewing.iron_stove.description"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "meridian_brewing:pill_furnace"
+      },
+      "description": {
+        "contents": {
+          "translate": "block.meridian_brewing.pill_furnace",
+          "extra": [
+            {
+              "text": "  "
+            },
+            {
+              "translate": "item.meridian_brewing.pill_furnace.description"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "meridian_brewing:pill_scroll"
+      },
+      "description": {
+        "contents": {
+          "translate": "item.meridian_brewing.pill_scroll",
+          "extra": [
+            {
+              "text": "  "
+            },
+            {
+              "translate": "item.meridian_brewing.pill_scroll.description"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "meridian_brewing:pill"
+      },
+      "description": {
+        "contents": {
+          "translate": "item.meridian_brewing.pill",
+          "extra": [
+            {
+              "text": "  "
+            },
+            {
+              "translate": "item.meridian_brewing.pill.description"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "meridian_brewing:pill_dross"
+      },
+      "description": {
+        "contents": {
+          "translate": "item.meridian_brewing.pill_dross",
+          "extra": [
+            {
+              "text": "  "
+            },
+            {
+              "translate": "item.meridian_brewing.pill_dross.description"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

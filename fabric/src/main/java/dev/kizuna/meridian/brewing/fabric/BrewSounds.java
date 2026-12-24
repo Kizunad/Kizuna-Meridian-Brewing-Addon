@@ -73,6 +73,12 @@ final class BrewSounds {
         level.playSound(null, pos, event(cue), SoundSource.BLOCKS, cue.volume(), cue.pitch());
     }
 
+    /** 只在本机放的方块声：持续的响动由客户端自己接着放，不发包。 */
+    static void nearby(Level level, BlockPos pos, Cue cue) {
+        level.playLocalSound(pos, event(cue), SoundSource.BLOCKS, cue.volume(), cue.pitch(),
+                false /* distanceDelay */);
+    }
+
     /** 舀出成药时按品质升调。 */
     static void quality(Level level, BlockPos pos, BrewQuality quality) {
         float pitch = switch (quality) {

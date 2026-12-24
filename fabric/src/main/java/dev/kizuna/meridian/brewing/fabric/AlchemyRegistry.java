@@ -18,8 +18,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 /**
  * 炼丹的方块、方块实体、物品和数据组件，由 {@code AlchemyFabric.init} 调一次。
  *
- * <p>丹炉炉心是代码放的锚点：一阶就是炉心坐在一座火上；二、三阶的炉体由 Agent 搭，图样落地后按 {@link
- * FurnacePatterns#pills()} 认阶。</p>
+ * <p>丹炉炉心是代码放的锚点：一阶就是炉心坐在一座火上；二、三阶的炉体按 {@link
+ * PillFurnaceForm} 的角色格认，二阶的样子在 {@code structure/pill-v1-lv2.nbt}。</p>
  */
 public final class AlchemyRegistry {
     private static final float FURNACE_STRENGTH = 3.0F;

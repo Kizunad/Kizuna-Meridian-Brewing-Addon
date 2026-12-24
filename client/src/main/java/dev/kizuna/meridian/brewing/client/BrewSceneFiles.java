@@ -14,6 +14,8 @@ final class BrewSceneFiles {
     static final int TIERS = 3;
     static final Identifier FURNACE_STEPS = id("brew/furnace");
     static final Identifier CAULDRON_STEPS = id("brew/cauldron");
+    /** 二阶丹炉的搭法；一阶丹炉只是炉心坐在火上，三阶还没有搭好的样子，都没有示范。 */
+    static final Identifier PILL_TIER_TWO = id("setup/pill_tier2");
 
     private BrewSceneFiles() {
         // 只有静态入口。
@@ -28,6 +30,7 @@ final class BrewSceneFiles {
         for (int tier = 1; tier <= TIERS; tier++) {
             ids.add(setup(tier));
         }
+        ids.add(PILL_TIER_TWO);
         return ids;
     }
 

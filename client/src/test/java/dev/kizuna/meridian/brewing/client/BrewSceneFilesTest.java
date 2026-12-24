@@ -38,35 +38,40 @@ public class BrewSceneFilesTest {
     @Test
     public void furnaceSetupStepsAreCaptionedInBothLanguages() throws IOException {
         for (int tier = 1; tier <= BrewSceneFiles.TIERS; tier++) {
-            SceneDocument document = scene(BrewSceneFiles.setup(tier));
-            List<String> keys = new ArrayList<>(List.of(document.title()));
-            int built = 0;
-            for (SceneDocument.Step step : document.steps()) {
-                assertFalse(tier + " 阶有一步没有说明键", step.text().isEmpty());
-                keys.add(step.text());
-                if (!step.detail().isEmpty()) {
-                    keys.add(step.detail());
-                }
-                for (SceneDocument.Action action : step.actions()) {
-                    if (action instanceof SceneDocument.Highlight mark && !mark.label().isEmpty()) {
-                        keys.add(mark.label());
-                    }
-                    if (action instanceof SceneDocument.Build) {
-                        built++;
-                    }
-                }
-            }
-            assertTrue(tier + " 阶一层方块都没搭", built > 0);
-            for (String lang : LANGS) {
-                JsonObject words = JsonParser.parseString(
-                        read("assets/meridian_brewing/lang/" + lang + ".json")).getAsJsonObject();
-                for (String key : keys) {
-                    assertTrue(lang + " 缺 " + key, words.has(key));
-                }
-            }
-            assertEquals("meridian_brewing:cauldron-v2-lv" + tier + (tier == 3 ? "-auto" : ""),
-                    document.structures().getFirst().template());
+            captioned(tier + " 阶药炉", scene(BrewSceneFiles.setup(tier)),
+                    "meridian_brewing:cauldron-v2-lv" + tier + (tier == 3 ? "-auto" : ""));
         }
+        captioned("二阶丹炉", scene(BrewSceneFiles.PILL_TIER_TWO), "meridian_brewing:pill-v1-lv2");
+    }
+
+    /** 一段搭法：每步有说明键、真的在搭方块、两种语言都有字、用的是对应那座炉的结构模板。 */
+    private static void captioned(String name, SceneDocument document, String template) throws IOException {
+        List<String> keys = new ArrayList<>(List.of(document.title()));
+        int built = 0;
+        for (SceneDocument.Step step : document.steps()) {
+            assertFalse(name + "有一步没有说明键", step.text().isEmpty());
+            keys.add(step.text());
+            if (!step.detail().isEmpty()) {
+                keys.add(step.detail());
+            }
+            for (SceneDocument.Action action : step.actions()) {
+                if (action instanceof SceneDocument.Highlight mark && !mark.label().isEmpty()) {
+                    keys.add(mark.label());
+                }
+                if (action instanceof SceneDocument.Build) {
+                    built++;
+                }
+            }
+        }
+        assertTrue(name + "一层方块都没搭", built > 0);
+        for (String lang : LANGS) {
+            JsonObject words = JsonParser.parseString(
+                    read("assets/meridian_brewing/lang/" + lang + ".json")).getAsJsonObject();
+            for (String key : keys) {
+                assertTrue(lang + " 缺 " + key, words.has(key));
+            }
+        }
+        assertEquals(template, document.structures().getFirst().template());
     }
 
     private static SceneDocument scene(Identifier id) throws IOException {

@@ -3,6 +3,7 @@ package dev.kizuna.meridian.brewing.fabric;
 import dev.kizuna.meridian.brewing.fabric.alchemy.PillRecipes;
 import dev.kizuna.meridian.brewing.server.BrewActionResult;
 import dev.kizuna.meridian.brewing.server.BrewText;
+import dev.kizuna.meridian.brewing.server.FireKind;
 import dev.kizuna.meridian.brewing.server.HeatSourceKind;
 import dev.kizuna.meridian.brewing.server.IngredientBatch;
 import dev.kizuna.meridian.brewing.server.PreparationKind;
@@ -77,7 +78,7 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
     private int batchNumber;
     private int temperingSecond;
     private long ticks;
-    /** 每秒复核一次的三阶炉形；不是三阶（一阶炉心坐火上）时为 null。不存档，读档后第一秒重认。 */
+    /** 每秒复核一次的二、三阶炉形；一阶（炉心坐火上）时为 null。不存档，读档后第一秒重认；客户端只在炉子烧着时认。 */
     private PillFurnaceForm.Formed formed;
     /** 守这座三阶炉的铜傀儡。 */
     private UUID keeper;
@@ -267,7 +268,7 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
             return new IgniteChoice(null, message("ignite.missing_primary"));
         }
         PillRecipe recipe = match.orElseThrow();
-        HeatSourceKind heat = heatSource();
+        HeatSourceKind heat = heatSource(recipe.fire());
         if (heat.fireKind() != recipe.fire()) {
             return new IgniteChoice(null, message("ignite.wrong_fire"));
         }
@@ -346,6 +347,7 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
 
     private void tick(Level current) {
         if (current.isClientSide()) {
+            clientTick(current);
             return;
         }
         ticks++;
@@ -374,10 +376,27 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
         setChanged();
     }
 
+    /** 客户端：二、三阶炉烧着时每秒认一次炉，从出气孔冒烟、炉膛里窜火苗、低声响着；停火就都停。 */
+    private void clientTick(Level current) {
+        if (!lit()) {
+            formed = null;
+            ticks = 0;
+            return;
+        }
+        if (ticks % TICKS_PER_SECOND == 0) {
+            formed = PillFurnaceForm.match(current, worldPosition).orElse(null);
+        }
+        if (formed != null) {
+            PillFurnaceFireLook.tick(current, worldPosition, formed, ticks);
+        }
+        ticks++;
+    }
+
     /** 方块状态上的「在烧」：一炉正在炼（起火后到出丹前）且底下有火。只影响模型、光和粒子。 */
     private void updateLit() {
         boolean lit = furnace != null && furnace.state() != PillFurnace.State.OPEN
-                && furnace.state() != PillFurnace.State.READY && heatSource() != HeatSourceKind.NONE;
+                && furnace.state() != PillFurnace.State.READY
+                && heatSource(furnace.recipe().fire()) != HeatSourceKind.NONE;
         BlockState state = getBlockState();
         if (state.hasProperty(PillFurnaceBlock.LIT) && state.getValue(PillFurnaceBlock.LIT) != lit) {
             level.setBlock(worldPosition, state.setValue(PillFurnaceBlock.LIT, lit), Block.UPDATE_ALL);
@@ -401,12 +420,13 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
     }
 
     private double targetTemperature() {
-        HeatSourceKind heat = heatSource();
+        HeatSourceKind heat = heatSource(furnace.recipe().fire());
         if (heat.fireKind() != furnace.recipe().fire()) {
             return HeatSourceKind.NONE.equilibriumTemperature();
         }
         if (formed != null) {
-            // 三阶炉四口火由炉膛自己调（和三阶药炉一样）：每段把炉温往这一段火候带正中引；封炉前后都按温养带。
+            // 二、三阶炉的火由炉膛自己调（和三阶药炉一样）：每段把炉温往这一段火候带正中引；封炉前后都按温养带。
+            // 二阶省了人看火，投药、封炉、温养付真元、开炉仍要人来；三阶这些也交给傀儡。
             var stage = switch (furnace.state()) {
                 case OPEN, GENTLE_FIRE -> PillStage.GENTLE_FIRE;
                 case STRONG_FIRE -> PillStage.STRONG_FIRE;
@@ -418,9 +438,14 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
         return heat.equilibriumTemperature();
     }
 
-    /** 认出来的三阶炉形（每秒复核）。 */
+    /** 认出来的二、三阶炉形（每秒复核）。 */
     Optional<PillFurnaceForm.Formed> formed() {
         return Optional.ofNullable(formed);
+    }
+
+    /** 由铜傀儡守的炉形（三阶）；一、二阶人手炼，招工和守炉都当没有这座炉。 */
+    Optional<PillFurnaceForm.Formed> keptForm() {
+        return formed().filter(PillFurnaceForm.Formed::keptByGolem);
     }
 
     UUID keeper() {
@@ -453,6 +478,12 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
         }
     }
 
+    /** 炉心正上方有方块、炉子又没往下沉（二、三阶的炉肩）：盖提高了会没进那个方块里。 */
+    boolean roofed() {
+        BlockPos above = worldPosition.above();
+        return seatDrop() == 0 && !level.getBlockState(above).getShape(level, above).isEmpty();
+    }
+
     /** 炉子坐在火源上往下沉了几格。 */
     double seatDrop() {
         BlockState state = getBlockState();
@@ -470,9 +501,10 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
         }
     }
 
-    private HeatSourceKind heatSource() {
+    /** 炉下的火；{@code wanted} 是丹方要的那种，只有二阶炉阴阳两口火都有时才用它挑。 */
+    private HeatSourceKind heatSource(FireKind wanted) {
         if (formed != null) {
-            return formed.heat(level);
+            return formed.heat(level, wanted);
         }
         // 和单口釜一样只从正下方取热：营火、铁火盆、铁灶。
         BlockPos firePos = worldPosition.below();
@@ -490,9 +522,8 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
     }
 
     private int tier() {
-        // 一阶是炉心坐在火上，不要炉体；三阶按角色格 pill-v1-lv3-auto 认（PillFurnaceForm，只认功能格）；
-        // 二阶的角色格还是草稿，等 Agent 搭好再接。
-        return formed != null ? PillFurnaceForm.TIER : FIRST_TIER;
+        // 一阶是炉心坐在火上，不要炉体；二、三阶按各自的角色格认（PillFurnaceForm，只认功能格）。
+        return formed != null ? formed.tier() : FIRST_TIER;
     }
 
     private List<PillRecipe> candidates(SortedSet<String> known) {
