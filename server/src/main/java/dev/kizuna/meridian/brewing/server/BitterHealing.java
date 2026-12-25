@@ -96,7 +96,11 @@ public final class BitterHealing {
                 continue;
             }
             var target = HealthTarget.newBuilder().setPartId(entry.getKey()).build();
-            healing.addDoses(healing(target, entry.getValue()));
+            double hp = body.getPartStatesList().stream().filter(part -> part.getId().equals(entry.getKey()))
+                    .findFirst().orElseThrow().getHp();
+            if (hp + entry.getValue() > hp) {
+                healing.addDoses(healing(target, entry.getValue()));
+            }
             addInternal(body, entry.getKey(), entry.getValue(), healing);
         }
         return healing.build();
@@ -110,9 +114,10 @@ public final class BitterHealing {
                 if (!tissue.getPartId().equals(partId) || !tissue.getKind().equals(kind)) {
                     continue;
                 }
-                double missing = tissue.getMaxHp() - tissueHp(body, tissue.getId());
-                double amount = Math.min(remaining, missing);
-                if (amount > 0) {
+                double hp = tissueHp(body, tissue.getId());
+                double amount = Math.min(remaining, tissue.getMaxHp() - hp);
+                // 预算逐层相减会剩下浮点零头；加不动血量的剂量框架按精度丢失拒绝整笔治疗，这里不发。
+                if (hp + amount > hp) {
                     var target = HealthTarget.newBuilder().setTissueId(tissue.getId()).build();
                     healing.addDoses(healing(target, amount));
                     remaining -= amount;
