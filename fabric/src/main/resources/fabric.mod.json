@@ -43,6 +43,7 @@
     "kizuna_players_animation": "*",
     "meridian_qinggong": "*",
     "kizuna_players_animation_mobs": "*",
-    "backpack_storage_3d": "*"
+    "backpack_storage_3d": "*",
+    "meridian_sounds": "*"
   }
 }
