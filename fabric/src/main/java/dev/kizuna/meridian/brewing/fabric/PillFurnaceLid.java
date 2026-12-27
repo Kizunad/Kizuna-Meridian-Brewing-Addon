@@ -9,6 +9,7 @@ import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -16,9 +17,12 @@ import net.minecraft.util.Mth;
 
 /**
  * 整座放下的丹炉，炉盖怎么动：读 {@code pill_model/} 里各阶的 {@code -lid.json}，每刻一个姿势，刻数和 PA 的炼丹剪辑一致。
- * 盖在人头顶上，由真炁催着自己升起移开，不用手提。
+ * 二、三阶的盖在人头顶上，由真炁催着自己升起移开，不用手提；一阶小泥炉的盖跟着人的手走，搁在炉边的泥托上。
  */
 final class PillFurnaceLid {
+    /** 上方压着方块时小泥炉的盖只能离开炉口这么高（像素），再高就进那个方块了。 */
+    private static final float LOW_LIFT = 0.8F;
+    static final PillFurnaceLid FIRST_TIER = load("pill-v3-lv1-lid", 0);
     static final PillFurnaceLid SECOND_TIER = load("pill-v2-lv2-lid", 0.6F);
     static final PillFurnaceLid THIRD_TIER = load("pill-v2-lv3-lid", 0.8F);
     /** 移开的盖悬在半空，这么多刻上下浮一个来回。 */
@@ -63,6 +67,7 @@ final class PillFurnaceLid {
     private final float drift;
     private final Map<Clip, List<Pose>> clips;
     private final Pose raised;
+    private final Pose low;
     private final Pose aside;
 
     private PillFurnaceLid(float pivot, float drift, Map<Clip, List<Pose>> clips) {
@@ -71,12 +76,21 @@ final class PillFurnaceLid {
         // 移开的姿势是掀盖的末姿，提起的姿势是封炉放下前的那一刻，和剪辑接得上。
         this.clips = clips;
         aside = clips.get(Clip.OPEN).getLast();
-        raised = clips.get(Clip.OPEN).stream().filter(pose -> pose.z() == 0).reduce((first, second) -> second)
+        Pose lifted = clips.get(Clip.OPEN).stream().filter(pose -> pose.z() == 0).reduce((first, second) -> second)
                 .orElseThrow();
+        // 小泥炉的盖一离炉口就往手边走，没有先直着提起的一步：提着的姿势取开炉取丹时提到最高的那一刻。
+        boolean straight = lifted.equals(Pose.SHUT);
+        raised = straight ? clips.get(Clip.TAKE).stream().max(Comparator.comparingDouble(Pose::y)).orElseThrow()
+                : lifted;
+        low = straight ? Pose.hop(LOW_LIFT) : raised;
     }
 
     static PillFurnaceLid of(int tier) {
-        return tier == PillFurnaceForm.THIRD_TIER ? THIRD_TIER : SECOND_TIER;
+        return switch (tier) {
+            case PillFurnaceForm.FIRST_TIER -> FIRST_TIER;
+            case PillFurnaceForm.THIRD_TIER -> THIRD_TIER;
+            default -> SECOND_TIER;
+        };
     }
 
     /** 盖绕这么高的一点转（像素，在炉子正中）。 */
@@ -117,7 +131,8 @@ final class PillFurnaceLid {
     Pose resting(PillFurnaceBlock.Lid lid, double since) {
         return switch (lid) {
             case CLOSED -> Pose.SHUT;
-            case AJAR, RAISED -> raised;
+            case AJAR -> raised;
+            case RAISED -> low;
             default -> aside.lifted((float) (drift * Math.sin(since / FLOAT_TICKS * 2 * Math.PI)));
         };
     }

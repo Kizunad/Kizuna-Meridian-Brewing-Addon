@@ -26,6 +26,11 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -66,6 +71,32 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
     private static final int FIRST_TIER = 1;
     /** 盖停下的方块事件号；其余事件号是动作序号加一。 */
     private static final int LID_STOP = 0;
+    /** 盖往哪一侧，记在动作编号的第四位往上。 */
+    private static final int LID_SIDE_SHIFT = 3;
+    /** 火盆、铁灶从这一档起，小泥炉火口里画旺火。 */
+    private static final int BIG_FIRE_LEVEL = 3;
+    private static final String MOUTH_FIRE = "mouth_fire";
+
+    /** 小泥炉火口里的火：没有，或阳火、阴火各有大小两档。 */
+    enum MouthFire {
+        NONE, SUN_SMALL, SUN_BIG, SOUL_SMALL, SOUL_BIG;
+
+        static MouthFire of(boolean soul, boolean big) {
+            if (soul) {
+                return big ? SOUL_BIG : SOUL_SMALL;
+            }
+            return big ? SUN_BIG : SUN_SMALL;
+        }
+
+        boolean soul() {
+            return this == SOUL_SMALL || this == SOUL_BIG;
+        }
+
+        boolean big() {
+            return this == SUN_BIG || this == SOUL_BIG;
+        }
+    }
+
     /** 方块事件只带一个字节，速度按二百分之一格传。 */
     private static final float LID_RATE_STEPS = 200;
     /** 站到炉门这一侧：人在主格前面至少这么远（格）。 */
@@ -95,6 +126,8 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
     /** 客户端：整座放下的炉，盖正在放哪一段、从哪一刻起、多快；没在放就是 null。 */
     private PillFurnaceLid.Clip lidClip;
     private long lidStart;
+    private Direction lidSide = Direction.EAST;
+    private MouthFire mouthFire = MouthFire.NONE;
     private float lidRate;
     /** 这一炉是谁起的火（进武火时给他播武火诀）；不存档。 */
     private UUID igniter;
@@ -344,7 +377,7 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
             sink.accept(List.of(new ItemStack(AlchemyRegistry.PILL_DROSS)));
             BrewSounds.atBlock(level, worldPosition, DROSS);
         } else {
-            sink.accept(List.of(PillItem.create(furnace.recipe().id(), outcome.quality().orElseThrow(),
+            sink.accept(List.of(PillItem.create(furnace.recipe().pill(), outcome.quality().orElseThrow(),
                     outcome.count())));
             BrewSounds.atBlock(level, worldPosition, PILLS);
         }
@@ -374,6 +407,7 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
             resumePending(((ServerLevel) current).getServer());
         }
         PillFurnaceMotions.tick(this, (ServerLevel) current);
+        watchMouthFire();
         if (ticks % TICKS_PER_SECOND != 0) {
             return;
         }
@@ -384,6 +418,7 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
             return;
         }
         formed = look(current);
+        house(formed != null);
         PillKeepers.tend((ServerLevel) current, this);
         updateLit();
         if (furnace == null) {
@@ -449,6 +484,66 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
         return getBlockState().getValue(PillFurnaceBlock.LIT);
     }
 
+    /** 炉心嵌没嵌在用方块搭的炉里，换样子用；整座放下的炉没有这一项。 */
+    private void house(boolean housed) {
+        BlockState state = getBlockState();
+        if (state.hasProperty(PillFurnaceBlock.HOUSED) && state.getValue(PillFurnaceBlock.HOUSED) != housed) {
+            level.setBlock(worldPosition, state.setValue(PillFurnaceBlock.HOUSED, housed), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /** 单独放着的一阶炉，样子是小泥炉。 */
+    boolean clay() {
+        BlockState state = getBlockState();
+        return state.hasProperty(PillFurnaceBlock.HOUSED) && !state.getValue(PillFurnaceBlock.HOUSED);
+    }
+
+    /** 小泥炉火口里现在的火，和炼不炼丹无关；客户端由 {@link #getUpdateTag} 告诉。 */
+    MouthFire mouthFire() {
+        return mouthFire;
+    }
+
+    /** 服务端每刻看一眼底下的火，变了就告诉客户端：火盆、铁灶几档只有服务端知道。 */
+    private void watchMouthFire() {
+        MouthFire now = MouthFire.NONE;
+        HeatSourceKind heat = clay() ? heatSource(FireKind.SUN_FIRE) : HeatSourceKind.NONE;
+        if (heat != HeatSourceKind.NONE) {
+            // 营火没有档位，算旺火；火盆、铁灶加到第三档起算旺火。
+            boolean big = !(level.getBlockEntity(worldPosition.below()) instanceof BrewFireBlockEntity fire)
+                    || fire.fire().level() >= BIG_FIRE_LEVEL;
+            now = MouthFire.of(heat.fireKind() == FireKind.SOUL_FIRE, big);
+        }
+        if (now != mouthFire) {
+            mouthFire = now;
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        // 只给火口的火；炉里炼着什么不发给客户端。
+        CompoundTag tag = new CompoundTag();
+        tag.putInt(MOUTH_FIRE, mouthFire.ordinal());
+        return tag;
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    /**
+     * 这个人掀盖，盖搁到哪一侧：他的左手边。小泥炉只有火口左右两边有泥托，左手边不是泥托时搁到炉子另一头那只，
+     * 不搁在他和炉子中间。
+     */
+    Direction lidSide(ServerPlayer player) {
+        Direction left = player.getDirection().getCounterClockWise();
+        if (!clay() || left.getAxis() != getBlockState().getValue(PillFurnaceBlock.FACING).getAxis()) {
+            return left;
+        }
+        return player.getDirection();
+    }
+
     private double payTempering(ServerLevel server) {
         // 每秒要付的先向环境取，差额从封炉人身上扣；封炉人不在线就只有环境那一份。
         double owed = furnace.temperingQiFor(1.0);
@@ -503,22 +598,30 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
     }
 
     /** 服务端：告诉看得见的客户端，盖开始放 {@code clip} 这一段；给 null 就停下，照方块状态摆。别的炉没有这个。 */
-    void playLid(PillFurnaceLid.Clip clip, float rate) {
-        if (level == null || level.isClientSide() || model().isEmpty()) {
+    void playLid(PillFurnaceLid.Clip clip, float rate, Direction side) {
+        if (level == null || level.isClientSide() || !movesLid() || clay() && roofed()) {
+            // 小泥炉顶上压着方块时盖提不高，不放动作，只按方块状态换位置。
             return;
         }
-        int event = clip == null ? LID_STOP : clip.ordinal() + 1;
+        int event = (clip == null ? LID_STOP : clip.ordinal() + 1) + (side.get2DDataValue() << LID_SIDE_SHIFT);
         level.blockEvent(worldPosition, getBlockState().getBlock(), event, Math.round(rate * LID_RATE_STEPS));
+    }
+
+    /** 盖由渲染器画、会照剪辑动的炉：整座放下的二、三阶炉和小泥炉。 */
+    private boolean movesLid() {
+        return model().isPresent() || clay();
     }
 
     @Override
     public boolean triggerEvent(int event, int value) {
-        // 服务端答应了，这条才会发给客户端。
-        if (event < LID_STOP || event > PillFurnaceLid.Clip.values().length || model().isEmpty()) {
+        // 服务端答应了，这条才会发给客户端。低三位是哪一段，往上两位是盖往哪一侧。
+        int clip = event & (1 << LID_SIDE_SHIFT) - 1;
+        if (event < LID_STOP || clip > PillFurnaceLid.Clip.values().length || !movesLid()) {
             return super.triggerEvent(event, value);
         }
         if (level != null && level.isClientSide()) {
-            lidClip = event == LID_STOP ? null : PillFurnaceLid.Clip.values()[event - 1];
+            lidClip = clip == LID_STOP ? null : PillFurnaceLid.Clip.values()[clip - 1];
+            lidSide = Direction.from2DDataValue(event >> LID_SIDE_SHIFT);
             lidStart = level.getGameTime();
             lidRate = Math.max(1, value) / LID_RATE_STEPS;
         }
@@ -535,6 +638,14 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
         // 刚放完一段就从那一刻起浮，接着末姿不会跳一下。
         double since = lidClip == null ? now : now - lidStart - motions.until(lidClip) / lidRate;
         return motions.resting(lid(), since);
+    }
+
+    /** 盖往哪一侧搁：正放着一段就按那一段，不然照方块状态；盖在炉口上时没有。 */
+    Optional<Direction> lidSide(double now) {
+        double elapsed = (now - lidStart) * lidRate;
+        boolean moving = lidClip != null && elapsed >= 0
+                && elapsed <= PillFurnaceLid.of(PillFurnaceForm.FIRST_TIER).until(lidClip);
+        return moving ? Optional.of(lidSide) : lid().side();
     }
 
     UUID igniter() {
@@ -779,6 +890,7 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
         sealer = input.read("sealer", UUIDUtil.CODEC).orElse(null);
         batchNumber = input.getIntOr("batch_number", 0);
         temperingSecond = input.getIntOr("tempering_second", 0);
+        mouthFire = MouthFire.values()[Math.clamp(input.getIntOr(MOUTH_FIRE, 0), 0, MouthFire.values().length - 1)];
         keeper = input.read("keeper", UUIDUtil.CODEC).orElse(null);
     }
 

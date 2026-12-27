@@ -59,6 +59,7 @@ final class BrewingEffects {
             Identifier id = Identifier.fromNamespaceAndPath(BrewingFabric.MOD_ID, kind.elementPath() + "_toxin");
             TOXINS.put(kind, Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, id, new BrewToxinEffect(kind)));
         }
+        PillBoons.register();
     }
 
     private static Holder.Reference<MobEffect> register(String path, MobEffectCategory category,

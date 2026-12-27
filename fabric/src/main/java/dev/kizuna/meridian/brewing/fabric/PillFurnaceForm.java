@@ -31,6 +31,7 @@ import net.minecraft.world.phys.Vec3;
  * <p>二阶是人手炼：没有药箱丹盒，不招铜傀儡；两口火可以一口营火、一口魂火，丹方要哪种火就用哪一口。</p>
  */
 final class PillFurnaceForm {
+    static final int FIRST_TIER = 1;
     static final int SECOND_TIER = 2;
     static final int THIRD_TIER = 3;
     private static final Rule LV2 = Rule.load("pill-v1-lv2");

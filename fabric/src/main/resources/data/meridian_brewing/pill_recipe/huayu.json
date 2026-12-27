@@ -1,0 +1,79 @@
+{
+  "fire": "sun_fire",
+  "stages": {
+    "gentle_fire": {
+      "heat": [
+        60,
+        75
+      ],
+      "seconds": 40
+    },
+    "strong_fire": {
+      "heat": [
+        80,
+        90
+      ],
+      "seconds": 60
+    },
+    "tempering": {
+      "heat": [
+        70,
+        80
+      ],
+      "seconds": 100
+    }
+  },
+  "primaries": [
+    "minecraft:beetroot",
+    "minecraft:crimson_fungus"
+  ],
+  "accessory": {
+    "item": "meridian_brewing:berry_mash",
+    "window": [
+      12,
+      22
+    ]
+  },
+  "catalyst": {
+    "item": "minecraft:weeping_vines",
+    "window": [
+      36,
+      46
+    ]
+  },
+  "qi": {
+    "source": "any",
+    "min_ambient_concentration": 0,
+    "min_self_density": 0,
+    "min_furnace_tier": 1,
+    "attributes": []
+  },
+  "tempering_qi_per_second": 0.4,
+  "growth": [],
+  "effects": [
+    {
+      "type": "tissue_healing",
+      "tissue_kinds": [
+        "human:muscle",
+        "human:skin"
+      ],
+      "max_hp_ratio": 0.1,
+      "seconds": 60
+    }
+  ],
+  "toxin": {
+    "element": "meridian:wood",
+    "levels": 1
+  },
+  "yield": {
+    "poor": 1,
+    "common": 2,
+    "fine": 3,
+    "superior": 4
+  },
+  "sources": [
+    "witch_hut",
+    "jungle_temple",
+    "desert_pyramid"
+  ]
+}

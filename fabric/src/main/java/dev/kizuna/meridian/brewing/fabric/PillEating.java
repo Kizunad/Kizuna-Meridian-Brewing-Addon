@@ -17,8 +17,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 服一颗丹：按丹方给永久成长（记进 Human 的成长账，来源记丹），再挂上丹方那一行的丹毒，丹毒和丹露共用。
- * 服之前这一行已有丹毒，这一颗的成长按丹露同一条再服折数打折；丹毒到顶，这一颗白吃。
+ * 服一颗丹：按丹方给永久成长（记进 Human 的成长账，来源记丹）和药效（{@link PillBoons}），
+ * 再挂上丹方那一行的丹毒，丹毒和丹露共用。服之前这一行已有丹毒，这一颗的成长和药效按丹露同一条再服折数打折；丹毒到顶，这一颗白吃。
  * 部位血量这类要同步上限的成长不在这里交：Human 每分钟自己结算一次成长账并同步部位上限。
  */
 final class PillEating {
@@ -28,7 +28,7 @@ final class PillEating {
     private PillEating() {
     }
 
-    /** 吃下去了返回 true（丹要扣掉）；丹方不认得或身体暂停时不吃，返回 false，丹留在手里。 */
+    /** 吃下去了返回 true（丹要扣掉）；丹方不认得、身体暂停或眼下吃不得时不吃，返回 false，丹留在手里。 */
     static boolean eat(ServerPlayer player, ItemStack stack) {
         Optional<PillRecipe> found = PillItem.recipeId(stack)
                 .flatMap(id -> PillRecipes.find(player.level().getServer(), id));
@@ -42,10 +42,16 @@ final class PillEating {
             return false;
         }
         PillRecipe recipe = found.get();
+        Optional<String> refusal = PillBoons.refusal(player, recipe);
+        if (refusal.isPresent()) {
+            say(player, refusal.get());
+            return false;
+        }
         BrewBodyHost.Binding binding = observed.found().get();
         BrewElixirSettings settings = BrewElixirs.settings();
         Holder<MobEffect> toxin = BrewingEffects.status(toxinKind(recipe));
-        int before = BrewElixirs.level(player, toxin);
+        // 不留丹毒的丹（清浊丹）不看也不加丹毒。
+        int before = recipe.toxinLevels() == 0 ? 0 : BrewElixirs.level(player, toxin);
         double factor = settings.toxinFactor(before);
 
         var activity = BodyActivity.newBuilder();
@@ -55,17 +61,24 @@ final class PillEating {
         if (activity.getProgressCount() > 0) {
             BrewBodyHost.activity(binding, activity.build());
         }
+        PillBoons.take(player, recipe, factor);
+        if (recipe.toxinLevels() > 0) {
+            leaveToxin(player, toxin, before, recipe.toxinLevels());
+        }
+        say(player, outcome(before, factor, total > 0 || !recipe.effects().isEmpty()));
+        return true;
+    }
 
+    private static void leaveToxin(ServerPlayer player, Holder<MobEffect> toxin, int before, int levels) {
+        BrewElixirSettings settings = BrewElixirs.settings();
         int after = before;
-        for (int level = 0; level < recipe.toxinLevels(); level++) {
+        for (int level = 0; level < levels; level++) {
             after = settings.nextToxinLevel(after);
         }
         int ticks = (int) Math.round(settings.toxinSeconds() * TICKS_PER_SECOND);
         player.removeEffect(toxin);
         player.addEffect(new MobEffectInstance(toxin, ticks, after - 1, false /* ambient */,
                 false /* showParticles */, true /* showIcon */));
-        say(player, outcome(before, factor, total));
-        return true;
     }
 
     /** 丹方的丹毒写的是五行里的一行，对上那一行丹露的丹毒。 */
@@ -78,12 +91,12 @@ final class PillEating {
         throw new IllegalStateException("丹方的丹毒对不上任何一行：" + recipe.toxinElement());
     }
 
-    private static String outcome(int before, double factor, double total) {
+    private static String outcome(int before, double factor, boolean gained) {
         // 动作栏说一句：丹毒到顶白吃、这张丹方已经吃到头、打了折、足量。
         if (factor <= 0) {
             return "spent";
         }
-        if (total <= 0) {
+        if (!gained) {
             return "capped";
         }
         return before > 0 ? "dulled" : "taken";

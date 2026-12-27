@@ -15,16 +15,18 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * 整座放下的二、三阶丹炉：炉身和盖照环境光画；台上的灯和火自己发亮，按全亮画。
- * 只要有一口火燃着，炉门、鼎腹雷纹、盖孔就透出那种火的光（阳火暖色、阴火青色），冷炉不亮，远处也看得出点没点。
- * 一座炉分成几份模型，共用主格底面中心作原点，正面朝北；每口火各画各的，文火矮而稳、武火高而跳，三阶鼎大，火苗另有一套大的；
+ * 一阶小泥炉和整座放下的二、三阶丹炉：炉身和盖照环境光画；台上的灯和火自己发亮，按全亮画。
+ * 只要有一口火燃着，炉门、鼎腹雷纹、盖孔就透出那种火的光（阳火暖色、阴火青色），冷炉不亮，远处也看得出点没点；小泥炉没有雷纹那一圈。
+ * 一座炉分成几份模型，共用主格底面中心作原点，正面朝北；每口火各画各的，文火矮而稳、武火高而跳，三阶各有一套火苗；
  * 盖按 {@link PillFurnaceLook} 给的姿势动。
  */
 final class PillFurnaceRenderer implements BlockEntityRenderer<PillFurnaceBlockEntity, PillFurnaceRenderer.State> {
     private static final String PREFIX = "pill_furnace_lv";
     private static final String FLAME = "pill_furnace_flame_";
+    private static final String CLAY = PREFIX + 1;
     private static final int GREAT_TIER = 3;
-    private static final String GREAT_FLAME = PREFIX + GREAT_TIER + "_flame_";
+    /** 三阶各自的火苗。 */
+    private static final List<String> FLAMES = List.of(CLAY + "_", FLAME, PREFIX + GREAT_TIER + "_flame_");
     private static final List<String> KINDS = List.of("yang", "yin");
     private static final int FLAME_FRAMES = 4;
     /** 旺火三刻换一帧，小火慢一半。 */
@@ -51,7 +53,14 @@ final class PillFurnaceRenderer implements BlockEntityRenderer<PillFurnaceBlockE
                 }
             }
         }
-        for (String flame : List.of(FLAME, GREAT_FLAME)) {
+        for (String part : List.of("_body", "_rack", "_lid")) {
+            models.add(CLAY + part);
+        }
+        for (String kind : KINDS) {
+            models.add(CLAY + "_hearth_" + kind);
+            models.add(CLAY + "_lidglow_" + kind);
+        }
+        for (String flame : FLAMES) {
             for (String kind : KINDS) {
                 for (int frame = 0; frame < FLAME_FRAMES; frame++) {
                     models.add(flame + kind + "_small" + frame);
@@ -82,14 +91,20 @@ final class PillFurnaceRenderer implements BlockEntityRenderer<PillFurnaceBlockE
     public void submit(State state, PoseStack matrices, SubmitNodeCollector collector, CameraRenderState camera) {
         PillFurnaceLook look = state.look;
         if (look == null) {
-            // 一阶炉心和用方块搭的炉，由方块模型画。
+            // 嵌在用方块搭的炉里的炉心，由方块模型画。
             return;
         }
         String name = PREFIX + look.tier();
-        FurnaceParts.enter(matrices, look.facing(), Vec3.ZERO);
+        FurnaceParts.enter(matrices, look.facing(), new Vec3(0, -look.sunk(), 0));
         FurnaceParts.draw(name + "_body", matrices, collector, state.light);
-        FurnaceParts.glow(name + "_lamp", matrices, collector);
-        String flames = look.tier() == GREAT_TIER ? GREAT_FLAME : FLAME;
+        if (look.rack()) {
+            FurnaceParts.draw(name + "_rack", matrices, collector, state.light);
+        }
+        boolean clay = name.equals(CLAY);
+        if (!clay) {
+            FurnaceParts.glow(name + "_lamp", matrices, collector);
+        }
+        String flames = FLAMES.get(look.tier() - 1);
         for (PillFurnaceLook.Flame flame : look.flames()) {
             FurnaceParts.glowAt(flames + burning(flame, state.time), flame.at(), matrices, collector);
         }
@@ -97,7 +112,9 @@ final class PillFurnaceRenderer implements BlockEntityRenderer<PillFurnaceBlockE
         String kind = KINDS.get(look.glow() == HeatSourceKind.SOUL_CAMPFIRE ? 1 : 0);
         if (lit) {
             FurnaceParts.glow(name + "_hearth_" + kind, matrices, collector);
-            FurnaceParts.glow(name + "_belly_" + kind, matrices, collector);
+            if (!clay) {
+                FurnaceParts.glow(name + "_belly_" + kind, matrices, collector);
+            }
         }
         moveLid(matrices, look);
         FurnaceParts.draw(name + "_lid", matrices, collector, state.light);
@@ -117,6 +134,7 @@ final class PillFurnaceRenderer implements BlockEntityRenderer<PillFurnaceBlockE
     private static void moveLid(PoseStack matrices, PillFurnaceLook look) {
         float[] move = look.lidMove();
         float[] turn = look.lidTurn();
+        matrices.mulPose(Axis.YP.rotationDegrees(look.facing().toYRot() - look.lidFacing().toYRot()));
         matrices.translate(move[0], move[1] + look.lidPivot(), move[2]);
         matrices.mulPose(Axis.ZP.rotationDegrees(turn[2]));
         matrices.mulPose(Axis.YP.rotationDegrees(turn[1]));

@@ -52,6 +52,7 @@
       "dev.kizuna.meridian.brewing.fabric.PillFurnacePlacedGameTest",
       "dev.kizuna.meridian.brewing.fabric.PillGreatPlacedGameTest",
       "dev.kizuna.meridian.brewing.fabric.PillGreatKeeperGameTest",
+      "dev.kizuna.meridian.brewing.fabric.PillBoonGameTest",
       "dev.kizuna.meridian.brewing.fabric.FurnaceFeedbackGameTest",
       "dev.kizuna.meridian.brewing.fabric.climb.CopperClimbGameTest",
       "dev.kizuna.meridian.brewing.fabric.BrewingQinggongGameTest"

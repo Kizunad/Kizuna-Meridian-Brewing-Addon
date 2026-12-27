@@ -9,6 +9,7 @@ import dev.kizuna.meridian.protocol.pb.BodyMessages.BodySnapshot;
 import dev.kizuna.meridian.protocol.pb.HealthHostMessages.HealthHostRequest;
 import dev.kizuna.meridian.protocol.pb.HealthHostMessages.HealthHostResponse;
 import dev.kizuna.meridian.protocol.pb.HealthMessages.HealBody;
+import dev.kizuna.meridian.protocol.pb.HealthMessages.RestoreFatigue;
 import dev.kizuna.meridian.protocol.pb.MeridianMessages.BodyCommand;
 import dev.kizuna.meridian.protocol.pb.MeridianMessages.FailureCode;
 import dev.kizuna.meridian.protocol.pb.MeridianMessages.RequestEnvelope;
@@ -106,10 +107,19 @@ final class BrewBodyHost {
 
     static Binding heal(Binding binding, HealBody healing) {
         // 表里治疗用一条健康命令提交，指定部位与内部账户不能转成原版平均回血。
-        var command = BodyCommand.newBuilder()
+        return health(binding, BodyCommand.newBuilder().setHealBody(healing));
+    }
+
+    static Binding relieve(Binding binding, RestoreFatigue relief) {
+        // 主动退疲劳也是健康命令，动作占着的组织照样能退。
+        return health(binding, BodyCommand.newBuilder().setRestoreFatigue(relief));
+    }
+
+    private static Binding health(Binding binding, BodyCommand.Builder effect) {
+        // 目标身体和预期修订由这里统一填。
+        var command = effect
                 .setBodyId(binding.body().getId())
                 .setExpectedRevision(binding.body().getRevision())
-                .setHealBody(healing)
                 .build();
         RequestEnvelope envelope = envelope(command);
         var request = HealthHostRequest.newBuilder()

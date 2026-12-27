@@ -5,7 +5,7 @@ import dev.kizuna.meridian.brewing.server.BrewKind;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
-/** 丹毒给 mixin 用的公开入口；规则都在 {@link BrewElixirs}。 */
+/** 丹毒和丹药药性给 mixin 用的公开入口；规则在 {@link BrewElixirs} 和 {@link PillBoons}。 */
 public final class BrewElixirToxinHooks {
     private BrewElixirToxinHooks() {
         // 只有静态转发。
@@ -16,7 +16,7 @@ public final class BrewElixirToxinHooks {
         if (player.level().isClientSide()) {
             return 1;
         }
-        return BrewElixirs.exhaustionMultiplier(player);
+        return BrewElixirs.exhaustionMultiplier(player) * (float) PillBoons.hungerMultiplier(player);
     }
 
     public static boolean blocksSprint(LivingEntity entity) {

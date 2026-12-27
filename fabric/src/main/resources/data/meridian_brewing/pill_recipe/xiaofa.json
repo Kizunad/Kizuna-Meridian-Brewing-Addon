@@ -1,0 +1,74 @@
+{
+  "fire": "sun_fire",
+  "stages": {
+    "gentle_fire": {
+      "heat": [
+        60,
+        75
+      ],
+      "seconds": 30
+    },
+    "strong_fire": {
+      "heat": [
+        80,
+        90
+      ],
+      "seconds": 50
+    },
+    "tempering": {
+      "heat": [
+        70,
+        80
+      ],
+      "seconds": 80
+    }
+  },
+  "primaries": [
+    "minecraft:sugar",
+    "minecraft:cocoa_beans"
+  ],
+  "accessory": {
+    "item": "minecraft:apple",
+    "window": [
+      8,
+      18
+    ]
+  },
+  "catalyst": {
+    "item": "minecraft:honeycomb",
+    "window": [
+      28,
+      38
+    ]
+  },
+  "qi": {
+    "source": "any",
+    "min_ambient_concentration": 0,
+    "min_self_density": 0,
+    "min_furnace_tier": 1,
+    "attributes": []
+  },
+  "tempering_qi_per_second": 0.3,
+  "growth": [],
+  "effects": [
+    {
+      "type": "fatigue_recovery",
+      "target": "muscles",
+      "half_life_seconds": 60,
+      "seconds": 90
+    }
+  ],
+  "toxin": {
+    "element": "meridian:fire",
+    "levels": 1
+  },
+  "yield": {
+    "poor": 1,
+    "common": 2,
+    "fine": 3,
+    "superior": 4
+  },
+  "sources": [
+    "apothecary"
+  ]
+}

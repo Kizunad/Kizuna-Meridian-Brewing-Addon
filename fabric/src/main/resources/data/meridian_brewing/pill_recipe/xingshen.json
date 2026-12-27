@@ -1,0 +1,75 @@
+{
+  "fire": "soul_fire",
+  "stages": {
+    "gentle_fire": {
+      "heat": [
+        60,
+        75
+      ],
+      "seconds": 40
+    },
+    "strong_fire": {
+      "heat": [
+        80,
+        90
+      ],
+      "seconds": 60
+    },
+    "tempering": {
+      "heat": [
+        70,
+        80
+      ],
+      "seconds": 120
+    }
+  },
+  "primaries": [
+    "minecraft:lily_of_the_valley",
+    "minecraft:glow_ink_sac"
+  ],
+  "accessory": {
+    "item": "minecraft:oxeye_daisy",
+    "window": [
+      12,
+      20
+    ]
+  },
+  "catalyst": {
+    "item": "minecraft:torchflower",
+    "window": [
+      38,
+      46
+    ]
+  },
+  "qi": {
+    "source": "any",
+    "min_ambient_concentration": 0,
+    "min_self_density": 0,
+    "min_furnace_tier": 1,
+    "attributes": []
+  },
+  "tempering_qi_per_second": 0.5,
+  "growth": [],
+  "effects": [
+    {
+      "type": "fatigue_recovery",
+      "target": "brain_and_attention",
+      "half_life_seconds": 60,
+      "seconds": 180
+    }
+  ],
+  "toxin": {
+    "element": "meridian:wood",
+    "levels": 1
+  },
+  "yield": {
+    "poor": 1,
+    "common": 2,
+    "fine": 3,
+    "superior": 4
+  },
+  "sources": [
+    "witch_hut",
+    "stronghold_library"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "effects": [
+    "meridian_brewing:pill_breath",
+    "meridian_brewing:pill_ward",
+    "meridian_brewing:pill_fasting",
+    "meridian_brewing:pill_staunch",
+    "meridian_brewing:pill_mending",
+    "meridian_brewing:pill_vigor",
+    "meridian_brewing:pill_lucidity",
+    "meridian_brewing:pill_qi_return",
+    "meridian_brewing:pill_clarity"
+  ],
+  "group": {
+    "name": "status_group.meridian_brewing.pill_boon",
+    "icon": "meridian_brewing:status_group/pill_boon",
+    "merge_order": 45,
+    "display_order": 25
+  }
+}

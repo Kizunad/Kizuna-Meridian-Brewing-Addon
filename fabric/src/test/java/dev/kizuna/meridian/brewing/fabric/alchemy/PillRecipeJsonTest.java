@@ -7,10 +7,12 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertThrows;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.kizuna.meridian.brewing.fabric.PillOrder;
 import dev.kizuna.meridian.brewing.fabric.PillTexts;
+import dev.kizuna.meridian.brewing.server.alchemy.PillEffect;
 import dev.kizuna.meridian.brewing.server.alchemy.PillGrowth;
 import dev.kizuna.meridian.brewing.server.alchemy.PillRecipe;
 import java.io.InputStreamReader;
@@ -21,7 +23,9 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import org.junit.Test;
 
 /** 包里带的丹方都能读，字段写错的直接报错。 */
@@ -83,6 +87,50 @@ public final class PillRecipeJsonTest {
                 .target().getClass());
         assertEquals(PillGrowth.PartHardness.class, PillRecipeJson.parse("tiegu", read("tiegu")).growth().get(0)
                 .target().getClass());
+    }
+
+    @Test
+    public void alternativeFormulaTakesEverythingButTheBrewingFromTheOriginal() throws Exception {
+        var recipes = new TreeMap<String, PillRecipe>();
+        recipes.put("tiebi", PillRecipeJson.parse("tiebi", read("tiebi")));
+        JsonObject good = alternative("tiebi", "minecraft:rabbit_hide");
+        JsonObject samePrimaries = alternative("tiebi", null);
+        JsonObject noSuchPill = alternative("no_such_pill", "minecraft:rabbit_foot");
+        JsonObject ownGrowth = alternative("tiebi", "minecraft:feather");
+        ownGrowth.add("growth", read("tiebi").get("growth"));
+        PillRecipes.addAlternatives(recipes, new TreeMap<>(Map.of("a_good", good, "b_same", samePrimaries,
+                "c_lost", noSuchPill, "d_growth", ownGrowth)));
+        assertEquals(Set.of("tiebi", "a_good"), recipes.keySet());
+        PillRecipe original = recipes.get("tiebi");
+        PillRecipe other = recipes.get("a_good");
+        assertEquals("tiebi", other.pill());
+        assertEquals(original.growth(), other.growth());
+        assertEquals(original.growthSourceId(), other.growthSourceId());
+        assertEquals(original.toxinLevels(), other.toxinLevels());
+    }
+
+    private static JsonObject alternative(String pill, String primary) throws Exception {
+        JsonObject json = read("tiebi");
+        json.remove("growth");
+        json.remove("toxin");
+        json.addProperty("pill", pill);
+        if (primary != null) {
+            var primaries = new JsonArray();
+            primaries.add(primary);
+            json.add("primaries", primaries);
+        }
+        return json;
+    }
+
+    @Test
+    public void effectsRejectUnknownKindsAndExtraFields() throws Exception {
+        assertEquals(new PillEffect.OxygenBonus(2, 180), PillRecipeJson.parse("biqi", read("biqi")).effects().get(0));
+        JsonObject unknown = read("biqi");
+        unknown.getAsJsonArray("effects").get(0).getAsJsonObject().addProperty("type", "flight");
+        assertThrows(IllegalArgumentException.class, () -> PillRecipeJson.parse("biqi", unknown));
+        JsonObject extra = read("biqi");
+        extra.getAsJsonArray("effects").get(0).getAsJsonObject().addProperty("level", 2);
+        assertThrows(IllegalArgumentException.class, () -> PillRecipeJson.parse("biqi", extra));
     }
 
     @Test

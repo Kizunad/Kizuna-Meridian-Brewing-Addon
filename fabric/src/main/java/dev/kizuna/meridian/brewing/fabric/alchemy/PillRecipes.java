@@ -1,11 +1,14 @@
 package dev.kizuna.meridian.brewing.fabric.alchemy;
 
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.kizuna.meridian.brewing.server.alchemy.PillRecipe;
 import java.io.IOException;
 import java.io.Reader;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.server.MinecraftServer;
@@ -34,19 +37,49 @@ public final class PillRecipes {
     public static Map<String, PillRecipe> all(MinecraftServer server) {
         if (cached == null) {
             var recipes = new TreeMap<String, PillRecipe>();
+            var alternatives = new TreeMap<String, JsonObject>();
             var files = server.getResourceManager().listResources(DIRECTORY,
                     file -> file.getNamespace().equals(NAMESPACE) && file.getPath().endsWith(".json"));
             for (var entry : files.entrySet()) {
                 String id = idOf(entry.getKey().getPath());
                 try (Reader reader = entry.getValue().openAsReader()) {
-                    recipes.put(id, PillRecipeJson.parse(id, JsonParser.parseReader(reader).getAsJsonObject()));
+                    JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
+                    if (PillRecipeJson.originalOf(json).isPresent()) {
+                        alternatives.put(id, json);
+                    } else {
+                        recipes.put(id, PillRecipeJson.parse(id, json));
+                    }
                 } catch (IOException | RuntimeException failure) {
                     LOGGER.warn("跳过读不了的丹方 {}", entry.getKey(), failure);
                 }
             }
+            addAlternatives(recipes, alternatives);
             cached = Map.copyOf(recipes);
         }
         return cached;
+    }
+
+    /** 同一种丹的另一张丹方要等原丹都读完再接；原丹没有的、主药和别的丹方撞了的跳过。 */
+    static void addAlternatives(Map<String, PillRecipe> recipes, Map<String, JsonObject> alternatives) {
+        var taken = new HashSet<Set<String>>();
+        recipes.values().forEach(recipe -> taken.add(Set.copyOf(recipe.primaries())));
+        alternatives.forEach((id, json) -> {
+            try {
+                String pill = PillRecipeJson.originalOf(json).orElseThrow();
+                PillRecipe original = recipes.get(pill);
+                if (original == null) {
+                    throw new IllegalArgumentException("没有这种丹：" + pill);
+                }
+                PillRecipe recipe = PillRecipeJson.parseAlternative(id, json, original);
+                // 起火按主药认丹方，两张一样就分不出炼的是哪张。
+                if (!taken.add(Set.copyOf(recipe.primaries()))) {
+                    throw new IllegalArgumentException("主药和别的丹方一样");
+                }
+                recipes.put(id, recipe);
+            } catch (RuntimeException failure) {
+                LOGGER.warn("跳过读不了的另一张丹方 {}", id, failure);
+            }
+        });
     }
 
     public static Optional<PillRecipe> find(MinecraftServer server, String id) {

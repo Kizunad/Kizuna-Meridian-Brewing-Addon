@@ -34,6 +34,7 @@
       "dev.kizuna.meridian.brewing.clienttest.FurnaceGolemModelClientTest",
       "dev.kizuna.meridian.brewing.clienttest.AlchemyKeeperClientTest",
       "dev.kizuna.meridian.brewing.clienttest.FurnaceSeatsClientTest",
+      "dev.kizuna.meridian.brewing.clienttest.ClayFurnaceClientTest",
       "dev.kizuna.meridian.brewing.clienttest.AlchemyMotionsClientTest"
     ]
   },

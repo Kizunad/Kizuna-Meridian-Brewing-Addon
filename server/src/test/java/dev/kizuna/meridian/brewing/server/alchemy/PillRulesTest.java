@@ -55,10 +55,46 @@ public final class PillRulesTest {
 
     @Test
     public void unknownToxinElementIsRejected() {
-        assertThrows(IllegalArgumentException.class, () -> new PillRecipe("x", FireKind.SUN_FIRE, stages(),
+        assertThrows(IllegalArgumentException.class, () -> new PillRecipe("x", "x", FireKind.SUN_FIRE, stages(),
                 List.of("minecraft:nether_wart"), "minecraft:sugar", new TimingWindow(10, 20), "minecraft:ghast_tear",
                 new TimingWindow(30, 40), BrewQiRule.NONE, 0.5, List.of(new PillGrowth(LEFT, 0.01, 0.1)),
-                "meridian:void", 1, yields(), Set.of()));
+                List.of(), "meridian:void", 1, yields(), Set.of()));
+    }
+
+    @Test
+    public void effectsAloneMakeAPillAndOnlyToxinClearingMayLeaveNoToxin() {
+        var food = new PillEffect.Food(4, 2);
+        assertEquals(List.of(food), withEffects("bigu", List.of(food), 1).effects());
+        assertThrows(IllegalArgumentException.class, () -> withEffects("bigu", List.of(), 1));
+        assertThrows(IllegalArgumentException.class, () -> withEffects("bigu", List.of(food), 0));
+        assertThrows(IllegalArgumentException.class, () -> withEffects("bigu", List.of(food, food), 1));
+        assertEquals(0, withEffects("qingzhuo", List.of(new PillEffect.ClearPillToxin(1, 600)), 0).toxinLevels());
+    }
+
+    @Test
+    public void alternativeFormulaCountsTowardTheOriginalPill() {
+        PillRecipe other = new PillRecipe("tiebi_tiger", "tiebi", FireKind.SUN_FIRE, stages(),
+                List.of("minecraft:nether_wart"), "minecraft:sugar", new TimingWindow(10, 20), "minecraft:ghast_tear",
+                new TimingWindow(30, 40), BrewQiRule.NONE, 0.5, List.of(new PillGrowth(LEFT, 0.01, 0.1)), List.of(),
+                "meridian:wood", 1, yields(), Set.of());
+        assertTrue(other.alternative());
+        assertEquals("meridian_brewing:tiebi", other.growthSourceId());
+    }
+
+    @Test
+    public void fatigueReliefHalvesOverOneHalfLife() {
+        var effect = new PillEffect.FatigueRecovery(PillEffect.FatigueTarget.MUSCLES, 60, 90);
+        double left = 8;
+        for (int second = 0; second < 60; second++) {
+            left -= effect.relief(left, 1);
+        }
+        assertEquals(4, left, 1e-9);
+    }
+
+    private static PillRecipe withEffects(String id, List<PillEffect> effects, int toxinLevels) {
+        return new PillRecipe(id, id, FireKind.SUN_FIRE, stages(), List.of("minecraft:nether_wart"),
+                "minecraft:sugar", new TimingWindow(10, 20), "minecraft:ghast_tear", new TimingWindow(30, 40),
+                BrewQiRule.NONE, 0.5, List.of(), effects, "meridian:water", toxinLevels, yields(), Set.of());
     }
 
     @Test
@@ -112,9 +148,9 @@ public final class PillRulesTest {
     }
 
     private static PillRecipe recipe(List<PillGrowth> growth, TimingWindow accessory) {
-        return new PillRecipe("zhuangjin", FireKind.SUN_FIRE, stages(), List.of("minecraft:nether_wart"),
+        return new PillRecipe("zhuangjin", "zhuangjin", FireKind.SUN_FIRE, stages(), List.of("minecraft:nether_wart"),
                 "minecraft:sugar_cane", accessory, "minecraft:ghast_tear", new TimingWindow(35, 45),
-                BrewQiRule.NONE, 0.5, growth, "meridian:wood", 1, yields(), Set.of());
+                BrewQiRule.NONE, 0.5, growth, List.of(), "meridian:wood", 1, yields(), Set.of());
     }
 
     private static Map<PillStage, PillStageRule> stages() {

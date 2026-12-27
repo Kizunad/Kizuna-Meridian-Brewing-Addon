@@ -1,5 +1,6 @@
 package dev.kizuna.meridian.brewing.fabric;
 
+import dev.kizuna.meridian.brewing.fabric.PillFurnaceBlockEntity.MouthFire;
 import dev.kizuna.meridian.brewing.fabric.alchemy.HumanPillGrowth;
 import dev.kizuna.meridian.brewing.fabric.alchemy.PillRecipes;
 import dev.kizuna.meridian.brewing.server.BrewActionResult;
@@ -317,6 +318,75 @@ public final class PillFurnaceGameTest {
                 .filter(sent -> sent.play() && sent.animationId().startsWith("alchemy_"))
                 .map(BrewingTestPlayers.AnimationSent::animationId)
                 .toList();
+    }
+
+    @GameTest
+    public void clayFurnaceWorksFromAllFourSides(GameTestHelper context) {
+        // 炉子朝哪边、人站哪边都能掀盖；盖只搁在火口左右的泥托上，搁得到左手边就搁左手边，也不搁在人和炉子中间。
+        ServerPlayer player = BrewingTestPlayers.create(context);
+        learn(player);
+        PillFurnaceBlockEntity core = build(context);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.KELP, 3));
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            context.getLevel().setBlockAndUpdate(core.getBlockPos(),
+                    core.getBlockState().setValue(PillFurnaceBlock.FACING, facing));
+            for (Direction look : Direction.Plane.HORIZONTAL) {
+                String where = "炉子朝 " + facing + "、人朝 " + look;
+                Vec3 at = Vec3.atBottomCenterOf(core.getBlockPos().relative(look.getOpposite()));
+                player.snapTo(at.x, at.y, at.z, look.toYRot(), 0);
+                core.useItem(player, InteractionHand.MAIN_HAND);
+                context.assertTrue(step(core) == PillFurnaceMotions.Step.LID_OPEN, where + "，没掀盖：" + step(core));
+                Direction side = core.lidSide(player);
+                context.assertTrue(side.getAxis() != facing.getAxis(), where + "，盖搁到没有泥托的 " + side);
+                context.assertTrue(side != look.getOpposite(), where + "，盖搁在人和炉子中间");
+                if (look.getAxis() == facing.getAxis()) {
+                    context.assertTrue(side == look.getCounterClockWise(), where + "，盖没搁在左手边：" + side);
+                }
+                PillFurnaceMotions.removed(core, context.getLevel());
+            }
+        }
+        BrewingTestPlayers.close(player);
+        context.succeed();
+    }
+
+    @GameTest(maxTicks = TIMEOUT)
+    public void mouthFireFollowsTheFireBelow(GameTestHelper context) {
+        // 火口跟着底下的火亮暗、分大小，和炼不炼丹无关；从头到尾没投过药。
+        context.setBlock(CORE, AlchemyRegistry.PILL_FURNACE);
+        PillFurnaceBlockEntity core = context.getBlockEntity(CORE, PillFurnaceBlockEntity.class);
+        context.startSequence()
+                .thenExecuteAfter(2, () -> assertMouth(context, core, MouthFire.NONE, "底下是空的"))
+                .thenExecute(() -> context.setBlock(FIRE, Blocks.CAMPFIRE.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.CampfireBlock.LIT, false)))
+                .thenExecuteAfter(2, () -> assertMouth(context, core, MouthFire.NONE, "营火没点"))
+                .thenExecute(() -> context.setBlock(FIRE, Blocks.CAMPFIRE))
+                .thenExecuteAfter(2, () -> assertMouth(context, core, MouthFire.SUN_BIG, "营火"))
+                .thenExecute(() -> context.setBlock(FIRE, Blocks.SOUL_CAMPFIRE))
+                .thenExecuteAfter(2, () -> assertMouth(context, core, MouthFire.SOUL_BIG, "灵魂营火"))
+                .thenExecute(() -> context.setBlock(FIRE, BrewingBlocks.IRON_BRAZIER))
+                .thenExecuteAfter(2, () -> assertMouth(context, core, MouthFire.NONE, "空火盆"))
+                .thenExecute(() -> addCoal(context, 1))
+                .thenExecuteAfter(2, () -> assertMouth(context, core, MouthFire.SUN_SMALL, "火盆一档"))
+                .thenExecute(() -> addCoal(context, 2))
+                .thenExecuteAfter(2, () -> assertMouth(context, core, MouthFire.SUN_BIG, "火盆三档"))
+                .thenExecute(() -> context.assertFalse(lit(context), "没炼丹炉子却显示在烧"))
+                .thenSucceed();
+    }
+
+    private static void addCoal(GameTestHelper context, int pieces) {
+        // 一块煤加一档。
+        BrewFireBlockEntity fire = context.getBlockEntity(FIRE, BrewFireBlockEntity.class);
+        for (int i = 0; i < pieces; i++) {
+            fire.fire().addFuel("minecraft:coal");
+        }
+    }
+
+    private static void assertMouth(GameTestHelper context, PillFurnaceBlockEntity core,
+                                    MouthFire expected, String when) {
+        // 发给客户端的那一份也要是这个数。
+        context.assertTrue(core.mouthFire() == expected, when + "，火口该是 " + expected + "，实际 " + core.mouthFire());
+        int sent = core.getUpdateTag(context.getLevel().registryAccess()).getIntOr("mouth_fire", -1);
+        context.assertTrue(sent == expected.ordinal(), when + "，发给客户端的是 " + sent);
     }
 
     @GameTest

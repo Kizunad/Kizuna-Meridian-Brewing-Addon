@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * 整座放下的丹炉这一帧该画成什么样，给客户端的渲染器用；只读，不改游戏状态。
+ * 整座放下的丹炉和一阶小泥炉这一帧该画成什么样，给客户端的渲染器用；只读，不改游戏状态。
  *
  * @param tier 几阶，挑哪一套模型
  * @param flames 燃着的每一口火
@@ -20,10 +20,14 @@ import net.minecraft.world.phys.Vec3;
  * @param lidMove 盖离开原位多远（像素，先转后移）
  * @param lidTurn 盖绕支点转多少度，次序 X、Y、Z
  * @param lidPivot 支点离地多高（像素），在炉子正中
+ * @param lidFacing 盖按炉子朝这边来摆；小泥炉的盖跟着用炉的人转，不一定和炉子同向
+ * @param sunk 整座往下沉多少（像素），小泥炉坐在火源上时用
+ * @param rack 画不画三足底下的垫架
  * @param lightFrom 从这几格取环境光：主格埋在炉台里，取它自己的会偏暗
  */
 public record PillFurnaceLook(int tier, Direction facing, List<Flame> flames, HeatSourceKind glow, float[] lidMove,
-                              float[] lidTurn, float lidPivot, List<BlockPos> lightFrom) {
+                              float[] lidTurn, float lidPivot, Direction lidFacing, float sunk, boolean rack,
+                              List<BlockPos> lightFrom) {
     /** 炼着时盖被热气顶得轻跳：隔这么多刻有一次机会，一次跳这么久、这么高（像素）。 */
     private static final int HOP_EVERY = 40;
     private static final int HOP_ODDS = 3;
@@ -41,11 +45,14 @@ public record PillFurnaceLook(int tier, Direction facing, List<Flame> flames, He
     public record Flame(Vec3 at, boolean soul, boolean big) {
     }
 
-    /** 不是整座放下的丹炉就没有。 */
+    /** 嵌在用方块搭的炉里的炉心由方块模型画，这里没有。 */
     public static Optional<PillFurnaceLook> of(PillFurnaceBlockEntity furnace, float partialTick) {
         Level level = furnace.getLevel();
         BlockState state = furnace.getBlockState();
         Optional<PillFurnaceModel> found = PillFurnaceModel.of(state.getBlock());
+        if (level != null && furnace.clay()) {
+            return Optional.of(clay(furnace, state, level.getGameTime() + (double) partialTick));
+        }
         if (level == null || found.isEmpty()) {
             return Optional.empty();
         }
@@ -63,7 +70,28 @@ public record PillFurnaceLook(int tier, Direction facing, List<Flame> flames, He
         List<Flame> flames = flames(level, core, model, facing);
         return Optional.of(new PillFurnaceLook(model.tier(), facing, flames, glow(flames),
                 new float[] {lid.x(), lid.y(), lid.z()}, new float[] {lid.turnX(), lid.turnY(), lid.turnZ()},
-                PillFurnaceLid.of(model.tier()).pivot(), List.of(front, top)));
+                PillFurnaceLid.of(model.tier()).pivot(), facing, 0, false, List.of(front, top)));
+    }
+
+    private static PillFurnaceLook clay(PillFurnaceBlockEntity furnace, BlockState state, double now) {
+        // 火口里的火、炭和盖孔的光都跟着底下的火亮暗，不看炼不炼丹。
+        BlockPos core = furnace.getBlockPos();
+        Direction facing = state.getValue(PillFurnaceBlock.FACING);
+        PillFurnaceBlock.Seat seat = state.getValue(PillFurnaceBlock.SEAT);
+        boolean brewing = state.getValue(PillFurnaceBlock.LIT);
+        PillFurnaceLid.Pose lid = furnace.lidPose(now);
+        if (brewing && lid.equals(PillFurnaceLid.Pose.SHUT)) {
+            lid = PillFurnaceLid.Pose.hop(hop(core, now));
+        }
+        PillFurnaceBlockEntity.MouthFire fire = furnace.mouthFire();
+        // 盖的动作表按炉子朝北、人站在火口前写的，盖往东边搁。
+        Direction lidFacing = furnace.lidSide(now).map(Direction::getCounterClockWise).orElse(facing);
+        List<Flame> flames = fire == PillFurnaceBlockEntity.MouthFire.NONE ? List.of()
+                : List.of(new Flame(Vec3.ZERO, fire.soul(), fire.big()));
+        return new PillFurnaceLook(PillFurnaceForm.FIRST_TIER, facing, flames, glow(flames),
+                new float[] {lid.x(), lid.y(), lid.z()},
+                new float[] {lid.turnX(), lid.turnY(), lid.turnZ()}, PillFurnaceLid.FIRST_TIER.pivot(), lidFacing,
+                (float) seat.drop, seat != PillFurnaceBlock.Seat.GROUND, List.of(core.relative(facing), core.above()));
     }
 
     private static List<Flame> flames(Level level, BlockPos core, PillFurnaceModel model, Direction facing) {

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""按炉座、炉盖生成丹炉的模型和方块状态（multipart：炉身一份、盖一份）。
+"""按炉座、炉盖生成小铜炉的模型和方块状态（multipart：炉身一份、盖一份）。
+
+小铜炉现在只在用方块搭的二、三阶炉里当炉心（housed=true）；单独放着的是小泥炉，由渲染器画，方块模型只管碎屑。
 
 一阶丹炉坐在营火、铁火盆、铁灶上时，炉脚离火源顶沿还有半格多的空。这里把基础模型
 pill_furnace.json、pill_furnace_lit.json 整体往下挪（下沉量和 PillFurnaceBlock.Seat 一致），
@@ -146,11 +148,12 @@ def write(name, model):
 
 
 def main():
-    parts = []
+    clay = write("pill_furnace_clay", {"textures": {"particle": "minecraft:block/packed_mud"}})
+    parts = [{"when": {"housed": "false"}, "apply": {"model": clay}}]
     for lit, base in BASES.items():
         model = json.loads((MODELS / f"{base}.json").read_text(encoding="utf-8"))
         for seat, drop in SEATS.items():
-            when = {"lit": str(lit).lower(), "seat": seat}
+            when = {"housed": "true", "lit": str(lit).lower(), "seat": seat}
             tail = suffix(lit, seat)
             shell = write(f"pill_furnace_body{tail}", body(model, lit, drop))
             parts.append({"when": dict(when), "apply": {"model": shell}})

@@ -8,6 +8,7 @@ import dev.kizuna.meridian.brewing.server.BrewQuality;
 import dev.kizuna.meridian.brewing.server.FireKind;
 import dev.kizuna.meridian.brewing.server.HeatBand;
 import dev.kizuna.meridian.brewing.server.TimingWindow;
+import dev.kizuna.meridian.brewing.server.alchemy.PillEffect;
 import dev.kizuna.meridian.brewing.server.alchemy.PillGrowth;
 import dev.kizuna.meridian.brewing.server.alchemy.PillRecipe;
 import dev.kizuna.meridian.brewing.server.alchemy.PillSource;
@@ -20,46 +21,88 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
-/** 把 {@code data/<ns>/pill_recipe/<id>.json} 读成丹方；字段缺了、多了或写错都直接报错，不猜默认值。 */
+/**
+ * 把 {@code data/<ns>/pill_recipe/<id>.json} 读成丹方；字段缺了、多了或写错都直接报错，不猜默认值。
+ * 只有两栏可以不写：{@code effects}（药效，没有就是只给成长）和 {@code pill}（出哪种丹，不写就是和文件同名的丹）。
+ */
 public final class PillRecipeJson {
     private static final Set<String> TOP = Set.of("fire", "stages", "primaries", "accessory", "catalyst", "qi",
             "tempering_qi_per_second", "growth", "toxin", "yield", "sources");
+    private static final String EFFECTS = "effects";
+    private static final String PILL = "pill";
+    /** 另一张丹方不写这几栏，全照原丹。 */
+    private static final Set<String> FROM_ORIGINAL = Set.of("growth", "toxin");
 
     private PillRecipeJson() {
     }
 
+    /** 同一种丹的另一张丹方：写明出哪种丹；寻常丹方是空。 */
+    static Optional<String> originalOf(JsonObject json) {
+        return Optional.ofNullable(json.get(PILL)).map(JsonElement::getAsString);
+    }
+
     public static PillRecipe parse(String id, JsonObject json) {
         try {
-            exactKeys(json, TOP, "丹方");
-            var stages = new EnumMap<PillStage, PillStageRule>(PillStage.class);
-            JsonObject stageJson = json.getAsJsonObject("stages");
-            exactKeys(stageJson, stageKeys(), "stages");
-            for (PillStage stage : PillStage.values()) {
-                JsonObject rule = stageJson.getAsJsonObject(stage.path());
-                exactKeys(rule, Set.of("heat", "seconds"), stage.path());
-                stages.put(stage, new PillStageRule(band(rule.getAsJsonArray("heat")),
-                        rule.get("seconds").getAsDouble()));
+            var expected = new HashSet<>(TOP);
+            if (json.has(EFFECTS)) {
+                expected.add(EFFECTS);
             }
-            var primaries = new ArrayList<String>();
-            json.getAsJsonArray("primaries").forEach(item -> primaries.add(item.getAsString()));
-            JsonObject accessory = json.getAsJsonObject("accessory");
-            JsonObject catalyst = json.getAsJsonObject("catalyst");
-            exactKeys(accessory, Set.of("item", "window"), "accessory");
-            exactKeys(catalyst, Set.of("item", "window"), "catalyst");
+            exactKeys(json, expected, "丹方");
             JsonObject toxin = json.getAsJsonObject("toxin");
             exactKeys(toxin, Set.of("element", "levels"), "toxin");
-            return new PillRecipe(id, FireKind.valueOf(upper(json.get("fire").getAsString())), stages, primaries,
-                    accessory.get("item").getAsString(), window(accessory.getAsJsonArray("window")),
-                    catalyst.get("item").getAsString(), window(catalyst.getAsJsonArray("window")),
-                    qi(json.getAsJsonObject("qi")), json.get("tempering_qi_per_second").getAsDouble(),
-                    growth(json.getAsJsonArray("growth")), toxin.get("element").getAsString(),
-                    toxin.get("levels").getAsInt(), yieldTable(json.getAsJsonObject("yield")),
-                    sources(json.getAsJsonArray("sources")));
+            return brewed(id, id, json, new Given(growth(json.getAsJsonArray("growth")),
+                    json.has(EFFECTS) ? PillEffectJson.parse(json.getAsJsonArray(EFFECTS)) : List.of(),
+                    toxin.get("element").getAsString(), toxin.get("levels").getAsInt()));
         } catch (RuntimeException failure) {
             throw new IllegalArgumentException("丹方读不了 " + id + "：" + failure.getMessage(), failure);
         }
+    }
+
+    /** 同一种丹的另一张丹方：只写怎么炼，服下去怎样全照原丹，写了成长、药效、丹毒就报错。 */
+    public static PillRecipe parseAlternative(String id, JsonObject json, PillRecipe original) {
+        try {
+            var expected = new HashSet<>(TOP);
+            expected.removeAll(FROM_ORIGINAL);
+            expected.add(PILL);
+            exactKeys(json, expected, "另一张丹方");
+            if (!originalOf(json).orElseThrow().equals(original.id()) || original.alternative()) {
+                throw new IllegalArgumentException("pill 要写原丹的编号");
+            }
+            return brewed(id, original.id(), json, new Given(original.growth(), original.effects(),
+                    original.toxinElement(), original.toxinLevels()));
+        } catch (RuntimeException failure) {
+            throw new IllegalArgumentException("丹方读不了 " + id + "：" + failure.getMessage(), failure);
+        }
+    }
+
+    /** 服一颗给什么、留什么。 */
+    private record Given(List<PillGrowth> growth, List<PillEffect> effects, String toxinElement, int toxinLevels) {
+    }
+
+    private static PillRecipe brewed(String id, String pill, JsonObject json, Given given) {
+        var stages = new EnumMap<PillStage, PillStageRule>(PillStage.class);
+        JsonObject stageJson = json.getAsJsonObject("stages");
+        exactKeys(stageJson, stageKeys(), "stages");
+        for (PillStage stage : PillStage.values()) {
+            JsonObject rule = stageJson.getAsJsonObject(stage.path());
+            exactKeys(rule, Set.of("heat", "seconds"), stage.path());
+            stages.put(stage, new PillStageRule(band(rule.getAsJsonArray("heat")), rule.get("seconds").getAsDouble()));
+        }
+        var primaries = new ArrayList<String>();
+        json.getAsJsonArray("primaries").forEach(item -> primaries.add(item.getAsString()));
+        JsonObject accessory = json.getAsJsonObject("accessory");
+        JsonObject catalyst = json.getAsJsonObject("catalyst");
+        exactKeys(accessory, Set.of("item", "window"), "accessory");
+        exactKeys(catalyst, Set.of("item", "window"), "catalyst");
+        return new PillRecipe(id, pill, FireKind.valueOf(upper(json.get("fire").getAsString())), stages, primaries,
+                accessory.get("item").getAsString(), window(accessory.getAsJsonArray("window")),
+                catalyst.get("item").getAsString(), window(catalyst.getAsJsonArray("window")),
+                qi(json.getAsJsonObject("qi")), json.get("tempering_qi_per_second").getAsDouble(),
+                given.growth(), given.effects(), given.toxinElement(), given.toxinLevels(),
+                yieldTable(json.getAsJsonObject("yield")), sources(json.getAsJsonArray("sources")));
     }
 
     private static Set<String> stageKeys() {
@@ -156,7 +199,7 @@ public final class PillRecipeJson {
         }
     }
 
-    private static void exactKeys(JsonObject json, Set<String> expected, String label) {
+    static void exactKeys(JsonObject json, Set<String> expected, String label) {
         if (json == null) {
             throw new IllegalArgumentException("缺 " + label);
         }
@@ -169,7 +212,7 @@ public final class PillRecipeJson {
         }
     }
 
-    private static String upper(String value) {
+    static String upper(String value) {
         return value.toUpperCase(Locale.ROOT);
     }
 }

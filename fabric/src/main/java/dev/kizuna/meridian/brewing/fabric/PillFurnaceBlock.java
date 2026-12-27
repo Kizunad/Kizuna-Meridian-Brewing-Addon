@@ -2,6 +2,7 @@ package dev.kizuna.meridian.brewing.fabric;
 
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -19,6 +20,8 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -33,7 +36,9 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * 丹炉炉心的方块入口；一炉丹的全部状态在方块实体里。
+ * 丹炉炉心的方块入口；一炉丹的全部状态在方块实体里。单独放着就是一阶的小泥炉，由渲染器画
+ * （{@link PillFurnaceLook}）；嵌在用方块搭的二、三阶炉里（{@link #HOUSED}）还是原来的小铜炉，由方块模型画。
+ * {@link #FACING} 是火口朝哪边，只给人看，四面都能用。
  * {@link #LIT} 只给人看：一炉正在炼、底下有火时为真，模型换成出气孔和腹底发光的那一份，并冒烟；
  * 二、三阶炉的烟和火苗另由 {@link PillFurnaceFireLook} 出。
  * {@link #SEAT} 也只给人看：一阶炉坐在营火、火盆、铁灶上时，整只炉往下沉，三足立在一副横架上，横架搭在火源顶沿，
@@ -45,6 +50,9 @@ final class PillFurnaceBlock extends Block implements EntityBlock {
     static final BooleanProperty LIT = BlockStateProperties.LIT;
     static final EnumProperty<Seat> SEAT = EnumProperty.create("seat", Seat.class);
     static final EnumProperty<Lid> LID = EnumProperty.create("lid", Lid.class);
+    static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+    /** 嵌在用方块搭的二、三阶炉里；每秒认炉时改（{@link PillFurnaceBlockEntity}）。 */
+    static final BooleanProperty HOUSED = BooleanProperty.create("housed");
     /** 在烧时的亮度：比灯笼低一档，白天从炉膛口也看得出里面有火。 */
     static final int LIT_LIGHT = 14;
     /** 出烟高度（像素，没下沉时）：盖钮出气孔、炉口。 */
@@ -52,6 +60,8 @@ final class PillFurnaceBlock extends Block implements EntityBlock {
     private static final double MOUTH_Y = 12.2;
     // 跟着方块模型走：三足、鼓腹、盖和盖钮（耳不算，太细）；坐在火源上时整体下沉，横架也算进去。
     private static final Map<Seat, VoxelShape> SHAPES = new EnumMap<>(Seat.class);
+    // 小泥炉：鼓腹、收口、盖；垫架的两根横杆顺着火口左右。两侧搁盖的泥托伸出本格，不挡人。
+    private static final Map<Seat, Map<Direction.Axis, VoxelShape>> CLAY = new EnumMap<>(Seat.class);
 
     static {
         for (Seat seat : Seat.values()) {
@@ -68,6 +78,15 @@ final class PillFurnaceBlock extends Block implements EntityBlock {
                         Block.box(0.25, -d - 1, 2.25, 15.75, -d, 4.75));
             }
             SHAPES.put(seat, body);
+            VoxelShape clay = Shapes.or(Block.box(1.5, -d, 1.5, 14.5, 7.4 - d, 14.5),
+                    Block.box(2.5, 7.4 - d, 2.5, 13.5, 12 - d, 13.5),
+                    Block.box(3.5, 12 - d, 3.5, 12.5, 15.2 - d, 12.5));
+            Map<Direction.Axis, VoxelShape> turned = new EnumMap<>(Direction.Axis.class);
+            turned.put(Direction.Axis.Z, seat == Seat.GROUND ? clay : Shapes.or(clay,
+                    Block.box(0.3, -d - 1, 2.5, 15.7, -d, 5), Block.box(0.3, -d - 1, 11, 15.7, -d, 13.5)));
+            turned.put(Direction.Axis.X, seat == Seat.GROUND ? clay : Shapes.or(clay,
+                    Block.box(2.5, -d - 1, 0.3, 5, -d, 15.7), Block.box(11, -d - 1, 0.3, 13.5, -d, 15.7)));
+            CLAY.put(seat, turned);
         }
     }
 
@@ -136,6 +155,11 @@ final class PillFurnaceBlock extends Block implements EntityBlock {
             throw new IllegalArgumentException("盖只能靠在水平四侧：" + side);
         }
 
+        /** 盖靠在哪一侧；盖在炉口上、提着的时候没有。 */
+        Optional<Direction> side() {
+            return Optional.ofNullable(side);
+        }
+
         /** 炉口露着（盖不在炉口上）。 */
         boolean mouthOpen() {
             return this != CLOSED;
@@ -150,7 +174,7 @@ final class PillFurnaceBlock extends Block implements EntityBlock {
     PillFurnaceBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(LIT, false).setValue(SEAT, Seat.GROUND)
-                .setValue(LID, Lid.CLOSED));
+                .setValue(LID, Lid.CLOSED).setValue(FACING, Direction.NORTH).setValue(HOUSED, false));
     }
 
     static int lightLevel(BlockState state) {
@@ -159,13 +183,30 @@ final class PillFurnaceBlock extends Block implements EntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(LIT, SEAT, LID);
+        builder.add(LIT, SEAT, LID, FACING, HOUSED);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(SEAT,
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite()).setValue(SEAT,
                 Seat.of(context.getLevel().getBlockState(context.getClickedPos().below())));
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
+    }
+
+    @Override
+    protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int event, int value) {
+        // 小泥炉的盖开始动、停下，告诉看得见它的客户端。
+        return level.getBlockEntity(pos) instanceof PillFurnaceBlockEntity furnace
+                && furnace.triggerEvent(event, value);
     }
 
     @Override
@@ -202,7 +243,8 @@ final class PillFurnaceBlock extends Block implements EntityBlock {
         double spread = open ? 0.25 : 0.08;
         level.addParticle(ParticleTypes.SMOKE, x + (random.nextDouble() - 0.5) * spread,
                 y + (open ? MOUTH_Y : VENT_Y) / 16.0, z + (random.nextDouble() - 0.5) * spread, 0, 0.04, 0);
-        if (random.nextInt(3) == 0) {
+        // 小泥炉的火在火口里，由渲染器画，腹底不另窜火苗。
+        if (state.getValue(HOUSED) && random.nextInt(3) == 0) {
             level.addParticle(ParticleTypes.SMALL_FLAME, x + (random.nextDouble() - 0.5) * 0.3, y + 2.5 / 16.0,
                     z + (random.nextDouble() - 0.5) * 0.3, 0, 0.005, 0);
         }
@@ -214,7 +256,8 @@ final class PillFurnaceBlock extends Block implements EntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPES.get(state.getValue(SEAT));
+        Seat seat = state.getValue(SEAT);
+        return state.getValue(HOUSED) ? SHAPES.get(seat) : CLAY.get(seat).get(state.getValue(FACING).getAxis());
     }
 
     @Override

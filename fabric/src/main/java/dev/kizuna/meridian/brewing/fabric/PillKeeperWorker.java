@@ -172,7 +172,7 @@ final class PillKeeperWorker {
         if ((action == Action.SEAL || action == Action.TAKE) && core != null
                 && golem.level().getBlockEntity(core) instanceof PillFurnaceBlockEntity furnace) {
             // 做到一半走开：盖不能接着自己动。
-            furnace.playLid(null, 1);
+            furnace.playLid(null, 1, Direction.EAST);
         }
         core = null;
         task = Task.IDLE;
@@ -525,13 +525,13 @@ final class PillKeeperWorker {
             case SEAL -> {
                 begin(formed, golem, Action.SEAL, SEAL_TICKS, GolemWorkPose.ALCHEMY_SEAL);
                 if (furnace.lid() != PillFurnaceBlock.Lid.CLOSED) {
-                    furnace.playLid(PillFurnaceLid.Clip.CLOSE, LID_CLOSES / SEAL_CLOSE);
+                    furnace.playLid(PillFurnaceLid.Clip.CLOSE, LID_CLOSES / SEAL_CLOSE, Direction.EAST);
                 }
             }
             case OPEN -> {
                 begin(formed, golem, Action.TAKE, TAKE_TICKS, GolemWorkPose.ALCHEMY_TAKE);
                 if (furnace.lid() == PillFurnaceBlock.Lid.CLOSED) {
-                    furnace.playLid(PillFurnaceLid.Clip.TAKE, 1);
+                    furnace.playLid(PillFurnaceLid.Clip.TAKE, 1, Direction.EAST);
                 }
             }
             case WAIT -> {

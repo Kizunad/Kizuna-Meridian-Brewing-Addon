@@ -102,6 +102,22 @@ public final class PillGuideGameTest {
     }
 
     @GameTest
+    public void timedEffectsAreWrittenFromTheFormula(GameTestHelper context) {
+        // 药效那几句的数字也从丹方来；清浊丹写明不留丹毒。
+        JsonObject chinese = language("zh_cn");
+        assertEffects(context, chinese, "zhixue", List.of("服后 120 秒内，\n全身各部位的自然回血速度变为 1.5 倍；\n"
+                + "血量归零和正在接骨的部位不回血"));
+        assertEffects(context, chinese, "bigu", List.of("立刻恢复 4 点饱食度和 2 点饱和度",
+                "服后 1200 秒内，\n走路、奔跑、跳跃、攻击的饥饿消耗\n降到平时的 50%；自然回血消耗的饱食度不变"));
+        assertEffects(context, chinese, "huayu", List.of("服后 60 秒内，\n全身肌肉、皮肤的损伤逐渐修复，\n"
+                + "每处共恢复血量上限的 10%；血量归零的不恢复"));
+        assertEffects(context, chinese, "biqi", List.of("服后 180 秒内，\n水下能憋气的时间变为平时的 3 倍"));
+        String none = say(PillTexts.toxin(recipe(context, "qingzhuo")), chinese);
+        context.assertTrue(none.equals("服后不留丹毒"), "清浊丹的丹毒写成了：" + none);
+        context.succeed();
+    }
+
+    @GameTest
     public void everyBundledPillCanBeBrewed(GameTestHelper context) {
         // 照丹方守火、在时窗正中投料、付足温养真元，每一种都要出丹而不是丹渣。
         for (String id : PillOrder.IDS) {
@@ -140,7 +156,8 @@ public final class PillGuideGameTest {
                         PillTexts.sources(recipe), PillGuide.toxinRule())) {
                     keys.addAll(BrewingTestPlayers.translationKeys(line));
                 }
-                keys.removeIf(language::has);
+                // 状态效果的名字是原版的，不在本仓语言文件里。
+                keys.removeIf(key -> language.has(key) || key.startsWith("effect.minecraft."));
                 context.assertTrue(keys.isEmpty(), code + " 的 " + id + " 缺文字：" + keys);
                 var items = new HashSet<>(recipe.primaries());
                 items.add(recipe.accessory());
@@ -189,7 +206,7 @@ public final class PillGuideGameTest {
 
     @GameTest
     public void swampHutChestDropsOnlyItsOwnFormulas(GameTestHelper context) {
-        // 沼泽小屋箱子只出写了这处来路的丹方；三种高级 Boss 的来路里有三张大丹。
+        // 沼泽小屋箱子只出写了这处来路的丹方；三种高级 Boss 的来路里有三张大丹和回元丹。
         ServerLevel level = context.getLevel();
         List<String> expected = PillLoot.recipes(level.getServer(), PillSource.WITCH_HUT);
         var table = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE,
@@ -207,7 +224,7 @@ public final class PillGuideGameTest {
         }
         context.assertTrue(found.equals(Set.copyOf(expected)), "小屋箱子该出 " + expected + "，实际 " + found);
         context.assertTrue(PillLoot.recipes(level.getServer(), PillSource.BOSS)
-                .equals(List.of("longxiang", "dapeiyuan", "jingang")), "高级 Boss 掉的丹方不对");
+                .equals(List.of("longxiang", "dapeiyuan", "jingang", "huiyuan")), "高级 Boss 掉的丹方不对");
         context.succeed();
     }
 
@@ -247,7 +264,8 @@ public final class PillGuideGameTest {
     private static String say(Component text, JsonObject language) {
         var said = new StringBuilder();
         if (text.getContents() instanceof TranslatableContents translatable) {
-            String pattern = language.get(translatable.getKey()).getAsString();
+            String key = translatable.getKey();
+            String pattern = language.has(key) ? language.get(key).getAsString() : key;
             Object[] args = new Object[translatable.getArgs().length];
             for (int index = 0; index < args.length; index++) {
                 Object arg = translatable.getArgs()[index];

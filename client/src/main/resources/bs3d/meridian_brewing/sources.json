@@ -333,6 +333,98 @@
       "shipped_sha256": "2d334491a9cdfbb8d7a4657463d3d2f219b27b0a9b5fa007b065efc7e24284fc"
     },
     {
+      "file": "pill_furnace_lv1_body.bbmodel",
+      "shipped_sha256": "0e84bdb574981ce01d5411ff4607c0fe54fed09eb91668155728641e23fe37b0"
+    },
+    {
+      "file": "pill_furnace_lv1_hearth_yang.bbmodel",
+      "shipped_sha256": "92b47ca45b6bf1ad8d3a90adac52ea434860647d79ad31620893880870811897"
+    },
+    {
+      "file": "pill_furnace_lv1_hearth_yin.bbmodel",
+      "shipped_sha256": "cc79c48b4c3f5f16ae1efc12a9bc8ed1ebb10af78d790be529b2d8f05020bbaf"
+    },
+    {
+      "file": "pill_furnace_lv1_lid.bbmodel",
+      "shipped_sha256": "778d025610e6300e762f98568108ffe8f15a901abbaa2cf618b5e0f58d3bf066"
+    },
+    {
+      "file": "pill_furnace_lv1_lidglow_yang.bbmodel",
+      "shipped_sha256": "3de5dbedbc59f6ef6f77d99b513a75a3158ac40a3302ead3aaefa3c3255eac1a"
+    },
+    {
+      "file": "pill_furnace_lv1_lidglow_yin.bbmodel",
+      "shipped_sha256": "14950bcbe1e10a3394990575cd233389be0bfc399ad89d752eaf6fca82b0bce7"
+    },
+    {
+      "file": "pill_furnace_lv1_rack.bbmodel",
+      "shipped_sha256": "14e4fc908dcfa6396023d88ab23d0466ce7e791d240bbba26af62baf901774fc"
+    },
+    {
+      "file": "pill_furnace_lv1_yang_big0.bbmodel",
+      "shipped_sha256": "c3b3c8f8424cd30c48d3c710bd108183120cd24364d4d7bbd98ce5e9185ed2e1"
+    },
+    {
+      "file": "pill_furnace_lv1_yang_big1.bbmodel",
+      "shipped_sha256": "6cedb450855ab2f48a1d293271086d212a6baef47b8eddbb288aaedade1910ab"
+    },
+    {
+      "file": "pill_furnace_lv1_yang_big2.bbmodel",
+      "shipped_sha256": "44a5900f9f8b8def4677dd4994ceddd1887ad735fc5bb03c681c6a57eba36538"
+    },
+    {
+      "file": "pill_furnace_lv1_yang_big3.bbmodel",
+      "shipped_sha256": "ebcca13682b94f81e47739af6154437f77be94efac24b58dd3dd1b56c457fd18"
+    },
+    {
+      "file": "pill_furnace_lv1_yang_small0.bbmodel",
+      "shipped_sha256": "461edbeb7c8e9cf50f43154a3a667638240753c2ed24a9442a84572262577c88"
+    },
+    {
+      "file": "pill_furnace_lv1_yang_small1.bbmodel",
+      "shipped_sha256": "c64383cd3ba6eb851d2020c44dd042371f25f1635b4222fd30bb6f7b6269bf89"
+    },
+    {
+      "file": "pill_furnace_lv1_yang_small2.bbmodel",
+      "shipped_sha256": "7b674b531214db3a87613f0a787877cbb6f38066f83c244eaf3d7b7f15235cbe"
+    },
+    {
+      "file": "pill_furnace_lv1_yang_small3.bbmodel",
+      "shipped_sha256": "7c8524f7c74233952515d5ff911d169d243996f0d6fc2809966e7c33714742e3"
+    },
+    {
+      "file": "pill_furnace_lv1_yin_big0.bbmodel",
+      "shipped_sha256": "9664b495b0dbf45bacb8751b3dacf60e8626198f4bab4bcd3957a80583719fd9"
+    },
+    {
+      "file": "pill_furnace_lv1_yin_big1.bbmodel",
+      "shipped_sha256": "618e133cf2bffd71474b7073bb10a819709eab237f55373a0b1ca115d140ab19"
+    },
+    {
+      "file": "pill_furnace_lv1_yin_big2.bbmodel",
+      "shipped_sha256": "d71157f64ce804146c7d715eda8db464e877c7b97a0a81627698279aa27362a5"
+    },
+    {
+      "file": "pill_furnace_lv1_yin_big3.bbmodel",
+      "shipped_sha256": "242e8ef02a6eb6dd229e88f03e98ce867ef272c314efcfb1edc8e19a8f9eff46"
+    },
+    {
+      "file": "pill_furnace_lv1_yin_small0.bbmodel",
+      "shipped_sha256": "73f06518d468338622e9422553c37e806d0e564c5a299f368284abb7f4e6c429"
+    },
+    {
+      "file": "pill_furnace_lv1_yin_small1.bbmodel",
+      "shipped_sha256": "cd9fdbe9500c490ee6de71fd2d68439142bdd34d2fe91e5aab408c887ae92da4"
+    },
+    {
+      "file": "pill_furnace_lv1_yin_small2.bbmodel",
+      "shipped_sha256": "d5af5f7dd6e0bb366df01c41aee7d1e5febbce7f279d948587f62cc36c2823aa"
+    },
+    {
+      "file": "pill_furnace_lv1_yin_small3.bbmodel",
+      "shipped_sha256": "cf680b78740a8221bd7e094ab31abebf6c1147d7182585a887846d82f3243cef"
+    },
+    {
       "file": "pill_furnace_lv2_belly_yang.bbmodel",
       "shipped_sha256": "3391a569a3d1fa3fa1c672d34f1e4db03e970b5f212ba3acbde11fc5db4cc1ca"
     },

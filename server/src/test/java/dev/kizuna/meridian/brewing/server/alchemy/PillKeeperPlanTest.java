@@ -88,9 +88,9 @@ public final class PillKeeperPlanTest {
         yields.put(BrewQuality.COMMON, 2);
         yields.put(BrewQuality.FINE, 3);
         yields.put(BrewQuality.SUPERIOR, 4);
-        return new PillRecipe("yangxin", FireKind.SUN_FIRE, stages, List.of(PRIMARY_A, PRIMARY_B), ACCESSORY,
+        return new PillRecipe("yangxin", "yangxin", FireKind.SUN_FIRE, stages, List.of(PRIMARY_A, PRIMARY_B), ACCESSORY,
                 new TimingWindow(10, 20), CATALYST, new TimingWindow(35, 45), BrewQiRule.NONE, 0.5,
                 List.of(new PillGrowth(new PillGrowth.Organ("heart", PillGrowth.OrganStat.RECOVERY), 0.02, 0.2)),
-                "meridian:fire", 1, yields, Set.of());
+                List.of(), "meridian:fire", 1, yields, Set.of());
     }
 }

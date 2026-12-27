@@ -1,0 +1,78 @@
+{
+  "fire": "sun_fire",
+  "stages": {
+    "gentle_fire": {
+      "heat": [
+        60,
+        75
+      ],
+      "seconds": 60
+    },
+    "strong_fire": {
+      "heat": [
+        80,
+        90
+      ],
+      "seconds": 40
+    },
+    "tempering": {
+      "heat": [
+        70,
+        80
+      ],
+      "seconds": 120
+    }
+  },
+  "primaries": [
+    "minecraft:pumpkin",
+    "minecraft:dried_kelp"
+  ],
+  "accessory": {
+    "item": "minecraft:baked_potato",
+    "window": [
+      6,
+      16
+    ]
+  },
+  "catalyst": {
+    "item": "minecraft:honey_bottle",
+    "window": [
+      22,
+      32
+    ]
+  },
+  "qi": {
+    "source": "any",
+    "min_ambient_concentration": 0,
+    "min_self_density": 0,
+    "min_furnace_tier": 1,
+    "attributes": []
+  },
+  "tempering_qi_per_second": 0.3,
+  "growth": [],
+  "effects": [
+    {
+      "type": "food",
+      "food": 4,
+      "saturation": 2.0
+    },
+    {
+      "type": "hunger_rate",
+      "multiplier": 0.5,
+      "seconds": 1200
+    }
+  ],
+  "toxin": {
+    "element": "meridian:earth",
+    "levels": 1
+  },
+  "yield": {
+    "poor": 1,
+    "common": 2,
+    "fine": 3,
+    "superior": 4
+  },
+  "sources": [
+    "apothecary"
+  ]
+}

@@ -5,13 +5,14 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 
-/** 包里自带的丹按什么次序排：肌肉、器官、部位血量、部位硬度，每类先寻常后难炼。创造栏和图鉴共用。 */
+/** 包里自带的丹按什么次序排：肌肉、器官、部位血量、部位硬度，每类先寻常后难炼，最后是疗伤解毒的。创造栏和图鉴共用。 */
 public final class PillOrder {
     public static final List<String> IDS = List.of(
             "tiebi", "zhuangjin", "tongbi", "benlei", "longxiang",
             "yangxin", "gushen", "runfei", "jianpi", "yanggan",
             "peiyuan", "houji", "wenzu", "huding", "dapeiyuan",
-            "tiegu", "tieshou", "tongpi", "tongtou", "jingang");
+            "tiegu", "tieshou", "tongpi", "tongtou", "jingang",
+            "zhixue", "huayu", "jiedu", "qingzhuo", "huiyuan", "xiaofa", "xingshen", "bigu", "biqi");
 
     private PillOrder() {
     }

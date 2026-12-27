@@ -95,6 +95,28 @@ public final class PillTierTwoGameTest {
     }
 
     @GameTest(environment = ENVIRONMENT, structure = ARENA, maxTicks = 200)
+    public void theCoreInsideKeepsItsOldLook(GameTestHelper context) {
+        // 嵌在用方块搭的炉里还是小铜炉，不由渲染器画；炉子拆散了、剩下的炉心就是一只小泥炉。
+        ground(context);
+        Placed placed = place(context, Mirror.NONE, Rotation.NONE);
+        PillFurnaceBlockEntity core = core(context, placed);
+        context.startSequence()
+                .thenExecuteAfter(FORM_TICKS, () -> {
+                    context.assertTrue(core.formed().isPresent(), "炉心一秒后还没认出二阶");
+                    context.assertFalse(core.clay(), "嵌在旧炉里的炉心变成小泥炉了");
+                    context.assertTrue(PillFurnaceLook.of(core, 0).isEmpty(), "嵌在旧炉里的炉心又画了一遍");
+                })
+                .thenExecute(() -> context.getLevel().setBlockAndUpdate(placed.world(VENT),
+                        Blocks.STONE.defaultBlockState()))
+                .thenExecuteAfter(FORM_TICKS, () -> {
+                    context.assertTrue(core.clay(), "炉子拆散了，炉心没变回小泥炉");
+                    context.assertTrue(PillFurnaceLook.of(core, 0).orElseThrow().tier() == PillFurnaceForm.FIRST_TIER,
+                            "画的不是一阶");
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(environment = ENVIRONMENT, structure = ARENA, maxTicks = 200)
     public void oneWrongCellIsNotAFurnace(GameTestHelper context) {
         ground(context);
         ServerLevel level = context.getLevel();

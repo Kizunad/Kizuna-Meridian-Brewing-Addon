@@ -64,8 +64,11 @@ public final class PillGuide {
                 .<Set<String>>map(binding -> PillKnowledge.read(binding.body())).orElse(Set.of());
         List<DialogBody> body = new ArrayList<>();
         body.add(new PlainMessage(toxinRule(), TEXT_WIDTH));
+        // 一种丹一行；同一种丹的另一张丹方不另起一行，写在原丹那一行底下。
         for (String id : PillOrder.sort(recipes.keySet())) {
-            body.add(entry(recipes.get(id), known.contains(id)));
+            if (!recipes.get(id).alternative()) {
+                body.add(entry(recipes.get(id), alternatives(recipes, id), known));
+            }
         }
         var common = new CommonDialogData(Component.translatable(PREFIX + "title"), Optional.empty(), true, true,
                 DialogAction.CLOSE, List.copyOf(body), List.of());
@@ -87,13 +90,23 @@ public final class PillGuide {
                 PillTexts.number(settings.repeatFactor() * 100) + "%", settings.maxToxinLevel());
     }
 
-    private static DialogBody entry(PillRecipe recipe, boolean known) {
+    private static List<PillRecipe> alternatives(Map<String, PillRecipe> recipes, String pill) {
+        return PillOrder.sort(recipes.keySet()).stream().map(recipes::get)
+                .filter(recipe -> recipe.alternative() && recipe.pill().equals(pill)).toList();
+    }
+
+    private static Component learned(Set<String> known, PillRecipe recipe) {
+        boolean knows = known.contains(recipe.id());
+        return Component.translatable(PREFIX + (knows ? "known" : "unknown"))
+                .withStyle(knows ? ChatFormatting.GREEN : ChatFormatting.GRAY);
+    }
+
+    private static DialogBody entry(PillRecipe recipe, List<PillRecipe> alternatives, Set<String> known) {
         String key = PillItem.NAME_PREFIX + recipe.id();
         MutableComponent text = Component.empty()
                 .append(Component.translatable(key).withStyle(ChatFormatting.GOLD))
                 .append(" ")
-                .append(Component.translatable(PREFIX + (known ? "known" : "unknown"))
-                        .withStyle(known ? ChatFormatting.GREEN : ChatFormatting.GRAY));
+                .append(learned(known, recipe));
         // 数据包另加的丹没写介绍时这一行空着，不露出语言键。
         text.append("\n").append(Component.translatableWithFallback(key + ".description", "")
                 .withStyle(ChatFormatting.GRAY));
@@ -101,6 +114,13 @@ public final class PillGuide {
         text.append("\n").append(PillTexts.furnace(recipe));
         text.append("\n").append(PillTexts.toxin(recipe));
         text.append("\n").append(PillTexts.sources(recipe));
+        for (PillRecipe other : alternatives) {
+            text.append("\n").append(Component.translatable(PREFIX + "alternative",
+                            Component.translatable(PillItem.NAME_PREFIX + other.id())).withStyle(ChatFormatting.GOLD))
+                    .append(" ").append(learned(known, other));
+            text.append("\n").append(PillTexts.furnace(other));
+            text.append("\n").append(PillTexts.sources(other));
+        }
         var pill = PillItem.create(recipe.id(), BrewQuality.COMMON, 1);
         return new ItemBody(ItemStackTemplate.fromNonEmptyStack(pill),
                 Optional.of(new PlainMessage(text, TEXT_WIDTH)), false, false, ICON_SIZE, ICON_SIZE);

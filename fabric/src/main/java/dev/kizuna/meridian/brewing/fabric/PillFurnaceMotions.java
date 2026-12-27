@@ -344,11 +344,11 @@ final class PillFurnaceMotions {
     private static void start(PillFurnaceBlockEntity furnace, ServerPlayer player, Step step, ItemStack held,
                               InteractionHand hand, boolean thenFeed, boolean lidOn) {
         float rate = rate(player, step);
-        Direction side = player.getDirection().getCounterClockWise();
+        Direction side = furnace.lidSide(player);
         long now = player.level().getGameTime();
         furnace.motion(new Motion(player.getUUID(), step, now, rate, held, hand, side, thenFeed, lidOn));
         BUSY.put(player.getUUID(), furnace);
-        lidClip(step, lidOn).ifPresent(clip -> furnace.playLid(clip, rate));
+        lidClip(step, lidOn).ifPresent(clip -> furnace.playLid(clip, rate, side));
         ServerPlayerAnimations.play(player, step.clip(furnace.lidOverhead()), rate);
     }
 
@@ -370,7 +370,7 @@ final class PillFurnaceMotions {
             return;
         }
         BUSY.remove(motion.player);
-        furnace.playLid(null, motion.rate);
+        furnace.playLid(null, motion.rate, motion.side);
         // 起播时盖着、中途提起或移开的盖：放回炉口，不能悬在半空。
         if (motion.lidOn && (motion.step == Step.PILL_TAKE || motion.step == Step.FAIL)) {
             furnace.lid(PillFurnaceBlock.Lid.CLOSED);

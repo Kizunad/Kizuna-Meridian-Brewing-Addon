@@ -143,6 +143,69 @@
           "type": "minecraft:model",
           "model": "meridian_brewing:item/pill_jingang"
         }
+      },
+      {
+        "when": "zhixue",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_zhixue"
+        }
+      },
+      {
+        "when": "huayu",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_huayu"
+        }
+      },
+      {
+        "when": "jiedu",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_jiedu"
+        }
+      },
+      {
+        "when": "qingzhuo",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_qingzhuo"
+        }
+      },
+      {
+        "when": "huiyuan",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_huiyuan"
+        }
+      },
+      {
+        "when": "xiaofa",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_xiaofa"
+        }
+      },
+      {
+        "when": "xingshen",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_xingshen"
+        }
+      },
+      {
+        "when": "bigu",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_bigu"
+        }
+      },
+      {
+        "when": "biqi",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_biqi"
+        }
       }
     ],
     "fallback": {

@@ -27,6 +27,9 @@ public final class BrewElixirIntake {
     /** Human 给五行经脉打的标签前缀，后面接属性 ID 冒号后的那一段（fire、water……）。 */
     private static final String MERIDIAN_TAG = "human:meridian_";
 
+    /** 无属性真元：不挑经脉，哪条打通了都收。 */
+    private static final String NO_ATTRIBUTE = "meridian:none";
+
     private BrewElixirIntake() {
         // 只做计算，入账由宿主活动原子提交。
     }
@@ -48,13 +51,13 @@ public final class BrewElixirIntake {
 
     private static Intake fill(dev.kizuna.meridian.core.BodySnapshot body, String attribute,
                                double amount, double density) {
-        // 按经脉身份依次装入本行真元，容量不足的剩余药力直接浪费。
+        // 按经脉身份依次装入，本行真元只进本行的经；容量不足的剩余药力直接浪费。
         var tag = new DefinitionId(MERIDIAN_TAG + attribute.substring(attribute.indexOf(':') + 1));
         var changes = new ArrayList<QiAccountChange>();
         var credits = new ArrayList<QiInventory>();
         double left = amount;
         List<Anatomy.MeridianDefinition> targets = body.structure().meridians().stream()
-                .filter(meridian -> meridian.tags().contains(tag))
+                .filter(meridian -> attribute.equals(NO_ATTRIBUTE) || meridian.tags().contains(tag))
                 .sorted(Comparator.comparing(meridian -> meridian.id().value())).toList();
         for (Anatomy.MeridianDefinition meridian : targets) {
             double fits = Math.min(left, room(body, meridian) * density);

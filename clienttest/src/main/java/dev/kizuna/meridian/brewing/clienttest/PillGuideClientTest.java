@@ -21,14 +21,16 @@ public final class PillGuideClientTest implements FabricClientGameTest {
     private static final String SCENE = "pill_guide";
     private static final int WIDTH = 1280;
     private static final int HEIGHT = 720;
-    private static final int PAGES = 4;
+    private static final int PAGES = 26;
     private static final int SCROLL = -12;
     private static final int SLOT_CENTER = 8;
-    /** 快捷栏头两格在原版背包菜单里的格号。 */
+    /** 快捷栏头几格在原版背包菜单里的格号。 */
     private static final int FIRST_HOTBAR_SLOT = 36;
     private static final List<String> ITEMS = List.of(
             "meridian_brewing:pill[meridian_brewing:pill_recipe=\"houji\"]",
-            "meridian_brewing:pill_scroll[meridian_brewing:pill_recipe=\"jingang\"]");
+            "meridian_brewing:pill_scroll[meridian_brewing:pill_recipe=\"jingang\"]",
+            "meridian_brewing:pill[meridian_brewing:pill_recipe=\"bigu\"]");
+    private static final List<String> SHOTS = List.of("pill", "scroll", "timed");
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -93,7 +95,7 @@ public final class PillGuideClientTest implements FabricClientGameTest {
             if (!pointed) {
                 throw new AssertionError(version + " 界面里鼠标没指着第 " + slot + " 格的东西");
             }
-            stage.shoot("pill_tooltip_" + version + "_" + (index == 0 ? "pill" : "scroll"));
+            stage.shoot("pill_tooltip_" + version + "_" + SHOTS.get(index));
         }
         context.setScreen(() -> null);
     }

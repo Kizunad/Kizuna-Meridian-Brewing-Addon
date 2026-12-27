@@ -82,6 +82,20 @@ public class PillFurnaceModelTest {
         lidMeetsTheCues(PillFurnaceLid.THIRD_TIER);
     }
 
+    @Test
+    public void theClayLidRestsOnTheShelf() {
+        // 小泥炉的盖跟着手走：第 22 刻搁稳，搁着不浮；提着时离炉口最高；顶上压着方块时只提一点，不进那个方块。
+        PillFurnaceLid lid = PillFurnaceLid.FIRST_TIER;
+        var aside = lid.at(PillFurnaceLid.Clip.OPEN, 22);
+        assertEquals(aside, lid.resting(PillFurnaceBlock.Lid.EAST, 0));
+        assertEquals(aside, lid.resting(PillFurnaceBlock.Lid.EAST, 10));
+        assertEquals(aside, lid.at(PillFurnaceLid.Clip.CLOSE, 0));
+        assertEquals(PillFurnaceLid.Pose.SHUT, lid.at(PillFurnaceLid.Clip.CLOSE, 20));
+        assertEquals(PillFurnaceLid.Pose.SHUT, lid.at(PillFurnaceLid.Clip.TAKE, 23));
+        assertTrue(lid.resting(PillFurnaceBlock.Lid.AJAR, 0).y() > 4);
+        assertTrue(lid.resting(PillFurnaceBlock.Lid.RAISED, 0).y() + 15.2 < 16.01);
+    }
+
     private static void lidMeetsTheCues(PillFurnaceLid lid) {
         // 炼丹剪辑的事件刻上，盖要正好到位：第 17 刻移开，封炉第 20 刻盖上，取丹第 17 刻开着，出丹渣第 12 刻落回。
         var aside = lid.resting(PillFurnaceBlock.Lid.WEST, 0);

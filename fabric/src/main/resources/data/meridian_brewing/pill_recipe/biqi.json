@@ -1,0 +1,74 @@
+{
+  "fire": "soul_fire",
+  "stages": {
+    "gentle_fire": {
+      "heat": [
+        60,
+        75
+      ],
+      "seconds": 40
+    },
+    "strong_fire": {
+      "heat": [
+        85,
+        95
+      ],
+      "seconds": 60
+    },
+    "tempering": {
+      "heat": [
+        70,
+        80
+      ],
+      "seconds": 100
+    }
+  },
+  "primaries": [
+    "meridian_brewing:dried_pufferfish",
+    "minecraft:sea_pickle"
+  ],
+  "accessory": {
+    "item": "minecraft:seagrass",
+    "window": [
+      10,
+      20
+    ]
+  },
+  "catalyst": {
+    "item": "minecraft:prismarine_shard",
+    "window": [
+      34,
+      44
+    ]
+  },
+  "qi": {
+    "source": "any",
+    "min_ambient_concentration": 0,
+    "min_self_density": 0,
+    "min_furnace_tier": 1,
+    "attributes": []
+  },
+  "tempering_qi_per_second": 0.4,
+  "growth": [],
+  "effects": [
+    {
+      "type": "oxygen_bonus",
+      "bonus": 2.0,
+      "seconds": 180
+    }
+  ],
+  "toxin": {
+    "element": "meridian:metal",
+    "levels": 1
+  },
+  "yield": {
+    "poor": 1,
+    "common": 2,
+    "fine": 3,
+    "superior": 4
+  },
+  "sources": [
+    "shipwreck",
+    "ocean_ruin"
+  ]
+}

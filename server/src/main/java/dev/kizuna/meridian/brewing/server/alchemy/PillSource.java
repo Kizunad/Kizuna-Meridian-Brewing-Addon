@@ -13,6 +13,8 @@ public enum PillSource {
     STRONGHOLD_LIBRARY("minecraft:chests/stronghold_library"),
     JUNGLE_TEMPLE("minecraft:chests/jungle_temple"),
     DESERT_PYRAMID("minecraft:chests/desert_pyramid"),
+    SHIPWRECK("minecraft:chests/shipwreck_treasure"),
+    OCEAN_RUIN("minecraft:chests/underwater_ruin_big", "minecraft:chests/underwater_ruin_small"),
     WITCH("minecraft:entities/witch"),
     BOSS("minecraft:entities/wither", "minecraft:entities/warden", "minecraft:entities/elder_guardian");
 

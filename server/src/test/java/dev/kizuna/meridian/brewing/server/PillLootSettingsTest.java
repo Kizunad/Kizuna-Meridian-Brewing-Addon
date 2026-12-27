@@ -24,6 +24,8 @@ public class PillLootSettingsTest {
         assertEquals(0.05, settings.chance(PillSource.WITCH), 1e-12);
         assertEquals(0.30, settings.chance(PillSource.WITCH_HUT), 1e-12);
         assertEquals(0.30, settings.chance(PillSource.BOSS), 1e-12);
+        assertEquals(0.25, settings.chance(PillSource.SHIPWRECK), 1e-12);
+        assertEquals(0.10, settings.chance(PillSource.OCEAN_RUIN), 1e-12);
     }
 
     @Test

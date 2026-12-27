@@ -11,7 +11,7 @@ import java.util.function.BiConsumer;
 
 /**
  * 丹方掉落几率，在 {@code meridian-brewing.properties} 的 {@code pill.scroll_chance.*} 里，键名是 {@link PillSource#path()}。
- * 前四处的默认值是用户 12-18 定的；沼泽小屋和三种高级 Boss 是 12-26 加的初值。
+ * 前四处的默认值是用户 12-18 定的；沼泽小屋和三种高级 Boss 是 12-26 加的初值，沉船和海底废墟是 12-27 加的初值。
  */
 public record PillLootSettings(Map<PillSource, Double> chances) {
     public static final String PREFIX = "pill.scroll_chance.";

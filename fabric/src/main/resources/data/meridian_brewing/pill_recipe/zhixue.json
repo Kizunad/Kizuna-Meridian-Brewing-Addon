@@ -1,0 +1,73 @@
+{
+  "fire": "sun_fire",
+  "stages": {
+    "gentle_fire": {
+      "heat": [
+        60,
+        75
+      ],
+      "seconds": 30
+    },
+    "strong_fire": {
+      "heat": [
+        80,
+        90
+      ],
+      "seconds": 50
+    },
+    "tempering": {
+      "heat": [
+        70,
+        80
+      ],
+      "seconds": 80
+    }
+  },
+  "primaries": [
+    "meridian_brewing:withered_bush_ash",
+    "meridian_brewing:dry_poppy"
+  ],
+  "accessory": {
+    "item": "minecraft:cobweb",
+    "window": [
+      8,
+      18
+    ]
+  },
+  "catalyst": {
+    "item": "minecraft:resin_clump",
+    "window": [
+      28,
+      38
+    ]
+  },
+  "qi": {
+    "source": "any",
+    "min_ambient_concentration": 0,
+    "min_self_density": 0,
+    "min_furnace_tier": 1,
+    "attributes": []
+  },
+  "tempering_qi_per_second": 0.3,
+  "growth": [],
+  "effects": [
+    {
+      "type": "natural_healing",
+      "multiplier": 1.5,
+      "seconds": 120
+    }
+  ],
+  "toxin": {
+    "element": "meridian:metal",
+    "levels": 1
+  },
+  "yield": {
+    "poor": 1,
+    "common": 2,
+    "fine": 3,
+    "superior": 4
+  },
+  "sources": [
+    "apothecary"
+  ]
+}

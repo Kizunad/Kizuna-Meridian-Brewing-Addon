@@ -33,6 +33,11 @@ kizunaWorkspace.includeSource('vanilla-damage', [
         fabric: 'dev.kizuna.meridian.vanilla:fabric',
         server: 'dev.kizuna.meridian.vanilla:server'
 ])
+// 止血丹的药性给自然回血乘倍数，登记在原版治疗附属里；它是硬依赖。
+kizunaWorkspace.includeSource('vanilla-healing', [
+        fabric: 'dev.kizuna.meridian.healing:fabric',
+        server: 'dev.kizuna.meridian.healing:server'
+])
 // 状态图标的客户端场景读界面框架排出来的格位；bs3d 也组合它，坐标相同，先在这里按完整映射登记。
 kizunaWorkspace.includeSource('inventory-ui', [
         '': 'dev.kizuna.inventoryui:kizuna-inventory-ui-framework',

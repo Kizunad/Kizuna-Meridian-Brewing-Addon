@@ -1,5 +1,6 @@
 package dev.kizuna.meridian.brewing.fabric;
 
+import dev.kizuna.meridian.brewing.server.alchemy.PillEffect;
 import dev.kizuna.meridian.brewing.server.alchemy.PillGrowth;
 import dev.kizuna.meridian.brewing.server.alchemy.PillRecipe;
 import dev.kizuna.meridian.brewing.server.alchemy.PillSource;
@@ -15,6 +16,8 @@ import java.util.Locale;
 import java.util.Set;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 
 /**
  * 「吃了加什么」这几句，从丹方数据拼出来：图鉴、丹丸和丹方的悬浮说明用的是同一份，数据一改都跟着变。
@@ -59,14 +62,46 @@ public final class PillTexts {
                 PREFIX + (ids.size() == 1 ? "growth_one" : "growth_each"), targets(same.kind(), ids),
                 Component.translatable(PREFIX + "stat." + same.stat()), amount(same.kind(), same.amount()),
                 amount(same.kind(), same.cap()))));
+        recipe.effects().forEach(effect -> lines.add(boon(effect)));
         return List.copyOf(lines);
+    }
+
+    /** 一项药效一句，数字都从丹方来。 */
+    private static Component boon(PillEffect effect) {
+        String key = PREFIX + "boon.";
+        return switch (effect) {
+            case PillEffect.OxygenBonus oxygen -> Component.translatable(key + "oxygen_bonus",
+                    number(oxygen.seconds()), number(1 + oxygen.bonus()));
+            case PillEffect.CureAndWard ward -> Component.translatable(key + "cure_and_ward",
+                    join(ward.effects().stream().<Component>map(id -> Component.translatable(
+                            Util.makeDescriptionId("effect", Identifier.parse(id)))).toList()),
+                    number(ward.seconds()));
+            case PillEffect.Food food -> Component.translatable(key + "food", food.food(), number(food.saturation()));
+            case PillEffect.HungerRate hunger -> Component.translatable(key + "hunger_rate",
+                    number(hunger.seconds()), percent(hunger.multiplier()));
+            case PillEffect.NaturalHealing healing -> Component.translatable(key + "natural_healing",
+                    number(healing.seconds()), number(healing.multiplier()));
+            case PillEffect.FatigueRecovery fatigue -> Component.translatable(
+                    key + "fatigue_recovery." + lower(fatigue.target()), number(fatigue.seconds()),
+                    number(fatigue.halfLifeSeconds()));
+            case PillEffect.TissueHealing tissue -> Component.translatable(key + "tissue_healing",
+                    number(tissue.seconds()), join(tissue.tissueKinds().stream().<Component>map(kind ->
+                            Component.translatable(PREFIX + "tissue." + path(kind))).toList()),
+                    percent(tissue.maxHpRatio()));
+            case PillEffect.QiRestore qi -> Component.translatable(key + "qi_restore", number(qi.seconds()),
+                    number(qi.amount()), Component.translatable(PREFIX + "qi." + path(qi.attribute())));
+            case PillEffect.ClearPillToxin clear -> Component.translatable(key + "clear_pill_toxin",
+                    clear.levels(), number(clear.cooldownSeconds()));
+        };
     }
 
     /** 服一颗留多少丹毒。 */
     public static Component toxin(PillRecipe recipe) {
-        String element = recipe.toxinElement().substring(recipe.toxinElement().indexOf(':') + 1);
+        if (recipe.toxinLevels() == 0) {
+            return Component.translatable(PREFIX + "toxin.none");
+        }
         return Component.translatable(PREFIX + "toxin",
-                Component.translatable("effect.meridian_brewing." + element + "_toxin"), recipe.toxinLevels());
+                Component.translatable("effect.meridian_brewing." + path(recipe.toxinElement()) + "_toxin"), recipe.toxinLevels());
     }
 
     /** 要几阶炉。 */
@@ -155,7 +190,15 @@ public final class PillTexts {
         if (kind.equals("part")) {
             return Component.translatable(PREFIX + "points", number(value));
         }
+        return percent(value);
+    }
+
+    private static Component percent(double value) {
         return Component.literal(number(value * PERCENT) + "%");
+    }
+
+    private static String path(String id) {
+        return id.substring(id.indexOf(':') + 1);
     }
 
     static Component join(List<Component> parts) {

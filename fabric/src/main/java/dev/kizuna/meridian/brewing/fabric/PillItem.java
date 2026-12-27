@@ -56,7 +56,7 @@ final class PillItem extends Item {
 
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        // 只有玩家服丹长身体（NPC 暂不）；丹方不认得或身体暂停时丹留在手里。
+        // 只有玩家服丹长身体（NPC 暂不）；丹方不认得、身体暂停或眼下吃不得时丹留在手里。
         if (level.isClientSide() || !(entity instanceof ServerPlayer player)) {
             return stack;
         }
