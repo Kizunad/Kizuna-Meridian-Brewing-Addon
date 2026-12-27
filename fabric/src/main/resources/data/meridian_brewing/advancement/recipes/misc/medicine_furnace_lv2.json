@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_medicine_furnace_lv1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "meridian_brewing:medicine_furnace_lv1"
+          }
+        ]
+      }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "meridian_brewing:medicine_furnace_lv2"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_medicine_furnace_lv1",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "meridian_brewing:medicine_furnace_lv2"
+    ]
+  }
+}

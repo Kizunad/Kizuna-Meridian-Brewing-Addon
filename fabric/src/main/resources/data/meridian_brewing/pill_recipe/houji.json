@@ -1,0 +1,115 @@
+{
+  "fire": "sun_fire",
+  "stages": {
+    "gentle_fire": {
+      "heat": [
+        66,
+        80
+      ],
+      "seconds": 50
+    },
+    "strong_fire": {
+      "heat": [
+        86,
+        96
+      ],
+      "seconds": 45
+    },
+    "tempering": {
+      "heat": [
+        70,
+        80
+      ],
+      "seconds": 110
+    }
+  },
+  "primaries": [
+    "minecraft:beef",
+    "minecraft:egg"
+  ],
+  "accessory": {
+    "item": "minecraft:pumpkin_seeds",
+    "window": [
+      9,
+      19
+    ]
+  },
+  "catalyst": {
+    "item": "minecraft:honey_bottle",
+    "window": [
+      29,
+      39
+    ]
+  },
+  "qi": {
+    "source": "any",
+    "min_ambient_concentration": 0,
+    "min_self_density": 0,
+    "min_furnace_tier": 1,
+    "attributes": []
+  },
+  "tempering_qi_per_second": 0.4,
+  "growth": [
+    {
+      "target": {
+        "type": "part_hp",
+        "id": "left_upper_arm"
+      },
+      "amount": 0.4,
+      "recipe_cap": 4
+    },
+    {
+      "target": {
+        "type": "part_hp",
+        "id": "right_upper_arm"
+      },
+      "amount": 0.4,
+      "recipe_cap": 4
+    },
+    {
+      "target": {
+        "type": "part_hp",
+        "id": "left_forearm"
+      },
+      "amount": 0.4,
+      "recipe_cap": 4
+    },
+    {
+      "target": {
+        "type": "part_hp",
+        "id": "right_forearm"
+      },
+      "amount": 0.4,
+      "recipe_cap": 4
+    },
+    {
+      "target": {
+        "type": "part_hp",
+        "id": "left_hand"
+      },
+      "amount": 0.2,
+      "recipe_cap": 2
+    },
+    {
+      "target": {
+        "type": "part_hp",
+        "id": "right_hand"
+      },
+      "amount": 0.2,
+      "recipe_cap": 2
+    }
+  ],
+  "toxin": {
+    "element": "meridian:earth",
+    "levels": 1
+  },
+  "yield": {
+    "poor": 1,
+    "common": 2,
+    "fine": 3,
+    "superior": 4
+  },
+  "sources": [
+    "apothecary"
+  ]
+}

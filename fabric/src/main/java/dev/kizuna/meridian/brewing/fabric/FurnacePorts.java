@@ -14,7 +14,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -22,6 +21,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 /** 锅沿和炉底只在完整、已加载的炉上交接物品。手持和落地堆叠走同一笔交易。 */
@@ -43,9 +43,8 @@ record FurnacePorts(ServerLevel level, FurnaceLayout layout, FurnaceBatch batch)
     InteractionResult use(ServerPlayer player, InteractionHand hand, BlockPos clicked) {
         var stack = player.getItemInHand(hand);
         Port port = handPort(clicked);
-        // 直接点营火时锹仍走原版灭火；点外围底座则拨低整个炉的火档。
-        if (port == Port.FUEL && stack.is(ItemTags.SHOVELS) && !level.getBlockState(clicked).is(
-                BlockTags.CAMPFIRES)) {
+        // 直接点营火、火口时锹是灭火；点外围底座则拨低整个炉的火档。
+        if (port == Port.FUEL && stack.is(ItemTags.SHOVELS) && !onFire(clicked)) {
             if (batch.fireLimit > 0) {
                 batch.fireLimit--;
                 if (!player.hasInfiniteMaterials()) {
@@ -85,6 +84,7 @@ record FurnacePorts(ServerLevel level, FurnaceLayout layout, FurnaceBatch batch)
             BrewingItemReturns.giveOrDrop(player, trade.output());
         }
         player.sendOverlayMessage(describe(player));
+        MedicineFurnaceBlockEntity.show(this);
         return InteractionResult.SUCCESS;
     }
 
@@ -121,6 +121,16 @@ record FurnacePorts(ServerLevel level, FurnaceLayout layout, FurnaceBatch batch)
         return false;
     }
 
+    private boolean onFire(BlockPos pos) {
+        return layout.pattern().fires().stream().anyMatch(cell -> layout.world(cell).equals(pos));
+    }
+
+    private static boolean lit(BlockState state) {
+        // 旧炉的火是营火，整座放下的炉是火口那一格。
+        return CampfireBlock.isLitCampfire(state) || state.getBlock() instanceof MedicineFurnacePartBlock
+                && state.getValue(PlacedFurnacePart.LIT);
+    }
+
     private Port handPort(BlockPos pos) {
         int fireY = layout.pattern().fires().getFirst().offset().getY();
         for (Cell cell : layout.pattern().cells()) {
@@ -129,6 +139,8 @@ record FurnacePorts(ServerLevel level, FurnaceLayout layout, FurnaceBatch batch)
             }
             return switch (cell.role()) {
                 case RIM -> Port.KETTLE;
+                // 整座放下的炉，锅里的汤也点得到，和点锅沿一样。
+                case LIQUID -> layout.placed() ? Port.KETTLE : Port.NONE;
                 case FIRES -> Port.FUEL;
                 case BODY -> cell.offset().getY() <= fireY ? Port.FUEL : Port.NONE;
                 default -> Port.NONE;
@@ -227,7 +239,7 @@ record FurnacePorts(ServerLevel level, FurnaceLayout layout, FurnaceBatch batch)
         }
         int lit = 0;
         for (Cell fire : layout.pattern().fires()) {
-            if (CampfireBlock.isLitCampfire(level.getBlockState(layout.world(fire)))) {
+            if (lit(level.getBlockState(layout.world(fire)))) {
                 lit++;
             }
         }
@@ -236,6 +248,12 @@ record FurnacePorts(ServerLevel level, FurnaceLayout layout, FurnaceBatch batch)
     }
 
     void tickSecond() {
+        advance();
+        MedicineFurnaceBlockEntity.show(this);
+    }
+
+    private void advance() {
+        // 炉钟走一秒。
         if (automatic()) {
             FurnaceWorkers.tend(this);
             if (FurnaceWorkers.worker(this) == null) {
@@ -327,6 +345,8 @@ record FurnacePorts(ServerLevel level, FurnaceLayout layout, FurnaceBatch batch)
                 return switch (cell.role()) {
                     case LIQUID, FEED -> Port.KETTLE;
                     case FIRES, HEARTH -> Port.FUEL;
+                    // 整座放下的炉里，锅沿那一格同时是锅口，炉底那一格同时是炉膛，掉进格子里就算。
+                    case RIM, BODY -> layout.placed() ? handPort(pos) : Port.NONE;
                     default -> Port.NONE;
                 };
             }

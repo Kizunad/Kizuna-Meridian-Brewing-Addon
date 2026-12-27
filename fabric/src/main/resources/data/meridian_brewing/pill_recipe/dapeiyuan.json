@@ -1,0 +1,204 @@
+{
+  "fire": "sun_fire",
+  "stages": {
+    "gentle_fire": {
+      "heat": [
+        64,
+        72
+      ],
+      "seconds": 70
+    },
+    "strong_fire": {
+      "heat": [
+        88,
+        94
+      ],
+      "seconds": 75
+    },
+    "tempering": {
+      "heat": [
+        72,
+        78
+      ],
+      "seconds": 210
+    }
+  },
+  "primaries": [
+    "minecraft:golden_apple",
+    "minecraft:torchflower",
+    "minecraft:glistering_melon_slice"
+  ],
+  "accessory": {
+    "item": "minecraft:honey_bottle",
+    "window": [
+      22,
+      27
+    ]
+  },
+  "catalyst": {
+    "item": "minecraft:totem_of_undying",
+    "window": [
+      56,
+      61
+    ]
+  },
+  "qi": {
+    "source": "any",
+    "min_ambient_concentration": 0,
+    "min_self_density": 0,
+    "min_furnace_tier": 2,
+    "attributes": []
+  },
+  "tempering_qi_per_second": 1.0,
+  "growth": [
+    {
+      "target": {
+        "type": "part_hp",
+        "id": "head"
+      },
+      "amount": 0.2,
+      "recipe_cap": 1
+    },
+    {
+      "target": {
+        "type": "part_hp",
+        "id": "neck"
+      },
+      "amount": 0.2,
+      "recipe_cap": 1
+    },
+    {
+      "target": {
+        "type": "part_hp",
+        "id": "chest"
+      },
+      "amount": 0.2,
+      "recipe_cap": 1
+    },
+    {
+      "target": {
+        "type": "part_hp",
+        "id": "abdomen"
+      },
+      "amount": 0.2,
+      "recipe_cap": 1
+    },
+    {
+      "target": {
+        "type": "part_hp",
+        "id": "pelvis"
+      },
+      "amount": 0.2,
+      "recipe_cap": 1
+    },
+    {
+      "target": {
+        "type": "part_hp",
+        "id": "left_upper_arm"
+      },
+      "amount": 0.2,
+      "recipe_cap": 1
+    },
+    {
+      "target": {
+        "type": "part_hp",
+        "id": "right_upper_arm"
+      },
+      "amount": 0.2,
+      "recipe_cap": 1
+    },
+    {
+      "target": {
+        "type": "part_hp",
+        "id": "left_forearm"
+      },
+      "amount": 0.2,
+      "recipe_cap": 1
+    },
+    {
+      "target": {
+        "type": "part_hp",
+        "id": "right_forearm"
+      },
+      "amount": 0.2,
+      "recipe_cap": 1
+    },
+    {
+      "target": {
+        "type": "part_hp",
+        "id": "left_hand"
+      },
+      "amount": 0.2,
+      "recipe_cap": 1
+    },
+    {
+      "target": {
+        "type": "part_hp",
+        "id": "right_hand"
+      },
+      "amount": 0.2,
+      "recipe_cap": 1
+    },
+    {
+      "target": {
+        "type": "part_hp",
+        "id": "left_thigh"
+      },
+      "amount": 0.2,
+      "recipe_cap": 1
+    },
+    {
+      "target": {
+        "type": "part_hp",
+        "id": "right_thigh"
+      },
+      "amount": 0.2,
+      "recipe_cap": 1
+    },
+    {
+      "target": {
+        "type": "part_hp",
+        "id": "left_lower_leg"
+      },
+      "amount": 0.2,
+      "recipe_cap": 1
+    },
+    {
+      "target": {
+        "type": "part_hp",
+        "id": "right_lower_leg"
+      },
+      "amount": 0.2,
+      "recipe_cap": 1
+    },
+    {
+      "target": {
+        "type": "part_hp",
+        "id": "left_foot"
+      },
+      "amount": 0.2,
+      "recipe_cap": 1
+    },
+    {
+      "target": {
+        "type": "part_hp",
+        "id": "right_foot"
+      },
+      "amount": 0.2,
+      "recipe_cap": 1
+    }
+  ],
+  "toxin": {
+    "element": "meridian:earth",
+    "levels": 2
+  },
+  "yield": {
+    "poor": 1,
+    "common": 1,
+    "fine": 2,
+    "superior": 3
+  },
+  "sources": [
+    "boss"
+  ]
+}

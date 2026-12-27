@@ -1,28 +1,75 @@
 package dev.kizuna.meridian.brewing.fabric.alchemy;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertThrows;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.kizuna.meridian.brewing.fabric.PillOrder;
+import dev.kizuna.meridian.brewing.fabric.PillTexts;
 import dev.kizuna.meridian.brewing.server.alchemy.PillGrowth;
 import dev.kizuna.meridian.brewing.server.alchemy.PillRecipe;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.junit.Test;
 
-/** 包里带的第一批丹方都能读，字段写错的直接报错。 */
+/** 包里带的丹方都能读，字段写错的直接报错。 */
 public final class PillRecipeJsonTest {
-    private static final List<String> BUNDLED = List.of("zhuangjin", "tiebi", "yangxin", "gushen", "peiyuan", "tiegu");
+    private static final List<String> BUNDLED = PillOrder.IDS;
 
     @Test
     public void bundledRecipesAllParse() throws Exception {
         for (String id : BUNDLED) {
             PillRecipe recipe = PillRecipeJson.parse(id, read(id));
             assertEquals(id, recipe.id());
+        }
+    }
+
+    @Test
+    public void orderListsExactlyTheBundledFiles() throws Exception {
+        Path folder = Path.of(PillRecipeJsonTest.class.getResource("/data/meridian_brewing/pill_recipe").toURI());
+        try (var files = Files.list(folder)) {
+            Set<String> ids = new HashSet<>(files.map(file -> file.getFileName().toString().replace(".json", ""))
+                    .toList());
+            assertEquals(ids, new HashSet<>(BUNDLED));
+        }
+        assertEquals(new HashSet<>(BUNDLED).size(), BUNDLED.size());
+    }
+
+    @Test
+    public void everyBundledRecipeHasItsOwnPrimariesAndASource() throws Exception {
+        // 起火按主药组合认丹方，两张一样就只认得出一张；没写来路的玩家拿不到。
+        var seen = new HashMap<Set<String>, String>();
+        for (String id : BUNDLED) {
+            PillRecipe recipe = PillRecipeJson.parse(id, read(id));
+            String other = seen.put(Set.copyOf(recipe.primaries()), id);
+            assertNull(id + " 和 " + other + " 主药一样", other);
+            assertFalse(id + " 没有来路", recipe.sources().isEmpty());
+        }
+    }
+
+    @Test
+    public void capsOfAllPillsFitTheShareGrowthAllowsPills() throws Exception {
+        // 每张丹方的上限、所有丹方对同一处的上限合计，都不超过成长账许丹药给的那一份，图鉴写的数才吃得到。
+        var totals = new HashMap<PillGrowth.Target, Double>();
+        for (String id : BUNDLED) {
+            for (PillGrowth growth : PillRecipeJson.parse(id, read(id)).growth()) {
+                double cap = PillTexts.pillCap(growth.target());
+                assertTrue(id + " 的上限超过丹药那一份：" + growth, growth.recipeCap() <= cap + 1e-9);
+                double total = totals.merge(growth.target(), growth.recipeCap(), Double::sum);
+                assertTrue("各丹合计超过丹药那一份：" + growth.target() + " " + total, total <= cap + 1e-9);
+            }
         }
     }
 

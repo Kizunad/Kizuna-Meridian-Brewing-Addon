@@ -33,7 +33,12 @@ final class BrewingWeights {
             Map.entry("witch_cauldron", 8000),
             Map.entry("iron_brazier", 5000),
             Map.entry("iron_stove", 12000),
+            Map.entry("medicine_furnace_lv1", 50000),
+            Map.entry("medicine_furnace_lv2", 90000),
+            Map.entry("medicine_furnace_lv3", 160000),
             Map.entry("pill_furnace", 15000),
+            Map.entry("pill_furnace_lv2", 60000),
+            Map.entry("pill_furnace_lv3", 220000),
             Map.entry("pill", 5),
             Map.entry("pill_dross", 5),
             Map.entry("pill_scroll", 10));

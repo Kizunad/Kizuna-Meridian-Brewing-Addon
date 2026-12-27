@@ -1,0 +1,1603 @@
+{
+  "camera": {
+    "yaw": 35,
+    "pitch": 25
+  },
+  "steps": [
+    {
+      "name": "water",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "block",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "state": "meridian_brewing:medicine_furnace_lv1[facing=south]"
+        },
+        {
+          "do": "camera",
+          "to": 0.3,
+          "yaw": 35,
+          "pitch": 40
+        },
+        {
+          "do": "highlight",
+          "box": [
+            0,
+            1,
+            0,
+            1,
+            1,
+            1
+          ],
+          "tone": "place",
+          "label": "$when",
+          "to": 0.55
+        },
+        {
+          "do": "item",
+          "item": "$item",
+          "path": [
+            [
+              1,
+              2.756,
+              3.6
+            ],
+            [
+              1,
+              1.356,
+              1
+            ]
+          ],
+          "arc": 0.8,
+          "size": 1.0,
+          "from": 0.05,
+          "to": 0.5
+        },
+        {
+          "do": "particles",
+          "kind": "splash",
+          "at": [
+            1,
+            1.406,
+            1
+          ],
+          "spread": [
+            0.25,
+            0,
+            0.25
+          ],
+          "count": 8,
+          "from": 0.5,
+          "to": 0.95
+        },
+        {
+          "do": "liquid",
+          "area": [
+            0,
+            1,
+            0,
+            1,
+            1,
+            1
+          ],
+          "levels": [
+            0.01,
+            0.356
+          ],
+          "inset": 0.238,
+          "round": true,
+          "from": 0.5,
+          "to": 1
+        }
+      ]
+    },
+    {
+      "name": "primary",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "block",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "state": "meridian_brewing:medicine_furnace_lv1[facing=south]"
+        },
+        {
+          "do": "camera",
+          "to": 0.3,
+          "yaw": 35,
+          "pitch": 40
+        },
+        {
+          "do": "highlight",
+          "box": [
+            0,
+            1,
+            0,
+            1,
+            1,
+            1
+          ],
+          "tone": "place",
+          "label": "$when",
+          "to": 0.55
+        },
+        {
+          "do": "item",
+          "item": "$item",
+          "path": [
+            [
+              1,
+              2.756,
+              3.6
+            ],
+            [
+              1,
+              1.356,
+              1
+            ]
+          ],
+          "arc": 1.2,
+          "size": 1.0,
+          "from": 0.1,
+          "to": 0.55
+        },
+        {
+          "do": "particles",
+          "kind": "splash",
+          "at": [
+            1,
+            1.406,
+            1
+          ],
+          "spread": [
+            0.25,
+            0,
+            0.25
+          ],
+          "count": 8,
+          "from": 0.5,
+          "to": 0.95
+        },
+        {
+          "do": "liquid",
+          "area": [
+            0,
+            1,
+            0,
+            1,
+            1,
+            1
+          ],
+          "levels": [
+            0.356,
+            0.356
+          ],
+          "inset": 0.238,
+          "round": true,
+          "from": 0.55,
+          "to": 1,
+          "color": "#6F8B3D"
+        }
+      ]
+    },
+    {
+      "name": "base",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "block",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "state": "meridian_brewing:medicine_furnace_lv1[facing=south]"
+        },
+        {
+          "do": "camera",
+          "to": 0.3,
+          "yaw": 35,
+          "pitch": 40
+        },
+        {
+          "do": "highlight",
+          "box": [
+            0,
+            1,
+            0,
+            1,
+            1,
+            1
+          ],
+          "tone": "place",
+          "label": "$when",
+          "to": 0.55
+        },
+        {
+          "do": "item",
+          "item": "$item",
+          "path": [
+            [
+              1,
+              2.756,
+              3.6
+            ],
+            [
+              1,
+              1.356,
+              1
+            ]
+          ],
+          "arc": 1.2,
+          "size": 1.0,
+          "from": 0.1,
+          "to": 0.55
+        },
+        {
+          "do": "particles",
+          "kind": "splash",
+          "at": [
+            1,
+            1.406,
+            1
+          ],
+          "spread": [
+            0.25,
+            0,
+            0.25
+          ],
+          "count": 8,
+          "from": 0.5,
+          "to": 0.95
+        },
+        {
+          "do": "liquid",
+          "area": [
+            0,
+            1,
+            0,
+            1,
+            1,
+            1
+          ],
+          "levels": [
+            0.356,
+            0.356
+          ],
+          "inset": 0.238,
+          "round": true,
+          "from": 0.55,
+          "to": 1,
+          "color": "#6F8B3D"
+        }
+      ]
+    },
+    {
+      "name": "propellant",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "block",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "state": "meridian_brewing:medicine_furnace_lv1[facing=south]"
+        },
+        {
+          "do": "camera",
+          "to": 0.3,
+          "yaw": 35,
+          "pitch": 40
+        },
+        {
+          "do": "highlight",
+          "box": [
+            0,
+            1,
+            0,
+            1,
+            1,
+            1
+          ],
+          "tone": "place",
+          "label": "$when",
+          "to": 0.55
+        },
+        {
+          "do": "item",
+          "item": "$item",
+          "path": [
+            [
+              1,
+              2.756,
+              3.6
+            ],
+            [
+              1,
+              1.356,
+              1
+            ]
+          ],
+          "arc": 1.2,
+          "size": 1.0,
+          "from": 0.1,
+          "to": 0.55
+        },
+        {
+          "do": "particles",
+          "kind": "splash",
+          "at": [
+            1,
+            1.406,
+            1
+          ],
+          "spread": [
+            0.25,
+            0,
+            0.25
+          ],
+          "count": 8,
+          "from": 0.5,
+          "to": 0.95
+        },
+        {
+          "do": "liquid",
+          "area": [
+            0,
+            1,
+            0,
+            1,
+            1,
+            1
+          ],
+          "levels": [
+            0.356,
+            0.356
+          ],
+          "inset": 0.238,
+          "round": true,
+          "from": 0.55,
+          "to": 1,
+          "color": "#5E6B66"
+        }
+      ]
+    },
+    {
+      "name": "accessory",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "block",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "state": "meridian_brewing:medicine_furnace_lv1[facing=south]"
+        },
+        {
+          "do": "camera",
+          "to": 0.3,
+          "yaw": 35,
+          "pitch": 40
+        },
+        {
+          "do": "highlight",
+          "box": [
+            0,
+            1,
+            0,
+            1,
+            1,
+            1
+          ],
+          "tone": "place",
+          "label": "$when",
+          "to": 0.55
+        },
+        {
+          "do": "item",
+          "item": "$item",
+          "path": [
+            [
+              1,
+              2.756,
+              3.6
+            ],
+            [
+              1,
+              1.356,
+              1
+            ]
+          ],
+          "arc": 1.2,
+          "size": 1.0,
+          "from": 0.1,
+          "to": 0.55
+        },
+        {
+          "do": "particles",
+          "kind": "splash",
+          "at": [
+            1,
+            1.406,
+            1
+          ],
+          "spread": [
+            0.25,
+            0,
+            0.25
+          ],
+          "count": 8,
+          "from": 0.5,
+          "to": 0.95
+        },
+        {
+          "do": "liquid",
+          "area": [
+            0,
+            1,
+            0,
+            1,
+            1,
+            1
+          ],
+          "levels": [
+            0.356,
+            0.356
+          ],
+          "inset": 0.238,
+          "round": true,
+          "from": 0.55,
+          "to": 1,
+          "color": "#9A7B32"
+        }
+      ]
+    },
+    {
+      "name": "catalyst",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "block",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "state": "meridian_brewing:medicine_furnace_lv1[facing=south]"
+        },
+        {
+          "do": "camera",
+          "to": 0.3,
+          "yaw": 35,
+          "pitch": 40
+        },
+        {
+          "do": "highlight",
+          "box": [
+            0,
+            1,
+            0,
+            1,
+            1,
+            1
+          ],
+          "tone": "place",
+          "label": "$when",
+          "to": 0.55
+        },
+        {
+          "do": "item",
+          "item": "$item",
+          "path": [
+            [
+              1,
+              2.756,
+              3.6
+            ],
+            [
+              1,
+              1.356,
+              1
+            ]
+          ],
+          "arc": 1.2,
+          "size": 1.0,
+          "from": 0.1,
+          "to": 0.55
+        },
+        {
+          "do": "particles",
+          "kind": "splash",
+          "at": [
+            1,
+            1.406,
+            1
+          ],
+          "spread": [
+            0.25,
+            0,
+            0.25
+          ],
+          "count": 8,
+          "from": 0.5,
+          "to": 0.95
+        },
+        {
+          "do": "liquid",
+          "area": [
+            0,
+            1,
+            0,
+            1,
+            1,
+            1
+          ],
+          "levels": [
+            0.356,
+            0.356
+          ],
+          "inset": 0.238,
+          "round": true,
+          "from": 0.55,
+          "to": 1,
+          "color": "#7C6A9A"
+        }
+      ]
+    },
+    {
+      "name": "other_item",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "block",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "state": "meridian_brewing:medicine_furnace_lv1[facing=south]"
+        },
+        {
+          "do": "camera",
+          "to": 0.3,
+          "yaw": 35,
+          "pitch": 40
+        },
+        {
+          "do": "highlight",
+          "box": [
+            0,
+            1,
+            0,
+            1,
+            1,
+            1
+          ],
+          "tone": "place",
+          "label": "$when",
+          "to": 0.55
+        },
+        {
+          "do": "item",
+          "item": "$item",
+          "path": [
+            [
+              1,
+              2.756,
+              3.6
+            ],
+            [
+              1,
+              1.356,
+              1
+            ]
+          ],
+          "arc": 1.2,
+          "size": 1.0,
+          "from": 0.1,
+          "to": 0.55
+        },
+        {
+          "do": "particles",
+          "kind": "splash",
+          "at": [
+            1,
+            1.406,
+            1
+          ],
+          "spread": [
+            0.25,
+            0,
+            0.25
+          ],
+          "count": 8,
+          "from": 0.5,
+          "to": 0.95
+        },
+        {
+          "do": "liquid",
+          "area": [
+            0,
+            1,
+            0,
+            1,
+            1,
+            1
+          ],
+          "levels": [
+            0.356,
+            0.356
+          ],
+          "inset": 0.238,
+          "round": true,
+          "from": 0.55,
+          "to": 1,
+          "color": "#6F8B3D"
+        }
+      ]
+    },
+    {
+      "name": "start",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "block",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "state": "meridian_brewing:medicine_furnace_lv1[facing=south]"
+        },
+        {
+          "do": "camera",
+          "to": 0.3,
+          "yaw": 20,
+          "pitch": 12
+        },
+        {
+          "do": "clear"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            1,
+            0,
+            1,
+            1,
+            0,
+            1
+          ],
+          "tone": "note",
+          "to": 0.5,
+          "label": "$when"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          "tone": "note",
+          "to": 0.5
+        },
+        {
+          "do": "item",
+          "item": "minecraft:charcoal",
+          "path": [
+            [
+              1,
+              2.756,
+              3.6
+            ],
+            [
+              1.438,
+              0.275,
+              1.662
+            ]
+          ],
+          "arc": 0.6,
+          "size": 1.0,
+          "from": 0.05,
+          "to": 0.45
+        },
+        {
+          "do": "particles",
+          "kind": "flame",
+          "at": [
+            1.438,
+            0.275,
+            1.562
+          ],
+          "spread": [
+            0.2,
+            0.08,
+            0.2
+          ],
+          "count": 6,
+          "from": 0.45,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "flame",
+          "at": [
+            0.562,
+            0.275,
+            1.562
+          ],
+          "spread": [
+            0.2,
+            0.08,
+            0.2
+          ],
+          "count": 6,
+          "from": 0.45,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "bubble",
+          "at": [
+            1,
+            1.406,
+            1
+          ],
+          "spread": [
+            0.381,
+            0,
+            0.381
+          ],
+          "count": 6,
+          "from": 0.6,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "smoke",
+          "at": [
+            1,
+            1.756,
+            1
+          ],
+          "spread": [
+            0.381,
+            0,
+            0.381
+          ],
+          "count": 3,
+          "from": 0.6,
+          "keep": true
+        }
+      ]
+    },
+    {
+      "name": "steady",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "block",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "state": "meridian_brewing:medicine_furnace_lv1[facing=south]"
+        },
+        {
+          "do": "camera",
+          "to": 0.3,
+          "yaw": 20,
+          "pitch": 12
+        },
+        {
+          "do": "clear"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            1,
+            0,
+            1,
+            1,
+            0,
+            1
+          ],
+          "tone": "note",
+          "to": 0.5,
+          "label": "$when"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          "tone": "note",
+          "to": 0.5
+        },
+        {
+          "do": "item",
+          "item": "minecraft:charcoal",
+          "path": [
+            [
+              1,
+              2.756,
+              3.6
+            ],
+            [
+              1.438,
+              0.275,
+              1.662
+            ]
+          ],
+          "arc": 0.6,
+          "size": 1.0,
+          "from": 0.05,
+          "to": 0.45
+        },
+        {
+          "do": "particles",
+          "kind": "flame",
+          "at": [
+            1.438,
+            0.275,
+            1.562
+          ],
+          "spread": [
+            0.2,
+            0.08,
+            0.2
+          ],
+          "count": 6,
+          "from": 0.45,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "flame",
+          "at": [
+            0.562,
+            0.275,
+            1.562
+          ],
+          "spread": [
+            0.2,
+            0.08,
+            0.2
+          ],
+          "count": 6,
+          "from": 0.45,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "bubble",
+          "at": [
+            1,
+            1.406,
+            1
+          ],
+          "spread": [
+            0.381,
+            0,
+            0.381
+          ],
+          "count": 6,
+          "from": 0.6,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "smoke",
+          "at": [
+            1,
+            1.756,
+            1
+          ],
+          "spread": [
+            0.381,
+            0,
+            0.381
+          ],
+          "count": 3,
+          "from": 0.6,
+          "keep": true
+        }
+      ]
+    },
+    {
+      "name": "soak",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "block",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "state": "meridian_brewing:medicine_furnace_lv1[facing=south]"
+        },
+        {
+          "do": "camera",
+          "to": 0.3,
+          "yaw": 20,
+          "pitch": 12
+        },
+        {
+          "do": "clear"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            1,
+            0,
+            1,
+            1,
+            0,
+            1
+          ],
+          "tone": "note",
+          "to": 0.5,
+          "label": "$when"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          "tone": "note",
+          "to": 0.5
+        },
+        {
+          "do": "item",
+          "item": "minecraft:charcoal",
+          "path": [
+            [
+              1,
+              2.756,
+              3.6
+            ],
+            [
+              1.438,
+              0.275,
+              1.662
+            ]
+          ],
+          "arc": 0.6,
+          "size": 1.0,
+          "from": 0.05,
+          "to": 0.45
+        },
+        {
+          "do": "particles",
+          "kind": "flame",
+          "at": [
+            1.438,
+            0.275,
+            1.562
+          ],
+          "spread": [
+            0.2,
+            0.08,
+            0.2
+          ],
+          "count": 6,
+          "from": 0.45,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "flame",
+          "at": [
+            0.562,
+            0.275,
+            1.562
+          ],
+          "spread": [
+            0.2,
+            0.08,
+            0.2
+          ],
+          "count": 6,
+          "from": 0.45,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "bubble",
+          "at": [
+            1,
+            1.406,
+            1
+          ],
+          "spread": [
+            0.381,
+            0,
+            0.381
+          ],
+          "count": 6,
+          "from": 0.6,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "smoke",
+          "at": [
+            1,
+            1.756,
+            1
+          ],
+          "spread": [
+            0.381,
+            0,
+            0.381
+          ],
+          "count": 3,
+          "from": 0.6,
+          "keep": true
+        }
+      ]
+    },
+    {
+      "name": "other_fire",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "block",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "state": "meridian_brewing:medicine_furnace_lv1[facing=south]"
+        },
+        {
+          "do": "camera",
+          "to": 0.3,
+          "yaw": 20,
+          "pitch": 12
+        },
+        {
+          "do": "clear"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            1,
+            0,
+            1,
+            1,
+            0,
+            1
+          ],
+          "tone": "note",
+          "to": 0.5,
+          "label": "$when"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          "tone": "note",
+          "to": 0.5
+        },
+        {
+          "do": "item",
+          "item": "minecraft:charcoal",
+          "path": [
+            [
+              1,
+              2.756,
+              3.6
+            ],
+            [
+              1.438,
+              0.275,
+              1.662
+            ]
+          ],
+          "arc": 0.6,
+          "size": 1.0,
+          "from": 0.05,
+          "to": 0.45
+        },
+        {
+          "do": "particles",
+          "kind": "flame",
+          "at": [
+            1.438,
+            0.275,
+            1.562
+          ],
+          "spread": [
+            0.2,
+            0.08,
+            0.2
+          ],
+          "count": 6,
+          "from": 0.45,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "flame",
+          "at": [
+            0.562,
+            0.275,
+            1.562
+          ],
+          "spread": [
+            0.2,
+            0.08,
+            0.2
+          ],
+          "count": 6,
+          "from": 0.45,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "bubble",
+          "at": [
+            1,
+            1.406,
+            1
+          ],
+          "spread": [
+            0.381,
+            0,
+            0.381
+          ],
+          "count": 6,
+          "from": 0.6,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "smoke",
+          "at": [
+            1,
+            1.756,
+            1
+          ],
+          "spread": [
+            0.381,
+            0,
+            0.381
+          ],
+          "count": 3,
+          "from": 0.6,
+          "keep": true
+        }
+      ]
+    },
+    {
+      "name": "cool",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "block",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "state": "meridian_brewing:medicine_furnace_lv1[facing=south]"
+        },
+        {
+          "do": "camera",
+          "to": 0.3,
+          "yaw": 20,
+          "pitch": 12
+        },
+        {
+          "do": "clear"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            1,
+            0,
+            1,
+            1,
+            0,
+            1
+          ],
+          "tone": "note",
+          "to": 0.6,
+          "label": "$when"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          "tone": "note",
+          "to": 0.6
+        },
+        {
+          "do": "particles",
+          "kind": "smoke",
+          "at": [
+            1.438,
+            0.375,
+            1.562
+          ],
+          "spread": [
+            0.15,
+            0,
+            0.15
+          ],
+          "count": 4,
+          "to": 0.8
+        },
+        {
+          "do": "particles",
+          "kind": "smoke",
+          "at": [
+            0.562,
+            0.375,
+            1.562
+          ],
+          "spread": [
+            0.15,
+            0,
+            0.15
+          ],
+          "count": 4,
+          "to": 0.8
+        }
+      ]
+    },
+    {
+      "name": "collect",
+      "ticks": 50,
+      "actions": [
+        {
+          "do": "block",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "state": "meridian_brewing:medicine_furnace_lv1[facing=south]"
+        },
+        {
+          "do": "camera",
+          "to": 0.3,
+          "yaw": 35,
+          "pitch": 40
+        },
+        {
+          "do": "highlight",
+          "box": [
+            0,
+            1,
+            0,
+            1,
+            1,
+            1
+          ],
+          "tone": "place",
+          "label": "$when",
+          "to": 0.4
+        },
+        {
+          "do": "item",
+          "item": "$item",
+          "path": [
+            [
+              1,
+              2.756,
+              3.6
+            ],
+            [
+              1,
+              1.356,
+              1
+            ],
+            [
+              1,
+              2.756,
+              3.6
+            ]
+          ],
+          "arc": 0.8,
+          "size": 1.0,
+          "from": 0.05,
+          "to": 0.9
+        },
+        {
+          "do": "liquid",
+          "area": [
+            0,
+            1,
+            0,
+            1,
+            1,
+            1
+          ],
+          "levels": [
+            0.356,
+            0.131
+          ],
+          "inset": 0.238,
+          "round": true,
+          "from": 0.45,
+          "to": 0.8
+        }
+      ]
+    }
+  ]
+}

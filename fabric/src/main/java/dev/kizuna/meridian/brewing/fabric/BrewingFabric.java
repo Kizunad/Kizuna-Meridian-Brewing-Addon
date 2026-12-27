@@ -27,8 +27,10 @@ public final class BrewingFabric implements ModInitializer {
         ClimbCommand.register();
         BrewingDispensers.register();
         FurnacePatterns.register();
+        MedicineFurnaces.register();
         AlchemyFabric.init();
-        // 丹炉、丹、丹渣在炼丹包里登记，重量要等它们登记完再挂。
+        PillNotes.register();
+        // 整座放下的药炉、丹炉、丹、丹渣都登记在前面这两步里，重量要等它们登记完再挂。
         BrewingWeights.register();
         BrewStructureMarkers.register();
         FurnaceMenu.register();

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "meridian_brewing:item/medicine_furnace_lv2_icon"
+  }
+}

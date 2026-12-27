@@ -21,6 +21,7 @@ import dev.kizuna.meridian.brewing.protocol.pb.FurnaceCell;
 import dev.kizuna.meridian.brewing.server.VesselKind;
 import dev.kizuna.playeranimation.client.PlayerAnimations;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -33,7 +34,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 把炼药的数据排成立体示范：一张方的炼法步骤套进锅边的场景模板，三种药炉各有一段搭法，没成形的药炉把不对的
+ * 把炼药的数据排成立体示范：一张方的炼法步骤套进这一阶药炉的场景模板，每一阶药炉、丹炉各有一段怎么放、怎么用，没成形的药炉把不对的
  * 格子用红框标在图样上。场景本身都在资源里（{@code assets/meridian_brewing/scene_demos/}），这里只管挑步骤、配字。
  */
 final class BrewScenes {
@@ -92,8 +93,7 @@ final class BrewScenes {
      * @param sentences 每一步的整句话，和 timeline 的步骤一一对应
      */
     static SceneScript steps(BrewTimeline timeline, List<Component> sentences) {
-        Optional<SceneDocument> template = SceneLibrary.find(
-                portable(timeline) ? BrewSceneFiles.CAULDRON_STEPS : BrewSceneFiles.FURNACE_STEPS);
+        Optional<SceneDocument> template = SceneLibrary.find(template(timeline));
         List<Step> steps = new ArrayList<>();
         List<Component> captions = new ArrayList<>();
         Map<String, ItemStack> items = new HashMap<>();
@@ -122,14 +122,16 @@ final class BrewScenes {
         return new Step("", "", "", STEP_TICKS, List.of());
     }
 
-    private static boolean portable(BrewTimeline timeline) {
-        // 认不出的炉型按药炉画。
-        for (VesselKind kind : VesselKind.values()) {
-            if (kind.name().equals(timeline.getVessel())) {
-                return kind.portable();
+    private static Identifier template(BrewTimeline timeline) {
+        // 三阶药炉各画各的，釜都是手熬；认不出的炉型按一阶药炉画。
+        for (int tier = 1; tier <= TIERS; tier++) {
+            if (VesselKind.forTier(tier).name().equals(timeline.getVessel())) {
+                return BrewSceneFiles.furnaceSteps(tier);
             }
         }
-        return false;
+        boolean portable = Arrays.stream(VesselKind.values())
+                .anyMatch(kind -> kind.portable() && kind.name().equals(timeline.getVessel()));
+        return portable ? BrewSceneFiles.CAULDRON_STEPS : BrewSceneFiles.furnaceSteps(1);
     }
 
     private static Optional<Step> pick(SceneDocument template, BrewStep step) {
@@ -141,12 +143,12 @@ final class BrewScenes {
         return template.step(step.getItem().isEmpty() ? OTHER_FIRE : OTHER_ITEM);
     }
 
-    /** 二阶丹炉的搭法；示范没读到时为空。 */
-    static Optional<SceneScript> buildPillFurnace() {
-        return SceneLibrary.find(BrewSceneFiles.PILL_TIER_TWO).map(SceneScript::of);
+    /** 某一阶丹炉怎么放、怎么用；示范没读到时为空。 */
+    static Optional<SceneScript> buildPillFurnace(int tier) {
+        return SceneLibrary.find(BrewSceneFiles.pillSetup(tier)).map(SceneScript::of);
     }
 
-    /** 某一阶药炉的搭法；这一阶的示范没读到时为空。 */
+    /** 某一阶药炉怎么放、怎么用；这一阶的示范没读到时为空。 */
     static Optional<SceneScript> build(int tier) {
         return SceneLibrary.find(BrewSceneFiles.setup(tier)).map(SceneScript::of);
     }

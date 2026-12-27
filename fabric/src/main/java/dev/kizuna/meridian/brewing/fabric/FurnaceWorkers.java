@@ -15,16 +15,23 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.golem.CopperGolem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * 三级炉一侧的工人管理：认炉登记、招工、每秒查工人在不在锅沿，以及给原版搬运用的输入箱索引。
@@ -75,12 +82,31 @@ final class FurnaceWorkers {
         return role(layout, FurnacePatterns.Role.INPUTS);
     }
 
+    /** 真放着木箱的输入位；整座放下的炉旁边箱子由玩家自己摆，摆了才算。 */
+    static List<BlockPos> inputs(FurnacePorts ports) {
+        return standing(ports, inputs(ports.layout()), BrewingTags.WOODEN_INPUT_CHESTS);
+    }
+
+    static List<BlockPos> outputs(FurnacePorts ports) {
+        return standing(ports, outputs(ports.layout()), BlockTags.COPPER_CHESTS);
+    }
+
+    private static List<BlockPos> standing(FurnacePorts ports, List<BlockPos> places, TagKey<Block> chests) {
+        // 旧炉的箱子是炉的一部分，认炉时已经核过。
+        return ports.layout().placed()
+                ? places.stream().filter(pos -> ports.level().getBlockState(pos).is(chests)).toList() : places;
+    }
+
     static List<BlockPos> outputs(FurnaceLayout layout) {
         return role(layout, FurnacePatterns.Role.OUTPUTS);
     }
 
     /** 炉底外壁上（火位那层及以下）的炉身格：铜傀儡在这里把燃料递进炉膛。 */
     static List<BlockPos> hearthMouths(FurnaceLayout layout) {
+        if (layout.placed()) {
+            // 整座放下的炉火口露在外面，直接递进去。
+            return role(layout, FurnacePatterns.Role.FIRES);
+        }
         int fireY = layout.pattern().fires().getFirst().offset().getY();
         List<BlockPos> mouths = new ArrayList<>();
         for (Cell cell : layout.pattern().cells()) {
@@ -90,6 +116,30 @@ final class FurnaceWorkers {
             }
         }
         return mouths;
+    }
+
+    /** 傀儡照料时可以站的格：搭的炉是锅沿和它上面一格，整座放下的炉是模型上的踏台。 */
+    static List<BlockPos> stations(FurnaceLayout layout) {
+        if (layout.placed()) {
+            return model(layout).standing().stream().map(layout::world).toList();
+        }
+        return rims(layout).stream().flatMap(rim -> Stream.of(rim, rim.above())).toList();
+    }
+
+    /** 站到 {@code station} 这一格以后，脚要踩在哪一点；搭的炉站在格子正中，不用挪。 */
+    static Optional<Vec3> footing(FurnaceLayout layout, BlockPos station) {
+        if (!layout.placed()) {
+            return Optional.empty();
+        }
+        MedicineFurnaceModel model = model(layout);
+        Direction facing = layout.rotation().rotate(Direction.NORTH);
+        return model.stands().stream()
+                .filter(stand -> layout.world(model.shape().cellOf(stand)).equals(station))
+                .map(stand -> model.shape().spot(layout.anchor(), stand, facing)).findFirst();
+    }
+
+    private static MedicineFurnaceModel model(FurnaceLayout layout) {
+        return MedicineFurnaces.block(layout.pattern().tier()).model();
     }
 
     static List<BlockPos> rims(FurnaceLayout layout) {
@@ -207,8 +257,8 @@ final class FurnaceWorkers {
 
     private static CopperGolem recruit(FurnacePorts ports) {
         var level = ports.level();
-        List<BlockPos> chests = new ArrayList<>(inputs(ports.layout()));
-        chests.addAll(outputs(ports.layout()));
+        List<BlockPos> chests = new ArrayList<>(inputs(ports));
+        chests.addAll(outputs(ports));
         AABB area = ports.bounds().inflate(SEARCH_HORIZONTAL, SEARCH_VERTICAL, SEARCH_HORIZONTAL);
         var found = level.getEntitiesOfClass(CopperGolem.class, area, golem -> golem.isAlive()
                         && !golem.isPassenger() && !golem.isLeashed()

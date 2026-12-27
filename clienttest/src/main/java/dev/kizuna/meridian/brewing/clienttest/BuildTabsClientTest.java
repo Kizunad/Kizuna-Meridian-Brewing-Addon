@@ -14,7 +14,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
 
 /**
- * 「药炉怎么搭」底下那排按钮在英文下放不放得下（orch 12-14 打包预演：Tier 1 furna… / Tier 3 autom… 被截断）。
+ * 「用法」底下那排按钮在英文下放不放得下（orch 12-14 打包预演：Tier 1 furna… / Tier 3 autom… 被截断）。
  * 英文界面，原版默认窗口 854×480 按界面比例 2（能缩到的最小界面）和 1 各开一次，再按 1280×720、比例 3 开一次；
  * 只看三阶的一排，和点到没成形的药炉时多出「不对的格子」的一排，各核对：每个按钮的字整句画得下（按钮高得下两行时可折两行）、
  * 按钮不出屏幕、彼此不叠。最后换回中文，不影响后面的场景。
@@ -65,12 +65,12 @@ public final class BuildTabsClientTest implements FabricClientGameTest {
                 stage.guiScale(before);
             }
             if (!failures.isEmpty()) {
-                throw new AssertionError("搭法按钮放不下：\n" + String.join("\n", failures));
+                throw new AssertionError("用法按钮放不下：\n" + String.join("\n", failures));
             }
         }
     }
 
-    /** 和炉窗、药方书里点「搭法」一样先看一阶；faults 时和点到没成形的药炉一样多一面「不对的格子」。 */
+    /** 和炉窗、药方书里点「用法」一样先看一阶；faults 时和点到没成形的药炉一样多一面「不对的格子」。 */
     static Screen screen(boolean faults) {
         Optional<FurnaceBlueprint> blueprint = Optional.empty();
         if (faults) {
@@ -86,7 +86,7 @@ public final class BuildTabsClientTest implements FabricClientGameTest {
             constructor.setAccessible(true);
             return constructor.newInstance(1, blueprint, null);
         } catch (ReflectiveOperationException failure) {
-            throw new AssertionError("开不了搭法画面", failure);
+            throw new AssertionError("开不了用法画面", failure);
         }
     }
 
@@ -94,7 +94,7 @@ public final class BuildTabsClientTest implements FabricClientGameTest {
         List<String> problems = new ArrayList<>();
         Screen screen = client.gui.screen();
         if (!(screen instanceof FurnaceBuildScreen)) {
-            problems.add("搭法画面没开：" + screen);
+            problems.add("用法画面没开：" + screen);
             return problems;
         }
         var font = client.font;

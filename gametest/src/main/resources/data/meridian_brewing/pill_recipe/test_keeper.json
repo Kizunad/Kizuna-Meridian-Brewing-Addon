@@ -69,5 +69,6 @@
     "common": 1,
     "fine": 2,
     "superior": 3
-  }
+  },
+  "sources": []
 }

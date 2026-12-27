@@ -2,99 +2,163 @@
   "title": "screen.meridian_brewing.demo.build.pill_tier2",
   "camera": {
     "yaw": 35,
-    "pitch": 30
+    "pitch": 25
   },
-  "structures": [
-    {
-      "id": "furnace",
-      "template": "meridian_brewing:pill-v1-lv2"
-    }
-  ],
   "steps": [
     {
-      "text": "screen.meridian_brewing.demo.build.pill.base",
-      "detail": "screen.meridian_brewing.demo.build.pill.base.detail",
+      "text": "screen.meridian_brewing.demo.build.pill.place",
+      "detail": "screen.meridian_brewing.demo.build.pill.place.detail",
       "ticks": 80,
       "actions": [
         {
-          "do": "camera",
-          "yaw": 60,
-          "pitch": 45,
-          "to": 0.6
-        },
-        {
-          "do": "build",
-          "structure": "furnace",
-          "layers": [
+          "do": "block",
+          "at": [
+            0,
             0,
             0
           ],
-          "to": 0.7
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            4,
+            5,
+            4
+          ],
+          "state": "minecraft:air"
         },
         {
           "do": "highlight",
           "box": [
-            1,
             0,
-            2,
-            1,
             0,
-            2
+            0,
+            4,
+            0,
+            4
           ],
-          "tone": "note",
-          "from": 0.7,
-          "label": "screen.meridian_brewing.demo.build.label.campfire"
+          "tone": "place",
+          "label": "screen.meridian_brewing.demo.build.label.footprint",
+          "to": 0.5
         },
         {
-          "do": "highlight",
-          "box": [
-            3,
-            0,
+          "do": "item",
+          "item": "meridian_brewing:pill_furnace_lv2",
+          "path": [
+            [
+              2.5,
+              5,
+              6
+            ],
+            [
+              2.5,
+              1.5,
+              2.5
+            ]
+          ],
+          "arc": 1,
+          "size": 3,
+          "to": 0.45
+        },
+        {
+          "do": "block",
+          "at": [
             2,
-            3,
             0,
             2
           ],
-          "tone": "note",
-          "from": 0.7,
-          "label": "screen.meridian_brewing.demo.build.label.soul_campfire"
+          "state": "meridian_brewing:pill_furnace_lv2[facing=south]",
+          "from": 0.5
         }
       ]
     },
     {
-      "text": "screen.meridian_brewing.demo.build.pill.belly",
-      "ticks": 50,
+      "text": "screen.meridian_brewing.demo.build.pill.light",
+      "detail": "screen.meridian_brewing.demo.build.pill.light.detail",
+      "ticks": 100,
       "actions": [
         {
           "do": "camera",
           "yaw": 35,
-          "pitch": 30,
+          "pitch": 15,
+          "to": 0.3
+        },
+        {
+          "do": "highlight",
+          "box": [
+            1,
+            1,
+            2,
+            1,
+            1,
+            2
+          ],
+          "tone": "note",
+          "label": "screen.meridian_brewing.demo.build.label.sun_mouth",
+          "from": 0.2
+        },
+        {
+          "do": "item",
+          "item": "minecraft:flint_and_steel",
+          "path": [
+            [
+              1.5,
+              2.5,
+              6
+            ],
+            [
+              1.2,
+              1.8,
+              3.2
+            ]
+          ],
+          "from": 0.2,
           "to": 0.6
         },
         {
-          "do": "build",
-          "structure": "furnace",
-          "layers": [
-            1,
-            1
+          "do": "particles",
+          "kind": "flame",
+          "at": [
+            1.2,
+            1.6,
+            2.4
           ],
-          "to": 0.7
+          "spread": [
+            0.25,
+            0.1,
+            0.25
+          ],
+          "count": 6,
+          "from": 0.6,
+          "keep": true
+        },
+        {
+          "do": "highlight",
+          "box": [
+            3,
+            1,
+            2,
+            3,
+            1,
+            2
+          ],
+          "tone": "note",
+          "label": "screen.meridian_brewing.demo.build.label.soul_mouth",
+          "from": 0.2
         }
       ]
     },
     {
-      "text": "screen.meridian_brewing.demo.build.pill.core",
-      "detail": "screen.meridian_brewing.demo.build.pill.core.detail",
-      "ticks": 80,
+      "text": "screen.meridian_brewing.demo.build.pill.feed",
+      "detail": "screen.meridian_brewing.demo.build.pill.feed.detail",
+      "ticks": 100,
       "actions": [
         {
-          "do": "build",
-          "structure": "furnace",
-          "layers": [
-            2,
-            2
-          ],
-          "to": 0.7
+          "do": "camera",
+          "yaw": 15,
+          "pitch": 15,
+          "to": 0.3
         },
         {
           "do": "highlight",
@@ -107,94 +171,132 @@
             3
           ],
           "tone": "note",
-          "from": 0.7,
-          "label": "screen.meridian_brewing.demo.build.label.pill_core"
+          "label": "screen.meridian_brewing.demo.build.label.door",
+          "from": 0.1
         },
         {
-          "do": "highlight",
-          "box": [
-            2,
-            2,
-            2,
-            2,
-            3,
-            2
+          "do": "item",
+          "item": "minecraft:glistering_melon_slice",
+          "path": [
+            [
+              2.5,
+              3.5,
+              7
+            ],
+            [
+              2.5,
+              2.6,
+              4.2
+            ]
           ],
-          "tone": "place",
-          "from": 0.7,
-          "label": "screen.meridian_brewing.demo.build.label.liquid"
+          "arc": 0.5,
+          "from": 0.2,
+          "to": 0.5
+        },
+        {
+          "do": "item",
+          "item": "minecraft:sweet_berries",
+          "path": [
+            [
+              2.5,
+              3.5,
+              7
+            ],
+            [
+              2.5,
+              2.6,
+              4.2
+            ]
+          ],
+          "arc": 0.5,
+          "from": 0.55,
+          "to": 0.85
         }
       ]
     },
     {
-      "text": "screen.meridian_brewing.demo.build.pill.shoulder",
-      "detail": "screen.meridian_brewing.demo.build.pill.shoulder.detail",
-      "ticks": 60,
-      "actions": [
-        {
-          "do": "build",
-          "structure": "furnace",
-          "layers": [
-            3,
-            3
-          ],
-          "to": 0.7
-        },
-        {
-          "do": "highlight",
-          "box": [
-            2,
-            3,
-            2,
-            2,
-            3,
-            2
-          ],
-          "tone": "place",
-          "from": 0.7,
-          "label": "screen.meridian_brewing.demo.build.label.liquid"
-        }
-      ]
-    },
-    {
-      "text": "screen.meridian_brewing.demo.build.pill.lid",
-      "detail": "screen.meridian_brewing.demo.build.pill.lid.detail",
-      "ticks": 80,
-      "actions": [
-        {
-          "do": "build",
-          "structure": "furnace",
-          "layers": [
-            4,
-            5
-          ],
-          "to": 0.7
-        },
-        {
-          "do": "highlight",
-          "box": [
-            2,
-            4,
-            2,
-            2,
-            4,
-            2
-          ],
-          "tone": "place",
-          "from": 0.7,
-          "label": "screen.meridian_brewing.demo.build.label.vent"
-        }
-      ]
-    },
-    {
-      "text": "screen.meridian_brewing.demo.build.done",
-      "detail": "screen.meridian_brewing.demo.build.pill.done.detail",
-      "ticks": 80,
+      "text": "screen.meridian_brewing.demo.build.pill.take",
+      "detail": "screen.meridian_brewing.demo.build.pill.take.detail",
+      "ticks": 100,
       "actions": [
         {
           "do": "camera",
           "yaw": 395,
-          "pitch": 30
+          "pitch": 25
+        },
+        {
+          "do": "particles",
+          "kind": "smoke",
+          "at": [
+            2.5,
+            6.2,
+            2.5
+          ],
+          "spread": [
+            0.2,
+            0.1,
+            0.2
+          ],
+          "count": 4,
+          "to": 0.5
+        },
+        {
+          "do": "item",
+          "item": "meridian_brewing:pill",
+          "path": [
+            [
+              2.5,
+              2.6,
+              4.2
+            ],
+            [
+              2.5,
+              3.2,
+              7
+            ]
+          ],
+          "arc": 0.5,
+          "from": 0.55
+        }
+      ]
+    },
+    {
+      "text": "screen.meridian_brewing.demo.build.pill.break",
+      "detail": "screen.meridian_brewing.demo.build.pill.break.detail",
+      "ticks": 80,
+      "actions": [
+        {
+          "do": "clear"
+        },
+        {
+          "do": "block",
+          "at": [
+            2,
+            0,
+            2
+          ],
+          "state": "minecraft:air",
+          "from": 0.4
+        },
+        {
+          "do": "item",
+          "item": "meridian_brewing:pill_furnace_lv2",
+          "path": [
+            [
+              2.5,
+              1,
+              2.5
+            ],
+            [
+              2.5,
+              2,
+              5.5
+            ]
+          ],
+          "arc": 1,
+          "size": 3,
+          "from": 0.4,
+          "keep": true
         }
       ]
     }

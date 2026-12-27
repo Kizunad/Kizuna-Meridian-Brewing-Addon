@@ -49,7 +49,7 @@ public final class FurnaceFeedbackGameTest {
         // 玩家第一次点炉会经 inspect 把炉记进登记表，之后每秒的炉况检查才会走到这只炉。
         var found = BrewingFurnaces.inspect(level, layout.anchor());
         context.assertTrue(found != null && found.check().status() == FurnaceLayout.Status.FORMED, "三级炉未成形");
-        FurnaceGolemGameTest.clearStrayGolems(level, layout);
+        FurnaceGolemCases.clearStrayGolems(level, layout);
         var ports = FurnacePorts.of(level, layout);
         var batch = ports.batch();
         batch.next = new FurnaceOrder(BrewKind.BITTER_YELLOW, BrewForm.DRINK, SELECTOR);
@@ -86,7 +86,7 @@ public final class FurnaceFeedbackGameTest {
         westChest.setItem(0, spare);
         // 蓄元那几分钟炉火照烧，玩家添的几块煤撑不到起熬，西侧箱备上煤让工人续火。
         westChest.setItem(1, new ItemStack(Items.COAL, 16));
-        var golem = context.spawn(EntityTypes.COPPER_GOLEM, FurnaceGolemGameTest.inTest(context, input.east()));
+        var golem = context.spawn(EntityTypes.COPPER_GOLEM, FurnaceGolemCases.inTest(context, input.east()));
         context.onEachTick(() -> {
             var held = golem.getMainHandItem();
             context.assertTrue(!held.is(BrewingItems.item("dry_moss")) && !held.is(Items.GLOWSTONE_DUST),
@@ -100,7 +100,7 @@ public final class FurnaceFeedbackGameTest {
                         + (golem.getUUID().equals(batch.worker) ? "是它" : String.valueOf(batch.worker)) + "，工序 "
                         + FurnaceWorker.of(golem).status() + "，爬 " + dev.kizuna.meridian.brewing.fabric.climb.CopperClimb
                         .of(golem).status() + " @ " + context.relativeVec(golem.position()) + "，区域真元 "
-                        + FurnaceGolemGameTest.regionQi(context, layout)));
+                        + FurnaceGolemCases.regionQi(context, layout)));
     }
 
     private static void offer(ServerPlayer player, FurnacePorts ports, BlockPos pos, ItemStack stack) {

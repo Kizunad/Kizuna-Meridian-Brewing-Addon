@@ -46,5 +46,427 @@
         "seconds": 1.0
       }
     }
+  ],
+  "own": [
+    {
+      "file": "medicine_furnace_flame_yang_big0.bbmodel",
+      "shipped_sha256": "4d08849ca1f4cd4aaeb0fde8bafcebf59b8765a7a57d7dd4e36d63004020697e"
+    },
+    {
+      "file": "medicine_furnace_flame_yang_big1.bbmodel",
+      "shipped_sha256": "d4833fe3eec820ec853bb9f507125cd2e995649728bb75dec2727f7fd987fd29"
+    },
+    {
+      "file": "medicine_furnace_flame_yang_big2.bbmodel",
+      "shipped_sha256": "998c315b219c926e4365e3ebe393246af9ebbb7a48d87cadd95143f2d353ee58"
+    },
+    {
+      "file": "medicine_furnace_flame_yang_big3.bbmodel",
+      "shipped_sha256": "ea32017038861d3e06f6aed9880b76a1644044c26eeebdcb8efa9c165f54ea90"
+    },
+    {
+      "file": "medicine_furnace_flame_yang_small0.bbmodel",
+      "shipped_sha256": "3b8b5714814388da6d251e7c961528334fa790d3efdfdd3cd6c172916075d2c5"
+    },
+    {
+      "file": "medicine_furnace_flame_yang_small1.bbmodel",
+      "shipped_sha256": "864c8189d6a950a854792e0628d88e3010abfb9d92d13ff40641a3e684a4a130"
+    },
+    {
+      "file": "medicine_furnace_flame_yang_small2.bbmodel",
+      "shipped_sha256": "11b6ad551781ea72e529d1ceb35303ecb68bccc6fad0e26908c803e2d968549c"
+    },
+    {
+      "file": "medicine_furnace_flame_yang_small3.bbmodel",
+      "shipped_sha256": "4540461cc73cd980a82fc08c25cf3c21fd64db1cf2ef92771269dd0281455e91"
+    },
+    {
+      "file": "medicine_furnace_flame_yin_big0.bbmodel",
+      "shipped_sha256": "4b9a21554a717d967b87ff14910e837015cd716f62bce98f523cdefbf6299071"
+    },
+    {
+      "file": "medicine_furnace_flame_yin_big1.bbmodel",
+      "shipped_sha256": "efc90886b0ad84c8462537e0dd28349ed0c5c924fe3c61eee9bf920ab013fa59"
+    },
+    {
+      "file": "medicine_furnace_flame_yin_big2.bbmodel",
+      "shipped_sha256": "817ca186d69a7135055932f77075d2aafcf366109430146694623dc9e82715c1"
+    },
+    {
+      "file": "medicine_furnace_flame_yin_big3.bbmodel",
+      "shipped_sha256": "040acd534cf8449632ddc1454538544dfa42f15d4938b9aa23f7ccf6f9bfe2b8"
+    },
+    {
+      "file": "medicine_furnace_flame_yin_small0.bbmodel",
+      "shipped_sha256": "8d18ecc37ded3c268af75bf022ef5111da6cd56a190000eba7cd7eb3a9d7d564"
+    },
+    {
+      "file": "medicine_furnace_flame_yin_small1.bbmodel",
+      "shipped_sha256": "acc3cbdd190d42f53b81ac23f3fbe830714f23732804152b39d48c0cd7d90df0"
+    },
+    {
+      "file": "medicine_furnace_flame_yin_small2.bbmodel",
+      "shipped_sha256": "841059a02eec4ebba83930bfbdc036c165cc762c81fdf332b20d543caf86e219"
+    },
+    {
+      "file": "medicine_furnace_flame_yin_small3.bbmodel",
+      "shipped_sha256": "e693ef29e612cdfe168d42b37d3cacd6921b2f6b5c2dd806018bac6eea110d75"
+    },
+    {
+      "file": "medicine_furnace_lv1_body.bbmodel",
+      "shipped_sha256": "8c91b7df47cda7de53028ebe3fedb4542d1f584376c6245659212ec6998306ff"
+    },
+    {
+      "file": "medicine_furnace_lv1_bubble0.bbmodel",
+      "shipped_sha256": "1e60e58286c5e2ea4b7e1af5d32155e98963bf09a0a7cbc950fa874185ab0bc6"
+    },
+    {
+      "file": "medicine_furnace_lv1_bubble1.bbmodel",
+      "shipped_sha256": "24db0c3f26c1278d6f90b3058953deedddad75d21896b5b36209be7acc2281e0"
+    },
+    {
+      "file": "medicine_furnace_lv1_bubble2.bbmodel",
+      "shipped_sha256": "d61113ed2a06d6d102c5373de28e9644bf5cfec04ceda48e8a476b031baec3d4"
+    },
+    {
+      "file": "medicine_furnace_lv1_bubble3.bbmodel",
+      "shipped_sha256": "b98e0ad613a1b6d488b3018a450da722183080cfb491fd70cb11a3ff3c2ce0dc"
+    },
+    {
+      "file": "medicine_furnace_lv1_ladle.bbmodel",
+      "shipped_sha256": "984ca43a880039aff48174fa5cc3f1870eb52eff24ddeb6b73e0089c685d100b"
+    },
+    {
+      "file": "medicine_furnace_lv1_soup.bbmodel",
+      "shipped_sha256": "f2250d8a81a0af9fe251203cc6e4a1ccd6f059ca1d018609874310c364a8a1b7"
+    },
+    {
+      "file": "medicine_furnace_lv2_body.bbmodel",
+      "shipped_sha256": "28ce26d04e88dc3fa409a0239d141e52680de9b3f6fc4ce26724d3559da17216"
+    },
+    {
+      "file": "medicine_furnace_lv2_bubble0.bbmodel",
+      "shipped_sha256": "b1d8e8f4c86659473005747aff063816741d3f10dc70bdfcb8870192fd924244"
+    },
+    {
+      "file": "medicine_furnace_lv2_bubble1.bbmodel",
+      "shipped_sha256": "d232cf147b36a5d0f486c0c6abae830cf73b40d92c11106d41be9ea186894ab6"
+    },
+    {
+      "file": "medicine_furnace_lv2_bubble2.bbmodel",
+      "shipped_sha256": "5c760137e1606ad817a124511b9e12ebc6ecf7beed5c61925ef8b9eeeeb33b14"
+    },
+    {
+      "file": "medicine_furnace_lv2_bubble3.bbmodel",
+      "shipped_sha256": "a15014488169189ca7602084e11abc86f2679650d95c66a2cf51549a29cf7b3c"
+    },
+    {
+      "file": "medicine_furnace_lv2_ladle.bbmodel",
+      "shipped_sha256": "4eae5673bb576cf244f0aab1b6cabacf2318873711dbd5aa4c42f442faed9662"
+    },
+    {
+      "file": "medicine_furnace_lv2_soup.bbmodel",
+      "shipped_sha256": "47db6d862dcac90b33f983fb92b3df6b844e3e7950bf2a9d6701ddbb4b2f978b"
+    },
+    {
+      "file": "medicine_furnace_lv3_body.bbmodel",
+      "shipped_sha256": "b320f3f2f7b27465e160735664bf32c341f2046d66f313ea8c6f25c0844db1a6"
+    },
+    {
+      "file": "medicine_furnace_lv3_bubble0.bbmodel",
+      "shipped_sha256": "f4853cc74b24e3face77009fd775bd9d2355674d1779df94c3c872435c307caf"
+    },
+    {
+      "file": "medicine_furnace_lv3_bubble1.bbmodel",
+      "shipped_sha256": "550e27ff8a13a7f599d9838da32370f69f4dd152a8e083032fda6245804eff53"
+    },
+    {
+      "file": "medicine_furnace_lv3_bubble2.bbmodel",
+      "shipped_sha256": "4f745bbe1c50ad4463b5d050b196a4a3d852b55f537801204edba4864d1b489f"
+    },
+    {
+      "file": "medicine_furnace_lv3_bubble3.bbmodel",
+      "shipped_sha256": "206d01cf432a7bdd24d436cdc79a020004c673bd5ac882b5846d35644b9ebe16"
+    },
+    {
+      "file": "medicine_furnace_lv3_ladle.bbmodel",
+      "shipped_sha256": "22a5f19b18bf47a3b994daaa3f738c02b3a130bf5e10722c3acbcd4c19b3a415"
+    },
+    {
+      "file": "medicine_furnace_lv3_lamp.bbmodel",
+      "shipped_sha256": "3343cb33e2d7c62676c64b62c34eaa8292ed8f9208c083a9916d9f46faef48da"
+    },
+    {
+      "file": "medicine_furnace_lv3_slots.bbmodel",
+      "shipped_sha256": "be518a56578e7c04bc70e142bfe50a52ee817e14ea4a174c39eb23fa088155ea"
+    },
+    {
+      "file": "medicine_furnace_lv3_soup.bbmodel",
+      "shipped_sha256": "1a01d007b00166ab3e13342c9e5fcdb1e4d48606bd82bdd634ffda0d23b038c4"
+    },
+    {
+      "file": "medicine_furnace_openfire_yang_big0.bbmodel",
+      "shipped_sha256": "77c0396de6128e40117fcd17750c43c6756829e94703532926342fd4acbf865d"
+    },
+    {
+      "file": "medicine_furnace_openfire_yang_big1.bbmodel",
+      "shipped_sha256": "cca2061f0bcbc2a754f33920694163c460881eef88960a8a28389ab3a7dfeb27"
+    },
+    {
+      "file": "medicine_furnace_openfire_yang_big2.bbmodel",
+      "shipped_sha256": "de9869c485f9bc07a7db5fdcd93ee780b4d54c4cda4d02f245f7a93bee7330c5"
+    },
+    {
+      "file": "medicine_furnace_openfire_yang_big3.bbmodel",
+      "shipped_sha256": "8ba63cf4176702efca80b2b66af0cca77762060d6acbf45f3db5194a6bebf36b"
+    },
+    {
+      "file": "medicine_furnace_openfire_yang_small0.bbmodel",
+      "shipped_sha256": "04395ba47e14de3a3bd6408db51e55addcb6c17cb8a6e682ed140e2db9a454b0"
+    },
+    {
+      "file": "medicine_furnace_openfire_yang_small1.bbmodel",
+      "shipped_sha256": "d79b3898b3c532282dbc82300d2590003527a6c1b218b104388cbc8443064708"
+    },
+    {
+      "file": "medicine_furnace_openfire_yang_small2.bbmodel",
+      "shipped_sha256": "84c806ad43b1ea6a594b3a03638993511d3913208f8de9cd48331a0d3f651a0e"
+    },
+    {
+      "file": "medicine_furnace_openfire_yang_small3.bbmodel",
+      "shipped_sha256": "e331eab6ff230325e83b257e0a24eb984c819e27c8f533df881c3336c1898f50"
+    },
+    {
+      "file": "medicine_furnace_openfire_yin_big0.bbmodel",
+      "shipped_sha256": "46a8b3cb24621256848e417d80435828367fb34353eaff2ef64a94fc341f33e7"
+    },
+    {
+      "file": "medicine_furnace_openfire_yin_big1.bbmodel",
+      "shipped_sha256": "b5a60ee6bed478050ffe118fc2a8a92fad7e4b8c698a60581f8f7cb59a9c0674"
+    },
+    {
+      "file": "medicine_furnace_openfire_yin_big2.bbmodel",
+      "shipped_sha256": "093ee9f0793d9b6ba0b0e245c675ba0f8483a3493f100ea2b03211ec49b78111"
+    },
+    {
+      "file": "medicine_furnace_openfire_yin_big3.bbmodel",
+      "shipped_sha256": "8264963c26beb013ce0b072ef5c19e6bc1a6be0ef1a71a7de5e30e45aea45a4d"
+    },
+    {
+      "file": "medicine_furnace_openfire_yin_small0.bbmodel",
+      "shipped_sha256": "40c8b2443ab6300137addd8c4e20ecece81f9ef13af61cdc40d7696e2185c4b0"
+    },
+    {
+      "file": "medicine_furnace_openfire_yin_small1.bbmodel",
+      "shipped_sha256": "f12516f28e9ff54774d25bbf13d782cf640ba4b0c2a9775331ef27593b6bdc8f"
+    },
+    {
+      "file": "medicine_furnace_openfire_yin_small2.bbmodel",
+      "shipped_sha256": "23233a1ce7ad76aa88645b6a949d119437a12590890e46597ef781d636ddb513"
+    },
+    {
+      "file": "medicine_furnace_openfire_yin_small3.bbmodel",
+      "shipped_sha256": "42ecfe44fddb296e9f1da0c2ff624a35f85d219ab68592409aef489f1c8cb385"
+    },
+    {
+      "file": "pill_furnace_flame_yang_big0.bbmodel",
+      "shipped_sha256": "f255cc8c855a3916c905523df8b0de967e446c087ba0a4a0101c94690b6cfac9"
+    },
+    {
+      "file": "pill_furnace_flame_yang_big1.bbmodel",
+      "shipped_sha256": "051192f83954c721c57a1daf644df0ac3408469453213649ad9c008def652082"
+    },
+    {
+      "file": "pill_furnace_flame_yang_big2.bbmodel",
+      "shipped_sha256": "dd843337d7026b3d1922ad1aae9b862fd92b0b9cb3e0fc2319f5cdf29b6d79bb"
+    },
+    {
+      "file": "pill_furnace_flame_yang_big3.bbmodel",
+      "shipped_sha256": "1dfd1b8cbad396d4c936974cdf9cea55e3202ee36cce9dfa14082214c22c3b74"
+    },
+    {
+      "file": "pill_furnace_flame_yang_small0.bbmodel",
+      "shipped_sha256": "99d5498f61c9508a26b5967dd6446897c7e69547ff4681c121ab4a9c6287c0bf"
+    },
+    {
+      "file": "pill_furnace_flame_yang_small1.bbmodel",
+      "shipped_sha256": "72b034d9ea988ac652ad7669f7117609b79f7fff3f4131112b3529cf8cb05533"
+    },
+    {
+      "file": "pill_furnace_flame_yang_small2.bbmodel",
+      "shipped_sha256": "1b91214fcd4a002a58c93b0e994974ed58c2dcf1564a6f4ce843860c542e3b12"
+    },
+    {
+      "file": "pill_furnace_flame_yang_small3.bbmodel",
+      "shipped_sha256": "5ec053e4395aac0a39e0886df36f2b977e62c11cd9f19237d591c994321f0a67"
+    },
+    {
+      "file": "pill_furnace_flame_yin_big0.bbmodel",
+      "shipped_sha256": "b33337fdd2bc9b575977999d30c59001433d4de4c0da837c629add8b0a0297cf"
+    },
+    {
+      "file": "pill_furnace_flame_yin_big1.bbmodel",
+      "shipped_sha256": "131aaeca4342363c74cd63f89fff83f903192c363536667f7e091c3e14361f12"
+    },
+    {
+      "file": "pill_furnace_flame_yin_big2.bbmodel",
+      "shipped_sha256": "d8a7150ec0159338bad849b20be8948608b83f95b9d42a4336b4be1d06c9b9cd"
+    },
+    {
+      "file": "pill_furnace_flame_yin_big3.bbmodel",
+      "shipped_sha256": "2b5b22043f63d60f5bca1d88dbc1053cf1b35319e38977e094c6106b1a9b8587"
+    },
+    {
+      "file": "pill_furnace_flame_yin_small0.bbmodel",
+      "shipped_sha256": "e1a666ad76c52d0b5b78422102fe669eacddee61cfffacced97f3c1b64cd5321"
+    },
+    {
+      "file": "pill_furnace_flame_yin_small1.bbmodel",
+      "shipped_sha256": "d47a4414a54efbca43f2b5e029bd12ecf7f0cb8635289c5c8f023582f3ac2e23"
+    },
+    {
+      "file": "pill_furnace_flame_yin_small2.bbmodel",
+      "shipped_sha256": "e3bbf878edd7f07650890d924765fffc38e98d038d179df625877a1a72a63dd3"
+    },
+    {
+      "file": "pill_furnace_flame_yin_small3.bbmodel",
+      "shipped_sha256": "2d334491a9cdfbb8d7a4657463d3d2f219b27b0a9b5fa007b065efc7e24284fc"
+    },
+    {
+      "file": "pill_furnace_lv2_belly_yang.bbmodel",
+      "shipped_sha256": "3391a569a3d1fa3fa1c672d34f1e4db03e970b5f212ba3acbde11fc5db4cc1ca"
+    },
+    {
+      "file": "pill_furnace_lv2_belly_yin.bbmodel",
+      "shipped_sha256": "81d77c53de2fd07aa98619daea4e782acd8e4fa7713e93f99c1938825a037c3a"
+    },
+    {
+      "file": "pill_furnace_lv2_body.bbmodel",
+      "shipped_sha256": "e8ca6cce405c0a545e815f63337ff89277801f67ba46f4cd1bf9169ca12db0aa"
+    },
+    {
+      "file": "pill_furnace_lv2_hearth_yang.bbmodel",
+      "shipped_sha256": "2664886a93a5e18bfcc9adf30092c6fe6c17dffe93340513978e1f6a52d6afff"
+    },
+    {
+      "file": "pill_furnace_lv2_hearth_yin.bbmodel",
+      "shipped_sha256": "bb076541fa259465e106fc7bcd3aafcb8fa81c7dd5e70c0a693e797a2657f1d3"
+    },
+    {
+      "file": "pill_furnace_lv2_lamp.bbmodel",
+      "shipped_sha256": "e7a0032e9ff7d432cd46036c3df4c295eceb2df018e9acfcba88b73b2082bbb1"
+    },
+    {
+      "file": "pill_furnace_lv2_lid.bbmodel",
+      "shipped_sha256": "b7aed6de7bcc5c1561b8f124d4826a0a60349ea8694beeed12b2e526015acddb"
+    },
+    {
+      "file": "pill_furnace_lv2_lidglow_yang.bbmodel",
+      "shipped_sha256": "affbfbfe451c267f4c9d3f52c2c11c2f9a239bcbbe06e51bcdc70e83011b2f33"
+    },
+    {
+      "file": "pill_furnace_lv2_lidglow_yin.bbmodel",
+      "shipped_sha256": "7e031e8ee8ca13269209b0f45a183c5d0b3c2953e2c005354b4232893a2e78e9"
+    },
+    {
+      "file": "pill_furnace_lv3_belly_yang.bbmodel",
+      "shipped_sha256": "dfa97f1604425e3f30d2fabb4353ad1b9922470bc1ee7a9d095e5ca275e68b44"
+    },
+    {
+      "file": "pill_furnace_lv3_belly_yin.bbmodel",
+      "shipped_sha256": "943ad7f23a73652dd6059d41389643566eb27b7a4a06f6d0d8ad35c8cc664f3a"
+    },
+    {
+      "file": "pill_furnace_lv3_body.bbmodel",
+      "shipped_sha256": "0b3e7e57eafe9fa23accf08a0c9935cd559e4f083a42ee9bd692ca74c184a831"
+    },
+    {
+      "file": "pill_furnace_lv3_flame_yang_big0.bbmodel",
+      "shipped_sha256": "5aa7b8aa337850d89ad06ea442ce1344851efd00617b03965a2af7f45eab0338"
+    },
+    {
+      "file": "pill_furnace_lv3_flame_yang_big1.bbmodel",
+      "shipped_sha256": "4ed26b39a219e3e70dcc34a174221439ab94534f9b5206f9db5fd36337d94ee4"
+    },
+    {
+      "file": "pill_furnace_lv3_flame_yang_big2.bbmodel",
+      "shipped_sha256": "c07b05edaa67f42a15be7ad9f0a057eb70a8f718c348f269b99860a7f5cce2bd"
+    },
+    {
+      "file": "pill_furnace_lv3_flame_yang_big3.bbmodel",
+      "shipped_sha256": "8a53a339e1acc0544e447c0847b3b5c1abcd1b075d95be511440d747d524da9c"
+    },
+    {
+      "file": "pill_furnace_lv3_flame_yang_small0.bbmodel",
+      "shipped_sha256": "8929f8cc599f09c09970f7bca462531d04b0bc290d55f0165cd2381b3220a906"
+    },
+    {
+      "file": "pill_furnace_lv3_flame_yang_small1.bbmodel",
+      "shipped_sha256": "aaa2d52bc31cc92f3d538df58d3253411b35091621d51ce419c05539e9686ee7"
+    },
+    {
+      "file": "pill_furnace_lv3_flame_yang_small2.bbmodel",
+      "shipped_sha256": "c36b49bfbc2b6c98983fcdb805e9bdbcc000e1261b232502bec22c0d71179900"
+    },
+    {
+      "file": "pill_furnace_lv3_flame_yang_small3.bbmodel",
+      "shipped_sha256": "68a53a64818d0439f055f3230f1c3b02d19879e7920115c9d65e18ea2b9d0a7c"
+    },
+    {
+      "file": "pill_furnace_lv3_flame_yin_big0.bbmodel",
+      "shipped_sha256": "a30b8811cc42348a6d4bbc6e228b1671f78901418b1db269a67b6f201b09a4d1"
+    },
+    {
+      "file": "pill_furnace_lv3_flame_yin_big1.bbmodel",
+      "shipped_sha256": "60780e96bfb1635a05ba8397e34bbc8f00c4a627f3e75c2b9128d678481d6033"
+    },
+    {
+      "file": "pill_furnace_lv3_flame_yin_big2.bbmodel",
+      "shipped_sha256": "0ef5bf4b71e27e076964ffd974a6f8d9853ee904a86f8be6a8080bbbad6bdec3"
+    },
+    {
+      "file": "pill_furnace_lv3_flame_yin_big3.bbmodel",
+      "shipped_sha256": "8e4d640d59e4c763a30318c3d2310182768a360b0e5ed1557aa60f7458a38ad7"
+    },
+    {
+      "file": "pill_furnace_lv3_flame_yin_small0.bbmodel",
+      "shipped_sha256": "e56bb8b9544faa9b907a616807d5e8c9be05dae61cbbd96c241237e18dab8886"
+    },
+    {
+      "file": "pill_furnace_lv3_flame_yin_small1.bbmodel",
+      "shipped_sha256": "245941e7fe1b21e0d4b8dbe3d0d5a9d83bccec743f2afdf741a9537cc01a99aa"
+    },
+    {
+      "file": "pill_furnace_lv3_flame_yin_small2.bbmodel",
+      "shipped_sha256": "7ff8a9dd7766ef5c9ac912e5ed7c8ea77b3d8169ae24852d5783a749972f102e"
+    },
+    {
+      "file": "pill_furnace_lv3_flame_yin_small3.bbmodel",
+      "shipped_sha256": "b90c1e10feb6e155d3a30620600457c3acc10035d9ee2d8747902b8807f5d5c2"
+    },
+    {
+      "file": "pill_furnace_lv3_hearth_yang.bbmodel",
+      "shipped_sha256": "9797421260ee94d8445a81aeca60c7de3adf471a087b13c129b16d1825c50888"
+    },
+    {
+      "file": "pill_furnace_lv3_hearth_yin.bbmodel",
+      "shipped_sha256": "868d843a683dda3fa401238f00b2010590e41dbf2854dafa3177e4589bddb04a"
+    },
+    {
+      "file": "pill_furnace_lv3_lamp.bbmodel",
+      "shipped_sha256": "8122ea6b0c14d1d20e96e51917763f8a6da97fb2b49e9bd22c21afffa08ffd34"
+    },
+    {
+      "file": "pill_furnace_lv3_lid.bbmodel",
+      "shipped_sha256": "7c2041fa614c219edf02f02264f3cbf3aab34169734bc9ed10850e24948b66ce"
+    },
+    {
+      "file": "pill_furnace_lv3_lidglow_yang.bbmodel",
+      "shipped_sha256": "c928a0264b083c120414fa280852e064accf433c21e885ff84c2572c679c85af"
+    },
+    {
+      "file": "pill_furnace_lv3_lidglow_yin.bbmodel",
+      "shipped_sha256": "44d5081e01e60019c05b82211bcc8e27162075f3a123d451a5f96b988f2ffad8"
+    }
   ]
 }

@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * 二、三阶丹炉烧着时给人看的样子，只在客户端跑：炉顶出气孔慢慢冒烟，炉腹下三处窜火苗，炉里一直低声响着。
@@ -23,9 +24,9 @@ final class PillFurnaceFireLook {
     private static final double FLAME_JITTER = 0.08;
     /** 三簇火苗在炉心格里的位置（x、z，像素）：都在三足之间的空当里，四面都看得见。 */
     private static final double[][] FLAMES = {{8, 12}, {4.5, 7}, {11.5, 7}};
-    /** 低响：原版火声 1.82 秒，放慢到 0.7 倍约 52 刻，隔 50 刻接一遍，中间不断。 */
-    private static final BrewSounds.Cue BURNING = new BrewSounds.Cue("pill_furnace.burning", 0.35F, 0.7F);
-    private static final int SOUND_EVERY = 50;
+    /** 炉膛里闷烧的低响：每条 5 秒，隔 80 刻接一遍，前后叠着，中间不断。 */
+    private static final BrewSounds.Cue BURNING = new BrewSounds.Cue("pill_furnace.burning", 0.9F, 1.0F);
+    private static final int SOUND_EVERY = 80;
 
     private PillFurnaceFireLook() {
     }
@@ -46,6 +47,18 @@ final class PillFurnaceFireLook {
                         core.getY() + FLAME_HEIGHT, core.getZ() + flame[1] / 16 + jitter(random, FLAME_JITTER),
                         0, FLAME_SPEED, 0);
             }
+        }
+        if (ticks % SOUND_EVERY == 0) {
+            BrewSounds.nearby(level, core, BURNING);
+        }
+    }
+
+    /** 整座放下的炉烧着的每一刻调一次：烟从 {@code smoke} 冒，火苗由火口那两格自己窜（{@link PillFurnacePartBlock}）。 */
+    static void tickPlaced(Level level, BlockPos core, Vec3 smoke, long ticks) {
+        RandomSource random = level.getRandom();
+        if (ticks % SMOKE_EVERY == 0) {
+            level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, smoke.x + jitter(random, SMOKE_SPREAD), smoke.y,
+                    smoke.z + jitter(random, SMOKE_SPREAD), 0, SMOKE_SPEED, 0);
         }
         if (ticks % SOUND_EVERY == 0) {
             BrewSounds.nearby(level, core, BURNING);

@@ -12,25 +12,34 @@ import net.minecraft.resources.Identifier;
 final class BrewSceneFiles {
     /** 药炉一共几阶。 */
     static final int TIERS = 3;
-    static final Identifier FURNACE_STEPS = id("brew/furnace");
     static final Identifier CAULDRON_STEPS = id("brew/cauldron");
-    /** 二阶丹炉的搭法；一阶丹炉只是炉心坐在火上，三阶还没有搭好的样子，都没有示范。 */
-    static final Identifier PILL_TIER_TWO = id("setup/pill_tier2");
+    /** 有示范的丹炉是哪几阶；一阶只是炉心坐在火上，没有示范。 */
+    static final List<Integer> PILL_TIERS = List.of(2, 3);
 
     private BrewSceneFiles() {
         // 只有静态入口。
+    }
+
+    /** 某一阶药炉的炼法模板。 */
+    static Identifier furnaceSteps(int tier) {
+        return id("brew/tier" + tier);
     }
 
     static Identifier setup(int tier) {
         return id("setup/tier" + tier);
     }
 
+    static Identifier pillSetup(int tier) {
+        return id("setup/pill_tier" + tier);
+    }
+
     static List<Identifier> all() {
-        List<Identifier> ids = new ArrayList<>(List.of(FURNACE_STEPS, CAULDRON_STEPS));
+        List<Identifier> ids = new ArrayList<>(List.of(CAULDRON_STEPS));
         for (int tier = 1; tier <= TIERS; tier++) {
+            ids.add(furnaceSteps(tier));
             ids.add(setup(tier));
         }
-        ids.add(PILL_TIER_TWO);
+        PILL_TIERS.forEach(tier -> ids.add(pillSetup(tier)));
         return ids;
     }
 

@@ -19,6 +19,7 @@
     "PlayerElixirToxinMixin",
     "LivingEntityElixirToxinMixin",
     "CopperGolemWorkMixin",
-    "TransportSkipsFurnaceInputMixin"
+    "TransportSkipsFurnaceInputMixin",
+    "PillGuideClickMixin"
   ]
 }

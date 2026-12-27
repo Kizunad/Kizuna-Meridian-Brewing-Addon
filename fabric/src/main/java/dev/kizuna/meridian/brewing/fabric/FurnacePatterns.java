@@ -31,9 +31,12 @@ final class FurnacePatterns {
         LID, VENT
     }
 
-    /** 药炉（熬药）和丹炉（炼丹）共用一套图样格式，按种类分开比对。 */
+    /**
+     * 药炉（熬药）和丹炉（炼丹）共用一套图样格式，按种类分开比对。{@link #PLACED} 是整座放下的药炉，
+     * 格子表从 {@link MedicineFurnaceModel} 编出来，不读结构模板，认炉只看主格和占位格在不在。
+     */
     enum Kind {
-        CAULDRON, PILL
+        CAULDRON, PILL, PLACED
     }
 
     record Cell(BlockPos offset, Role role, BlockState shown) {}
@@ -64,6 +67,13 @@ final class FurnacePatterns {
     /** 药炉图样；丹炉图样见 {@link #pills}。 */
     static List<Pattern> all(MinecraftServer server) {
         return loaded(server).stream().filter(pattern -> pattern.kind() == Kind.CAULDRON).toList();
+    }
+
+    /** 用方块搭的和整座放下的药炉都在内，按存档里的标识找炉型时用。 */
+    static List<Pattern> known(MinecraftServer server) {
+        List<Pattern> patterns = new ArrayList<>(all(server));
+        MedicineFurnaces.blocks().forEach(block -> patterns.add(block.pattern()));
+        return patterns;
     }
 
     static List<Pattern> pills(MinecraftServer server) {

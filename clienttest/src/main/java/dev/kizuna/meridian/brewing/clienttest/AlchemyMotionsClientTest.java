@@ -108,20 +108,8 @@ public final class AlchemyMotionsClientTest implements FabricClientGameTest {
         stage.onServer(server -> PillMotionScenes.fire(server, fire, GENTLE_LEVEL));
         perform(stage, film, core, null, false, "alchemy_fire_seal_wen");
         require(stage, core, PillFurnace.State.GENTLE_FIRE, "文火诀放完不在文火");
-        waitUntil(stage, core, s -> PillMotionScenes.stage(s, core) == PillFurnace.State.GENTLE_FIRE
-                && PillMotionScenes.stageSeconds(s, core) >= BEFORE_STRONG, "文火快走完");
-        // 进武火由规则按时进，起火人在边上就自动播武火诀；开拍等它。
-        stage.command("tick rate " + FILM_TICK_RATE);
-        String wu = "alchemy_fire_seal_wu";
-        film.roll(wu);
-        for (int tick = 0; tick < CLIP_TIMEOUT && !wu.equals(motion(stage, core)); tick++) {
-            stage.pause(1);
-        }
-        if (!wu.equals(motion(stage, core))) {
-            throw new AssertionError("进武火没播武火诀：" + state(stage, core));
-        }
-        stage.onServer(server -> PillMotionScenes.fire(server, fire, STRONG_LEVEL));
-        finish(stage, film, core, wu);
+        strongFire(stage, film, core,
+                () -> stage.onServer(server -> PillMotionScenes.fire(server, fire, STRONG_LEVEL)));
         waitUntil(stage, core, s -> PillMotionScenes.stage(s, core) == PillFurnace.State.STRONG_FIRE
                 && PillMotionScenes.stageSeconds(s, core) >= ACCESSORY_AT, "辅药时窗");
         perform(stage, film, core, "minecraft:honey_bottle", false, null);
@@ -139,6 +127,23 @@ public final class AlchemyMotionsClientTest implements FabricClientGameTest {
             throw new AssertionError("开炉取丹后背包里没丹或炉里还有这一炉：丹 " + pills + "，" + state(stage, core));
         }
         LOGGER.info("alchemy_motions 第一炉出丹 {} 颗", pills);
+    }
+
+    /** 快进到文火将尽，开拍等规则进武火：起火人在边上就自动播武火诀，起播时做一次 {@code stoked}。 */
+    static void strongFire(Stage stage, TwoViewFilm film, BlockPos core, Runnable stoked) {
+        waitUntil(stage, core, s -> PillMotionScenes.stage(s, core) == PillFurnace.State.GENTLE_FIRE
+                && PillMotionScenes.stageSeconds(s, core) >= BEFORE_STRONG, "文火快走完");
+        stage.command("tick rate " + FILM_TICK_RATE);
+        String wu = "alchemy_fire_seal_wu";
+        film.roll(wu);
+        for (int tick = 0; tick < CLIP_TIMEOUT && !wu.equals(motion(stage, core)); tick++) {
+            stage.pause(1);
+        }
+        if (!wu.equals(motion(stage, core))) {
+            throw new AssertionError("进武火没播武火诀：" + state(stage, core));
+        }
+        stoked.run();
+        finish(stage, film, core, wu);
     }
 
     private static void secondBatch(Stage stage, TwoViewFilm film, BlockPos core, BlockPos fire) {
@@ -159,8 +164,8 @@ public final class AlchemyMotionsClientTest implements FabricClientGameTest {
      * {@code firstClip} 不为 null 时拍：起播前 {@link #PRE_ROLL} 刻就按这段的名字开拍，接着起播的段各开一组，
      * 最后一段放完再拍 {@link #POST_ROLL} 刻。起播的不是 {@code firstClip} 就算失败。
      */
-    private static void perform(Stage stage, TwoViewFilm film, BlockPos core, String item, boolean sneak,
-                                String firstClip) {
+    static void perform(Stage stage, TwoViewFilm film, BlockPos core, String item, boolean sneak,
+                        String firstClip) {
         ItemStack held = item == null ? ItemStack.EMPTY
                 : new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(item)));
         boolean filmed = firstClip != null;
@@ -216,7 +221,8 @@ public final class AlchemyMotionsClientTest implements FabricClientGameTest {
         LOGGER.info("alchemy_motions 段 {} 帧 {}", clip, film.frame());
     }
 
-    private static void waitUntil(Stage stage, BlockPos core, Predicate<MinecraftServer> reached, String what) {
+    /** 快进到 {@code reached}；{@link PillPlacedClientTest} 也用。 */
+    static void waitUntil(Stage stage, BlockPos core, Predicate<MinecraftServer> reached, String what) {
         stage.command("tick rate " + WAIT_TICK_RATE);
         for (int tick = 0; tick < WAIT_TIMEOUT; tick++) {
             if (stage.computeOnServer(reached::test)) {
@@ -228,7 +234,7 @@ public final class AlchemyMotionsClientTest implements FabricClientGameTest {
         throw new AssertionError("等不到" + what + "：" + state(stage, core));
     }
 
-    private static void require(Stage stage, BlockPos core, PillFurnace.State state, String failure) {
+    static void require(Stage stage, BlockPos core, PillFurnace.State state, String failure) {
         PillFurnace.State now = stage.computeOnServer(server -> PillMotionScenes.stage(server, core));
         if (!Objects.equals(now, state)) {
             throw new AssertionError(failure + "：" + state(stage, core));

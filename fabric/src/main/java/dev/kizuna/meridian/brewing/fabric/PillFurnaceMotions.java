@@ -28,7 +28,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * 玩家在一阶丹炉上的七段动作（PA {@code alchemy} 分组，事件刻见 PA docs/asset-contract.md 炼丹工序段）。
+ * 玩家在丹炉上的动作（PA {@code alchemy} 分组，事件刻见 PA docs/asset-contract.md 炼丹工序段）：一阶和用方块搭的炉七段；
+ * 整座放下的二、三阶炉盖在人头顶上，掀盖、封炉、取丹、出渣四段换成隔空托引的剪辑，事件刻一样，结算也就一样。
  *
  * <p>右键只起播剪辑，规则到剪辑的事件刻才结算；炉盖的方块状态也在事件刻换。会被拒的操作先在副本上试一遍，
  * 不起播、直接报原来的提示。人走开、下线、死了或炉没了，剪辑停，什么都不结算。一座炉、一个人同时只做一段，
@@ -98,6 +99,20 @@ final class PillFurnaceMotions {
         int length() {
             return action.naturalDurationTicks();
         }
+
+        /** 这一段播哪条剪辑；{@code overhead} 是盖在人头顶上，手不碰盖，只托、引、按。 */
+        PlayerAnimationAction clip(boolean overhead) {
+            if (!overhead) {
+                return action;
+            }
+            return switch (this) {
+                case LID_OPEN -> PlayerAnimationAction.ALCHEMY_LID_RAISE;
+                case LID_CLOSE -> PlayerAnimationAction.ALCHEMY_LID_LOWER;
+                case PILL_TAKE -> PlayerAnimationAction.ALCHEMY_DING_TAKE;
+                case FAIL -> PlayerAnimationAction.ALCHEMY_DING_FAIL;
+                default -> action;
+            };
+        }
     }
 
     /** 炉上正在做的一段。 */
@@ -148,6 +163,9 @@ final class PillFurnaceMotions {
             BrewTexts.sendOverlay(player, verdict.message());
             return InteractionResult.SUCCESS;
         }
+        if (sentToDoor(furnace, player)) {
+            return InteractionResult.SUCCESS;
+        }
         PillFurnaceBlock.Lid lid = furnace.lid();
         if (lid == PillFurnaceBlock.Lid.AJAR) {
             return InteractionResult.SUCCESS;
@@ -158,8 +176,17 @@ final class PillFurnaceMotions {
         return InteractionResult.SUCCESS;
     }
 
+    /** 不在炉门这一侧：提示他站过去，这一下什么都不做。 */
+    private static boolean sentToDoor(PillFurnaceBlockEntity furnace, ServerPlayer player) {
+        if (furnace.atDoor(player)) {
+            return false;
+        }
+        BrewTexts.sendOverlay(player, BrewText.message("alchemy.at_door"));
+        return true;
+    }
+
     static InteractionResult useEmptyHand(PillFurnaceBlockEntity furnace, ServerPlayer player) {
-        if (busy(furnace, player)) {
+        if (busy(furnace, player) || sentToDoor(furnace, player)) {
             return InteractionResult.SUCCESS;
         }
         Optional<PillFurnace> batch = furnace.furnace();
@@ -321,7 +348,19 @@ final class PillFurnaceMotions {
         long now = player.level().getGameTime();
         furnace.motion(new Motion(player.getUUID(), step, now, rate, held, hand, side, thenFeed, lidOn));
         BUSY.put(player.getUUID(), furnace);
-        ServerPlayerAnimations.play(player, step.action, rate);
+        lidClip(step, lidOn).ifPresent(clip -> furnace.playLid(clip, rate));
+        ServerPlayerAnimations.play(player, step.clip(furnace.lidOverhead()), rate);
+    }
+
+    /** 整座放下的炉，这一段里盖怎么动；盖本来就不在炉口上，取丹、出渣时不碰它。 */
+    private static Optional<PillFurnaceLid.Clip> lidClip(Step step, boolean lidOn) {
+        return switch (step) {
+            case LID_OPEN -> Optional.of(PillFurnaceLid.Clip.OPEN);
+            case LID_CLOSE -> lidOn ? Optional.empty() : Optional.of(PillFurnaceLid.Clip.CLOSE);
+            case PILL_TAKE -> lidOn ? Optional.of(PillFurnaceLid.Clip.TAKE) : Optional.empty();
+            case FAIL -> lidOn ? Optional.of(PillFurnaceLid.Clip.FAIL) : Optional.empty();
+            default -> Optional.empty();
+        };
     }
 
     private static void cancel(PillFurnaceBlockEntity furnace, ServerPlayer player) {
@@ -331,12 +370,13 @@ final class PillFurnaceMotions {
             return;
         }
         BUSY.remove(motion.player);
+        furnace.playLid(null, motion.rate);
         // 起播时盖着、中途提起或移开的盖：放回炉口，不能悬在半空。
         if (motion.lidOn && (motion.step == Step.PILL_TAKE || motion.step == Step.FAIL)) {
             furnace.lid(PillFurnaceBlock.Lid.CLOSED);
         }
         if (player != null) {
-            ServerPlayerAnimations.stop(player, motion.step.action);
+            ServerPlayerAnimations.stop(player, motion.step.clip(furnace.lidOverhead()));
         }
     }
 
@@ -375,20 +415,25 @@ final class PillFurnaceMotions {
     }
 
     private static double distance(PillFurnaceBlockEntity furnace, ServerPlayer player) {
-        return player.position().distanceTo(Vec3.atBottomCenterOf(furnace.getBlockPos()));
+        return player.position().distanceTo(furnace.workPoint());
     }
 
     private static void firePush(PillFurnaceBlockEntity furnace, ServerLevel level) {
         BlockPos pos = furnace.getBlockPos();
         double y = pos.getY() - furnace.seatDrop() + BASE_HEIGHT;
-        level.sendParticles(ParticleTypes.FLAME, pos.getX() + 0.5, y, pos.getZ() + 0.5, 12, 0.18, 0.04, 0.18, 0.02);
+        for (Vec3 fire : furnace.firePoints()) {
+            level.sendParticles(ParticleTypes.FLAME, fire.x, fire.y, fire.z, 6, 0.18, 0.04, 0.18, 0.02);
+        }
+        if (furnace.firePoints().isEmpty()) {
+            level.sendParticles(ParticleTypes.FLAME, pos.getX() + 0.5, y, pos.getZ() + 0.5, 12, 0.18, 0.04, 0.18,
+                    0.02);
+        }
         level.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.35F, 1.4F);
     }
 
     private static void smokeBurst(PillFurnaceBlockEntity furnace, ServerLevel level) {
-        BlockPos pos = furnace.getBlockPos();
-        double y = pos.getY() - furnace.seatDrop() + MOUTH_HEIGHT;
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.5, y, pos.getZ() + 0.5, 10, 0.15, 0.1, 0.15,
-                0.03);
+        Vec3 mouth = furnace.doorPoint().orElseGet(() -> Vec3.atBottomCenterOf(furnace.getBlockPos())
+                .add(0, MOUTH_HEIGHT - furnace.seatDrop(), 0));
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, mouth.x, mouth.y, mouth.z, 10, 0.15, 0.1, 0.15, 0.03);
     }
 }

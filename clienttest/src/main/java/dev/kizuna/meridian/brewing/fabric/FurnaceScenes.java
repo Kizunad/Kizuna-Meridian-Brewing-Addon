@@ -84,6 +84,8 @@ public final class FurnaceScenes {
             batch.addIngredient(new ItemStack(item, sets), TEST_DAY);
         }
         var heat = BrewStructure.built(BrewFireState.stoveHeatSource(batch.fire, ports.grade()));
+        // 三阶药炉要有工人照料才肯起熬：摆景时替它记一笔在场，宿主下一秒会按实况改回去，炉钟仍停着。
+        batch.cauldron.attend(true);
         var started = batch.cauldron.startBrew(heat);
         if (!started.accepted()) {
             throw new AssertionError("别人的这一锅没能开熬：" + describe(level, rim));

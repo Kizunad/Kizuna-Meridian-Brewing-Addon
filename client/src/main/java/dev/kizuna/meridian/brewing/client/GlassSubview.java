@@ -5,7 +5,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 /**
- * 盖在琉璃底板上的一面立体示范：炼法步骤、药炉搭法。炉窗把它当子视图换进来，独立画面整块只画它；
+ * 盖在琉璃底板上的一面立体示范：炼法步骤、炉子的用法。炉窗把它当子视图换进来，独立画面整块只画它；
  * 鼠标和按键原样转给它，它不要的再由画面自己处理。
  */
 interface GlassSubview extends AutoCloseable {

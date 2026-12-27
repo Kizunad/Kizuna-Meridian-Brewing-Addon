@@ -10,10 +10,12 @@ import dev.kizuna.meridian.brewing.server.HeatBand;
 import dev.kizuna.meridian.brewing.server.TimingWindow;
 import dev.kizuna.meridian.brewing.server.alchemy.PillGrowth;
 import dev.kizuna.meridian.brewing.server.alchemy.PillRecipe;
+import dev.kizuna.meridian.brewing.server.alchemy.PillSource;
 import dev.kizuna.meridian.brewing.server.alchemy.PillStage;
 import dev.kizuna.meridian.brewing.server.alchemy.PillStageRule;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -23,7 +25,7 @@ import java.util.Set;
 /** 把 {@code data/<ns>/pill_recipe/<id>.json} 读成丹方；字段缺了、多了或写错都直接报错，不猜默认值。 */
 public final class PillRecipeJson {
     private static final Set<String> TOP = Set.of("fire", "stages", "primaries", "accessory", "catalyst", "qi",
-            "tempering_qi_per_second", "growth", "toxin", "yield");
+            "tempering_qi_per_second", "growth", "toxin", "yield", "sources");
 
     private PillRecipeJson() {
     }
@@ -53,7 +55,8 @@ public final class PillRecipeJson {
                     catalyst.get("item").getAsString(), window(catalyst.getAsJsonArray("window")),
                     qi(json.getAsJsonObject("qi")), json.get("tempering_qi_per_second").getAsDouble(),
                     growth(json.getAsJsonArray("growth")), toxin.get("element").getAsString(),
-                    toxin.get("levels").getAsInt(), yieldTable(json.getAsJsonObject("yield")));
+                    toxin.get("levels").getAsInt(), yieldTable(json.getAsJsonObject("yield")),
+                    sources(json.getAsJsonArray("sources")));
         } catch (RuntimeException failure) {
             throw new IllegalArgumentException("丹方读不了 " + id + "：" + failure.getMessage(), failure);
         }
@@ -111,6 +114,16 @@ public final class PillRecipeJson {
             }
             default -> throw new IllegalArgumentException("不认得的成长对象：" + type);
         };
+    }
+
+    private static Set<PillSource> sources(JsonArray array) {
+        var result = EnumSet.noneOf(PillSource.class);
+        for (JsonElement element : array) {
+            if (!result.add(PillSource.of(element.getAsString()))) {
+                throw new IllegalArgumentException("丹方来路重复：" + element.getAsString());
+            }
+        }
+        return result;
     }
 
     private static Map<BrewQuality, Integer> yieldTable(JsonObject json) {

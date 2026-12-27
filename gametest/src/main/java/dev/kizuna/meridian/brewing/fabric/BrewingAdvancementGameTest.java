@@ -35,7 +35,7 @@ public final class BrewingAdvancementGameTest {
     private static final Identifier FIRST_BREW = id("brewing/first_brew");
     private static final Identifier RECIPE_ROOT = Identifier.parse("minecraft:recipes/root");
     private static final String RECIPE_UNLOCK_PREFIX = "recipes/";
-    private static final int BREWING_RECIPES = 27;
+    private static final int BREWING_RECIPES = 33;
     private static final List<Unlock> SAMPLE_UNLOCKS = List.of(
             new Unlock("minecraft:copper_ingot", "copper_cauldron"),
             new Unlock("minecraft:oak_planks", "herb_crate"),

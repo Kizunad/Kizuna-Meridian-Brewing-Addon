@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CCC",
+    "FPF",
+    "FDF"
+  ],
+  "key": {
+    "C": "minecraft:copper_block",
+    "F": "minecraft:campfire",
+    "P": "meridian_brewing:pill_furnace_lv2",
+    "D": "minecraft:deepslate_bricks"
+  },
+  "result": {
+    "count": 1,
+    "id": "meridian_brewing:pill_furnace_lv3"
+  }
+}

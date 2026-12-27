@@ -60,7 +60,7 @@ public final class PillMotionScenes {
     /** 炉上正在做的那段（剪辑 ID），没有为 null。 */
     public static String motion(MinecraftServer server, BlockPos core) {
         var motion = furnace(server, core).motion();
-        return motion == null ? null : motion.step.action.id();
+        return motion == null ? null : motion.step.clip(furnace(server, core).lidOverhead()).id();
     }
 
     /** 炉况和这一段走了几秒，例如「STRONG_FIRE 12」；空炉为「-」。 */

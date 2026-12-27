@@ -27,6 +27,7 @@ import net.minecraft.world.phys.Vec3;
  * 一只铜傀儡守一座三阶丹炉（照 {@link FurnaceWorker} 的规矩）：起火以后从药箱取这一炉的辅药、引药（照原版开箱 60 刻），
  * 走到炉心正前方贴墙爬上去挂住，按 {@link PillKeeperPlan} 的时窗投药、武火走完封炉、温养走完开炉取丹，
  * 下来把丹放进丹盒。投主药、起火是炼丹的人自己做（选丹方是人的事）。
+ * 整座放下的三阶炉不用挂墙：傀儡走上台阶，站在炉门前的踏台上做同样三段（{@link PillFurnaceForm.Station}）。
  * 三段动作用 opus-anim-012 的剪辑（ALCHEMY_FEED / SEAL / TAKE），事件落在剪辑标的刻上：投药第 12 刻，
  * 封炉第 14 刻合盖、18 和 22 刻拍盖，取丹第 10 刻掀盖、第 22 刻丹进背篮。
  */
@@ -53,6 +54,10 @@ final class PillKeeperWorker {
      * 按 12-17 站位对比片（alchemy-art-012/reach/）定这个距离。爬墙时贴墙（碰撞箱半宽），动作前往外挪到这里。
      */
     static final double WORK_GAP = 0.75;
+    /** 离踏台上该站的点不到这么远就算站好了。 */
+    private static final double ARRIVED = 1.0e-3;
+    /** 炉盖那两段动作里，盖合上在第几刻；放快一点，好和傀儡按下去的那一刻对上。 */
+    private static final float LID_CLOSES = 18;
 
     enum Task { IDLE, FETCH, CLIMB_UP, HANG, CLIMB_DOWN, DELIVER }
 
@@ -164,6 +169,11 @@ final class PillKeeperWorker {
     void release(CopperGolem golem) {
         backToWall(golem);
         CopperClimb.of(golem).retreat(golem);
+        if ((action == Action.SEAL || action == Action.TAKE) && core != null
+                && golem.level().getBlockEntity(core) instanceof PillFurnaceBlockEntity furnace) {
+            // 做到一半走开：盖不能接着自己动。
+            furnace.playLid(null, 1);
+        }
         core = null;
         task = Task.IDLE;
         action = Action.NONE;
@@ -421,7 +431,10 @@ final class PillKeeperWorker {
 
     private void climbUp(PillFurnaceForm.Formed formed, CopperGolem golem) {
         var climb = CopperClimb.of(golem);
-        if (climb.hanging()) {
+        if (climb.atTarget()) {
+            if (formed.station().isPresent() && !settled(golem, formed.station().orElseThrow().at())) {
+                return;
+            }
             task = Task.HANG;
             outFromWall = false;
             waiting = "";
@@ -433,6 +446,14 @@ final class PillKeeperWorker {
             return;
         }
         if (!golem.onGround()) {
+            return;
+        }
+        if (formed.station().isPresent()) {
+            // 整座放下的炉四面是台阶，从站着的地方一路走上去。
+            golem.getNavigation().stop();
+            if (climb.start(golem, formed.station().orElseThrow().cell()).failed()) {
+                hold("route");
+            }
             return;
         }
         // 先走到那一列底下（炉心正前方的地面），再贴墙往上爬。
@@ -467,11 +488,27 @@ final class PillKeeperWorker {
         }
     }
 
-    // ---------------------------------------------------------------- 挂在炉心前
+    /** 从踏台边挪到该站的点上；到了，或被挡住挪不过去，返回 true。 */
+    private static boolean settled(CopperGolem golem, Vec3 spot) {
+        Vec3 left = spot.subtract(golem.position()).multiply(1, 0, 1);
+        if (left.length() <= ARRIVED) {
+            return true;
+        }
+        double step = CopperClimb.speed(golem);
+        Vec3 move = left.length() <= step ? left : left.normalize().scale(step);
+        if (!golem.level().noCollision(golem, golem.getBoundingBox().move(move))) {
+            return true;
+        }
+        golem.setPos(golem.position().add(move));
+        golem.calculateEntityAnimation(false /* includeHeight */);
+        return false;
+    }
+
+    // ---------------------------------------------------------------- 守在炉前：挂在炉心前，或站在踏台上
 
     private void hang(PillFurnaceBlockEntity furnace, PillFurnaceForm.Formed formed, CopperGolem golem) {
         var climb = CopperClimb.of(golem);
-        if (!climb.hanging()) {
+        if (!climb.atTarget()) {
             outFromWall = false;
             task = Task.CLIMB_UP;
             return;
@@ -485,8 +522,18 @@ final class PillKeeperWorker {
         switch (PillKeeperPlan.next(batch)) {
             case FEED_ACCESSORY -> feedOrFetch(formed, golem, batch.recipe().accessory());
             case FEED_CATALYST -> feedOrFetch(formed, golem, batch.recipe().catalyst());
-            case SEAL -> begin(formed, golem, Action.SEAL, SEAL_TICKS, GolemWorkPose.ALCHEMY_SEAL);
-            case OPEN -> begin(formed, golem, Action.TAKE, TAKE_TICKS, GolemWorkPose.ALCHEMY_TAKE);
+            case SEAL -> {
+                begin(formed, golem, Action.SEAL, SEAL_TICKS, GolemWorkPose.ALCHEMY_SEAL);
+                if (furnace.lid() != PillFurnaceBlock.Lid.CLOSED) {
+                    furnace.playLid(PillFurnaceLid.Clip.CLOSE, LID_CLOSES / SEAL_CLOSE);
+                }
+            }
+            case OPEN -> {
+                begin(formed, golem, Action.TAKE, TAKE_TICKS, GolemWorkPose.ALCHEMY_TAKE);
+                if (furnace.lid() == PillFurnaceBlock.Lid.CLOSED) {
+                    furnace.playLid(PillFurnaceLid.Clip.TAKE, 1);
+                }
+            }
             case WAIT -> {
                 List<String> missing = missing(batch, golem);
                 if (!missing.isEmpty() && fetchable(batch) && available(furnace, formed, missing)) {
@@ -533,10 +580,11 @@ final class PillKeeperWorker {
     }
 
     private void leave(CopperGolem golem) {
+        var climb = CopperClimb.of(golem);
+        GolemWorkPose.set(golem, climb.hanging() ? GolemWorkPose.CLIMB : GolemWorkPose.NONE, false);
         backToWall(golem);
-        GolemWorkPose.set(golem, GolemWorkPose.CLIMB, false);
         task = Task.CLIMB_DOWN;
-        CopperClimb.of(golem).descend(golem);
+        climb.descend(golem);
     }
 
     private void climbDown(CopperGolem golem) {
@@ -614,6 +662,7 @@ final class PillKeeperWorker {
             case SEAL -> {
                 if (actionTicks == SEAL_CLOSE) {
                     furnace.keeperSeal();
+                    furnace.lid(PillFurnaceBlock.Lid.CLOSED);
                 } else if (actionTicks == SEAL_TAP_1 || actionTicks == SEAL_TAP_2) {
                     golem.playSound(SoundEvents.COPPER_HIT, 0.5F, actionTicks == SEAL_TAP_1 ? 1.1F : 0.9F);
                 }

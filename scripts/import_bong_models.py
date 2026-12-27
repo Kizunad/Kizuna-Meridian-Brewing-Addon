@@ -143,7 +143,8 @@ def check_document(name, data):
 
 def check(sources):
     errors = []
-    shipped = {model['file'] for model in sources['models']}
+    # own 是本仓自己画的模型，没有 Bong 来源，只核文件本身。
+    shipped = {model['file'] for model in sources['models'] + sources['own']}
     extra = sorted(path.name for path in MODELS.glob('*.bbmodel') if path.name not in shipped)
     if extra:
         errors.append(f'sources.json 没有登记：{", ".join(extra)}')
@@ -161,6 +162,14 @@ def check(sources):
             errors.append(f'{model["file"]}：未知转换 {model["conversion"]}')
         errors.extend(check_document(model['file'], data))
         errors.extend(check_open(model, json.loads(data)))
+    for model in sources['own']:
+        path = MODELS / model['file']
+        if not path.is_file():
+            errors.append(f'{model["file"]}：文件缺失')
+        elif sha256(path.read_bytes()) != model['shipped_sha256']:
+            errors.append(f'{model["file"]}：与登记的 SHA-256 不符')
+        else:
+            errors.extend(check_document(model['file'], path.read_bytes()))
     return errors
 
 
@@ -192,7 +201,7 @@ def main():
         print(error, file=sys.stderr)
     if errors:
         return 1
-    print(f'炼药器具模型：{len(sources["models"])} 个与 sources.json 一致')
+    print(f'炼药器具模型：{len(sources["models"]) + len(sources["own"])} 个与 sources.json 一致')
     return 0
 
 

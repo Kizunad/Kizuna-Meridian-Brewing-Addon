@@ -1,0 +1,177 @@
+{
+  "fire": "sun_fire",
+  "stages": {
+    "gentle_fire": {
+      "heat": [
+        60,
+        70
+      ],
+      "seconds": 30
+    },
+    "strong_fire": {
+      "heat": [
+        90,
+        98
+      ],
+      "seconds": 55
+    },
+    "tempering": {
+      "heat": [
+        74,
+        82
+      ],
+      "seconds": 150
+    }
+  },
+  "primaries": [
+    "minecraft:wind_charge",
+    "minecraft:gunpowder"
+  ],
+  "accessory": {
+    "item": "minecraft:glowstone_dust",
+    "window": [
+      8,
+      14
+    ]
+  },
+  "catalyst": {
+    "item": "minecraft:phantom_membrane",
+    "window": [
+      40,
+      46
+    ]
+  },
+  "qi": {
+    "source": "any",
+    "min_ambient_concentration": 0,
+    "min_self_density": 0,
+    "min_furnace_tier": 2,
+    "attributes": []
+  },
+  "tempering_qi_per_second": 0.8,
+  "growth": [
+    {
+      "target": {
+        "type": "muscle",
+        "id": "left_biceps_brachii",
+        "stat": "burst"
+      },
+      "amount": 0.01,
+      "recipe_cap": 0.1
+    },
+    {
+      "target": {
+        "type": "muscle",
+        "id": "right_biceps_brachii",
+        "stat": "burst"
+      },
+      "amount": 0.01,
+      "recipe_cap": 0.1
+    },
+    {
+      "target": {
+        "type": "muscle",
+        "id": "left_triceps_brachii",
+        "stat": "burst"
+      },
+      "amount": 0.01,
+      "recipe_cap": 0.1
+    },
+    {
+      "target": {
+        "type": "muscle",
+        "id": "right_triceps_brachii",
+        "stat": "burst"
+      },
+      "amount": 0.01,
+      "recipe_cap": 0.1
+    },
+    {
+      "target": {
+        "type": "muscle",
+        "id": "left_brachioradialis",
+        "stat": "burst"
+      },
+      "amount": 0.01,
+      "recipe_cap": 0.1
+    },
+    {
+      "target": {
+        "type": "muscle",
+        "id": "right_brachioradialis",
+        "stat": "burst"
+      },
+      "amount": 0.01,
+      "recipe_cap": 0.1
+    },
+    {
+      "target": {
+        "type": "muscle",
+        "id": "left_rectus_femoris",
+        "stat": "burst"
+      },
+      "amount": 0.01,
+      "recipe_cap": 0.1
+    },
+    {
+      "target": {
+        "type": "muscle",
+        "id": "right_rectus_femoris",
+        "stat": "burst"
+      },
+      "amount": 0.01,
+      "recipe_cap": 0.1
+    },
+    {
+      "target": {
+        "type": "muscle",
+        "id": "left_gastrocnemius",
+        "stat": "burst"
+      },
+      "amount": 0.01,
+      "recipe_cap": 0.1
+    },
+    {
+      "target": {
+        "type": "muscle",
+        "id": "right_gastrocnemius",
+        "stat": "burst"
+      },
+      "amount": 0.01,
+      "recipe_cap": 0.1
+    },
+    {
+      "target": {
+        "type": "muscle",
+        "id": "left_gluteus_maximus",
+        "stat": "burst"
+      },
+      "amount": 0.01,
+      "recipe_cap": 0.1
+    },
+    {
+      "target": {
+        "type": "muscle",
+        "id": "right_gluteus_maximus",
+        "stat": "burst"
+      },
+      "amount": 0.01,
+      "recipe_cap": 0.1
+    }
+  ],
+  "toxin": {
+    "element": "meridian:fire",
+    "levels": 1
+  },
+  "yield": {
+    "poor": 1,
+    "common": 1,
+    "fine": 2,
+    "superior": 3
+  },
+  "sources": [
+    "witch_hut",
+    "jungle_temple",
+    "desert_pyramid"
+  ]
+}

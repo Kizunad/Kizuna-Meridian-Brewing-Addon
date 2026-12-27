@@ -5,6 +5,7 @@ import dev.kizuna.meridian.brewing.fabric.FurnacePatterns.Pattern;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.Container;
@@ -18,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.phys.Vec3;
 
 /** 所有坐标相对底板中心。模板放置和检查使用原版相同的镜像、旋转顺序。 */
 record FurnaceLayout(Pattern pattern, BlockPos anchor, Mirror mirror, Rotation rotation) {
@@ -54,6 +56,9 @@ record FurnaceLayout(Pattern pattern, BlockPos anchor, Mirror mirror, Rotation r
         if (!loaded(level)) {
             return new Check(Status.UNLOADED, 0, null, List.of());
         }
+        if (placed()) {
+            return checkPlaced(level);
+        }
         int faults = 0;
         Fault first = null;
         List<BlockPos> listed = new ArrayList<>();
@@ -79,6 +84,30 @@ record FurnaceLayout(Pattern pattern, BlockPos anchor, Mirror mirror, Rotation r
             return new Check(Status.BROKEN, faults, first, List.copyOf(listed));
         }
         return new Check(Status.FORMED, 0, null, List.of());
+    }
+
+    /** 是不是整座放下的炉。 */
+    boolean placed() {
+        return pattern.kind() == FurnacePatterns.Kind.PLACED;
+    }
+
+    private Check checkPlaced(ServerLevel level) {
+        // 整座放下的炉少一格就整座掉，不会缺着；只核主格和占位格，箱子放没放、锅里有没有东西都不影响认炉。
+        BlockState state = level.getBlockState(anchor);
+        if (state.getBlock() instanceof MedicineFurnaceBlock furnace && furnace.pattern() == pattern
+                && PlacedShape.turn(state.getValue(PlacedFurnaceBlock.FACING)) == rotation
+                && furnace.intact(level, anchor, state)) {
+            return new Check(Status.FORMED, 0, null, List.of());
+        }
+        Cell core = pattern.cells().stream().filter(cell -> cell.offset().equals(BlockPos.ZERO)).findFirst()
+                .orElseThrow();
+        return new Check(Status.BROKEN, 1, new Fault(anchor, core.shown().rotate(rotation)), List.of(BlockPos.ZERO));
+    }
+
+    /** 锅的正中（方块底面高度）：铜傀儡朝这里站、往这里投。 */
+    Vec3 middle() {
+        return placed() ? PlacedShape.world(anchor, MedicineFurnaces.block(pattern.tier()).shape().origin(),
+                rotation.rotate(Direction.NORTH)) : Vec3.atBottomCenterOf(anchor);
     }
 
     boolean loaded(ServerLevel level) {

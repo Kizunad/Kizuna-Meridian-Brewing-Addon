@@ -10,15 +10,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
 /**
- * 药方卷轴和《熬药总纲》翻开的书：原版书本界面，只在最后一页多出按钮。药方有「炼法」和「搭法」两颗；
- * 总纲不是哪一张方，只有「搭法」一颗，摆在头一格。
+ * 药方卷轴和《熬药总纲》翻开的书：原版书本界面，只在最后一页多出按钮。药方有「炼法」和「用法」两颗；
+ * 总纲不是哪一张方，只有「用法」一颗，摆在头一格。
  *
  * <p>按钮摆在翻页箭头那一排、正文最后一行的下方：末页没有「下一页」箭头，那块地方空着，不压正文；
  * 只有一页的药方翻开就在末页，直接看得到。原版不公开当前页码，这里跟着翻页、跳页各记一份，只用来决定按钮显不显示。</p>
  *
  * <p>点了以后向服务端要这张方的一套手熬步骤（服务端核对手里确实拿着这张卷轴），收到再打开演示；
  * 从演示返回时还是这一个画面，页码不变。读没读过由服务端在右键卷轴时记，这里不发任何「看完了」。
- * 「搭法」是三种药炉怎么搭的立体示范，只在本机看，不问服务端（见 {@link FurnaceBuildScreen}）。</p>
+ * 「用法」是几座炉怎么放、怎么用的立体示范，只在本机看，不问服务端（见 {@link FurnaceBuildScreen}）。</p>
  */
 public final class RecipeBookScreen extends BookViewScreen {
     private static final Component LABEL = Component.translatable(BrewNames.SCREEN + "furnace.steps");
@@ -44,12 +44,12 @@ public final class RecipeBookScreen extends BookViewScreen {
         lastPage = pages.getPageCount() - 1;
     }
 
-    /** 一张药方的书：末页有「炼法」和「搭法」。 */
+    /** 一张药方的书：末页有「炼法」和「用法」。 */
     static RecipeBookScreen recipe(BookAccess pages, String document) {
         return new RecipeBookScreen(pages, Optional.of(document));
     }
 
-    /** 《熬药总纲》：末页只有「搭法」。 */
+    /** 《熬药总纲》：末页只有「用法」。 */
     static RecipeBookScreen manual(BookAccess pages) {
         return new RecipeBookScreen(pages, Optional.empty());
     }
@@ -143,7 +143,7 @@ public final class RecipeBookScreen extends BookViewScreen {
         return stepsButton.filter(button -> button.visible).isPresent();
     }
 
-    /** 这一页有没有「搭法」。 */
+    /** 这一页有没有「用法」。 */
     public boolean offersBuild() {
         return buildButton.visible;
     }

@@ -9,10 +9,12 @@ import dev.kizuna.meridian.brewing.server.alchemy.PillFurnace;
 import dev.kizuna.meridian.brewing.server.alchemy.PillGrowth;
 import dev.kizuna.meridian.brewing.server.alchemy.PillKnowledge;
 import dev.kizuna.meridian.brewing.server.alchemy.PillRecipe;
+import dev.kizuna.meridian.brewing.server.alchemy.PillSource;
 import dev.kizuna.meridian.brewing.test.BrewingTestPlayers;
 import dev.kizuna.meridian.protocol.pb.ActivityMessages.BodyActivity;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import dev.kizuna.meridian.brewing.server.alchemy.PillKeeperPlan;
 import net.minecraft.world.Container;
 import net.minecraft.core.registries.Registries;
@@ -23,6 +25,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -32,10 +35,13 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * 丹炉炉心坐在魂火营火上，用测试数据包里的速成丹方 test_quick（文火 2 秒、武火 4 秒、温养 3 秒、不耗元）走完一炉。
@@ -103,6 +109,46 @@ public final class PillFurnaceGameTest {
                     context.succeed();
                 });
             });
+        });
+    }
+
+    @GameTest(maxTicks = TIMEOUT)
+    public void survivalPlayerCraftsPlacesAndRefines(GameTestHelper context) {
+        // 生存玩家从头走一遍：工作台合出炉心，点着的灵魂营火上放下，炉子认得火，炼出三颗丹，挖掉还能收回来。
+        ItemStack made = CraftingBench.craft(context, AlchemyRegistry.PILL_FURNACE.asItem(),
+                List.of("CBC", "B B", "CBC"), Map.of('C', CraftingBench.vanilla("copper_block"), 'B', Items.BRICKS));
+        context.setBlock(FIRE, Blocks.SOUL_CAMPFIRE);
+        ServerPlayer player = BrewingTestPlayers.create(context);
+        // 假玩家一直算创造模式，放下不扣物品；按生存算。
+        player.getAbilities().instabuild = false;
+        learn(player);
+        BlockPos fire = context.absolutePos(FIRE);
+        player.setPos(Vec3.atBottomCenterOf(fire.south(2)));
+        player.setItemInHand(InteractionHand.MAIN_HAND, made);
+        made.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(fire), Direction.UP, fire, false)));
+        context.assertBlockPresent(AlchemyRegistry.PILL_FURNACE, CORE);
+        context.assertTrue(player.getMainHandItem().isEmpty(), "放下以后炉心还在手里");
+        PillFurnaceBlockEntity core = context.getBlockEntity(CORE, PillFurnaceBlockEntity.class);
+        context.assertTrue(core.feed(player, new ItemStack(Items.KELP)).accepted(), "第一味主药没收");
+        context.assertTrue(core.feed(player, new ItemStack(Items.BONE_MEAL)).accepted(), "第二味主药没收");
+        core.advance(player);
+        context.assertTrue(state(core) == PillFurnace.State.GENTLE_FIRE, "放好的炉子起不了火：" + state(core));
+        context.runAfterDelay(INTO_STRONG_FIRE, () -> {
+            context.assertTrue(core.feed(player, new ItemStack(Items.GLOW_BERRIES)).accepted(), "武火里辅药没收");
+            context.assertTrue(core.feed(player, new ItemStack(Items.GLOWSTONE_DUST)).accepted(), "武火里引药没收");
+        });
+        context.runAfterDelay(INTO_STRONG_FIRE + STRONG_FIRE_DONE, () -> core.advance(player));
+        context.runAfterDelay(INTO_STRONG_FIRE + STRONG_FIRE_DONE + TEMPERING_DONE, () -> {
+            core.advance(player);
+            int pills = drops(context).stream().filter(stack -> stack.is(AlchemyRegistry.PILL))
+                    .mapToInt(ItemStack::getCount).sum();
+            context.assertTrue(pills == SUPERIOR_YIELD, "该炼出三颗丹：" + pills);
+            context.getLevel().destroyBlock(context.absolutePos(CORE), true);
+            context.assertTrue(drops(context).stream().anyMatch(stack ->
+                    stack.is(AlchemyRegistry.PILL_FURNACE.asItem())), "挖掉炉子没掉出来：" + drops(context));
+            BrewingTestPlayers.close(player);
+            context.succeed();
         });
     }
 
@@ -407,7 +453,7 @@ public final class PillFurnaceGameTest {
                 if (stack.is(AlchemyRegistry.PILL_SCROLL)) {
                     scrolls++;
                     String id = stack.get(AlchemyRegistry.PILL_RECIPE);
-                    context.assertTrue(PillLoot.recipes().contains(id), "箱子里的丹方不认得：" + id);
+                    context.assertTrue(PillLoot.recipes(level.getServer(), PillSource.STRONGHOLD_LIBRARY).contains(id), "箱子里的丹方不认得：" + id);
                 }
             }
         }

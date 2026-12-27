@@ -1,28 +1,33 @@
 package dev.kizuna.meridian.brewing.server;
 
+import dev.kizuna.meridian.brewing.server.alchemy.PillSource;
 import java.nio.file.Path;
-import java.util.LinkedHashMap;
+import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.function.BiConsumer;
 
 /**
- * 丹方掉落几率，在 {@code meridian-brewing.properties} 的 {@code pill.scroll_chance.*} 里，默认值是用户 12-18 定的。
- * 键名是来源：{@link #CHEST_SOURCES} 里的原版箱子表路径（去掉 {@code chests/}），加修炼者女巫 {@code witch}。
+ * 丹方掉落几率，在 {@code meridian-brewing.properties} 的 {@code pill.scroll_chance.*} 里，键名是 {@link PillSource#path()}。
+ * 前四处的默认值是用户 12-18 定的；沼泽小屋和三种高级 Boss 是 12-26 加的初值。
  */
-public record PillLootSettings(Map<String, Double> chances) {
+public record PillLootSettings(Map<PillSource, Double> chances) {
     public static final String PREFIX = "pill.scroll_chance.";
-    public static final List<String> CHEST_SOURCES = List.of("stronghold_library", "jungle_temple", "desert_pyramid");
-    public static final String WITCH = "witch";
 
     public PillLootSettings {
         chances = Map.copyOf(chances);
-        boolean valid = chances.keySet().containsAll(CHEST_SOURCES) && chances.containsKey(WITCH)
+        boolean valid = chances.keySet().containsAll(dropping())
                 && chances.values().stream().allMatch(chance -> Double.isFinite(chance) && chance >= 0 && chance <= 1);
         if (!valid) {
             throw new IllegalArgumentException("炼药配置数值无效：" + PREFIX + "*（要在 0 到 1 之间）");
         }
+    }
+
+    /** 靠掉落的来路，配置里各有一个几率。 */
+    public static List<PillSource> dropping() {
+        return Arrays.stream(PillSource.values()).filter(source -> !source.tables().isEmpty()).toList();
     }
 
     public static PillLootSettings load(Path path) {
@@ -30,15 +35,14 @@ public record PillLootSettings(Map<String, Double> chances) {
     }
 
     public static PillLootSettings read(Properties properties, BiConsumer<String, String> missing) {
-        var chances = new LinkedHashMap<String, Double>();
-        for (String source : CHEST_SOURCES) {
-            chances.put(source, Double.parseDouble(BrewConfig.value(properties, PREFIX + source, missing)));
+        var chances = new EnumMap<PillSource, Double>(PillSource.class);
+        for (PillSource source : dropping()) {
+            chances.put(source, Double.parseDouble(BrewConfig.value(properties, PREFIX + source.path(), missing)));
         }
-        chances.put(WITCH, Double.parseDouble(BrewConfig.value(properties, PREFIX + WITCH, missing)));
         return new PillLootSettings(chances);
     }
 
-    public double chance(String source) {
+    public double chance(PillSource source) {
         return chances.get(source);
     }
 }

@@ -1,0 +1,52 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": "gui",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/medicine_furnace_lv3_icon"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:special",
+          "base": "meridian_brewing:item/medicine_furnace_lv3",
+          "model": {
+            "type": "bs3d:placed",
+            "model": "meridian_brewing:medicine_furnace_lv3_body"
+          }
+        },
+        {
+          "type": "minecraft:special",
+          "base": "meridian_brewing:item/medicine_furnace_lv3",
+          "model": {
+            "type": "bs3d:placed",
+            "model": "meridian_brewing:medicine_furnace_lv3_lamp"
+          }
+        },
+        {
+          "type": "minecraft:special",
+          "base": "meridian_brewing:item/medicine_furnace_lv3",
+          "model": {
+            "type": "bs3d:placed",
+            "model": "meridian_brewing:medicine_furnace_lv3_slots"
+          }
+        },
+        {
+          "type": "minecraft:special",
+          "base": "meridian_brewing:item/medicine_furnace_lv3",
+          "model": {
+            "type": "bs3d:placed",
+            "model": "meridian_brewing:medicine_furnace_lv3_ladle"
+          }
+        }
+      ]
+    }
+  }
+}

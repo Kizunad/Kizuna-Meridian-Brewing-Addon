@@ -56,7 +56,7 @@
         "id": "chest"
       },
       "amount": 1,
-      "recipe_cap": 10
+      "recipe_cap": 5
     },
     {
       "target": {
@@ -64,7 +64,7 @@
         "id": "abdomen"
       },
       "amount": 1,
-      "recipe_cap": 10
+      "recipe_cap": 5
     },
     {
       "target": {
@@ -72,7 +72,7 @@
         "id": "pelvis"
       },
       "amount": 1,
-      "recipe_cap": 10
+      "recipe_cap": 5
     }
   ],
   "toxin": {
@@ -84,5 +84,11 @@
     "common": 2,
     "fine": 3,
     "superior": 4
-  }
+  },
+  "sources": [
+    "stronghold_library",
+    "jungle_temple",
+    "desert_pyramid",
+    "witch"
+  ]
 }

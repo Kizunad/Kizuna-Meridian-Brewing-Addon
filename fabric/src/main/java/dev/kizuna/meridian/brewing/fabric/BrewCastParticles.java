@@ -98,7 +98,8 @@ final class BrewCastParticles {
         return ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, ARGB.opaque(rgb(kind)));
     }
 
-    private static int rgb(BrewKind kind) {
+    /** 一种药的本色，锅里的汤也用它。 */
+    static int rgb(BrewKind kind) {
         // 轻身散和它的药瓶一个颜色，直接取轻功效果的。
         if (kind.qinggong()) {
             return QinggongEffects.qinggong().value().getColor();

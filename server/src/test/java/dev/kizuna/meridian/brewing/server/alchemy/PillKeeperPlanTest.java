@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.Test;
 
 /** 守炉规则：人投主药起火以后，按规则走的守炉者能炼出极品；时窗外不投，每味只投一次。 */
@@ -90,6 +91,6 @@ public final class PillKeeperPlanTest {
         return new PillRecipe("yangxin", FireKind.SUN_FIRE, stages, List.of(PRIMARY_A, PRIMARY_B), ACCESSORY,
                 new TimingWindow(10, 20), CATALYST, new TimingWindow(35, 45), BrewQiRule.NONE, 0.5,
                 List.of(new PillGrowth(new PillGrowth.Organ("heart", PillGrowth.OrganStat.RECOVERY), 0.02, 0.2)),
-                "meridian:fire", 1, yields);
+                "meridian:fire", 1, yields, Set.of());
     }
 }

@@ -69,5 +69,11 @@
     "common": 2,
     "fine": 3,
     "superior": 4
-  }
+  },
+  "sources": [
+    "stronghold_library",
+    "jungle_temple",
+    "desert_pyramid",
+    "witch"
+  ]
 }

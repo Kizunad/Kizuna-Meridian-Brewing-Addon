@@ -45,6 +45,104 @@
           "type": "minecraft:model",
           "model": "meridian_brewing:item/pill_zhuangjin"
         }
+      },
+      {
+        "when": "tongbi",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_tongbi"
+        }
+      },
+      {
+        "when": "benlei",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_benlei"
+        }
+      },
+      {
+        "when": "longxiang",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_longxiang"
+        }
+      },
+      {
+        "when": "runfei",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_runfei"
+        }
+      },
+      {
+        "when": "jianpi",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_jianpi"
+        }
+      },
+      {
+        "when": "yanggan",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_yanggan"
+        }
+      },
+      {
+        "when": "houji",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_houji"
+        }
+      },
+      {
+        "when": "wenzu",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_wenzu"
+        }
+      },
+      {
+        "when": "huding",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_huding"
+        }
+      },
+      {
+        "when": "dapeiyuan",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_dapeiyuan"
+        }
+      },
+      {
+        "when": "tieshou",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_tieshou"
+        }
+      },
+      {
+        "when": "tongpi",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_tongpi"
+        }
+      },
+      {
+        "when": "tongtou",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_tongtou"
+        }
+      },
+      {
+        "when": "jingang",
+        "model": {
+          "type": "minecraft:model",
+          "model": "meridian_brewing:item/pill_jingang"
+        }
       }
     ],
     "fallback": {

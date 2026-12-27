@@ -172,7 +172,7 @@ public final class FurnaceScreen extends AbstractContainerScreen<FurnaceMenu> {
     }
 
     private void showBuild(int page) {
-        // 搭法只在本机看，不问服务端；先看这座炉自己那一阶。
+        // 用法只在本机看，不问服务端；先看这座炉自己那一阶。
         wantsSteps = false;
         requestedSteps = NOT_REQUESTED;
         dropSubview();
@@ -592,12 +592,12 @@ public final class FurnaceScreen extends AbstractContainerScreen<FurnaceMenu> {
         return FurnaceStatus.missed(view.getClock());
     }
 
-    /** 正在看的药炉搭法；没在看时为空。 */
+    /** 正在看的炉子的用法；没在看时为空。 */
     public Optional<FurnaceBuildPane> build() {
         return Optional.ofNullable(build);
     }
 
-    /** 这座炉有没有「搭法」可看：药炉有，手熬的釜没有。 */
+    /** 这座炉有没有「用法」可看：药炉有，手熬的釜没有。 */
     public boolean offersBuild() {
         return buildButton.visible;
     }

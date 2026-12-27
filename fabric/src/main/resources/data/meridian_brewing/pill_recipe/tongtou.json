@@ -1,0 +1,83 @@
+{
+  "fire": "soul_fire",
+  "stages": {
+    "gentle_fire": {
+      "heat": [
+        60,
+        68
+      ],
+      "seconds": 55
+    },
+    "strong_fire": {
+      "heat": [
+        87,
+        94
+      ],
+      "seconds": 60
+    },
+    "tempering": {
+      "heat": [
+        72,
+        79
+      ],
+      "seconds": 160
+    }
+  },
+  "primaries": [
+    "minecraft:obsidian",
+    "minecraft:bone"
+  ],
+  "accessory": {
+    "item": "minecraft:quartz",
+    "window": [
+      10,
+      16
+    ]
+  },
+  "catalyst": {
+    "item": "minecraft:crying_obsidian",
+    "window": [
+      42,
+      48
+    ]
+  },
+  "qi": {
+    "source": "any",
+    "min_ambient_concentration": 0,
+    "min_self_density": 0,
+    "min_furnace_tier": 2,
+    "attributes": []
+  },
+  "tempering_qi_per_second": 0.8,
+  "growth": [
+    {
+      "target": {
+        "type": "part_hardness",
+        "id": "head"
+      },
+      "amount": 0.3,
+      "recipe_cap": 3
+    },
+    {
+      "target": {
+        "type": "part_hardness",
+        "id": "neck"
+      },
+      "amount": 0.3,
+      "recipe_cap": 3
+    }
+  ],
+  "toxin": {
+    "element": "meridian:water",
+    "levels": 1
+  },
+  "yield": {
+    "poor": 1,
+    "common": 1,
+    "fine": 2,
+    "superior": 3
+  },
+  "sources": [
+    "stronghold_library"
+  ]
+}

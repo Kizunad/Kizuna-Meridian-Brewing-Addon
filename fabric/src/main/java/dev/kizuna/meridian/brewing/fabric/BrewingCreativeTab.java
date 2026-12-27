@@ -20,7 +20,7 @@ import net.minecraft.world.level.ItemLike;
 
 /**
  * 炼药独占一页创造栏：器具、药刀、六张药方、《熬药总纲》和药材在前，枯木其次，然后是每种巫药每种形态的四档品质，
- * 最后是炼丹：丹炉炉心、六种丹各一颗、丹渣。
+ * 最后是炼丹：丹炉炉心、各种丹各一颗、丹渣。
  *
  * <p>原版会按药水登记在食物与饮品、战斗页和搜索页里列出巫药的普通、喷溅、滞留药水和药箭。
  * 这些没有品质组件，喝了不起作用，所以从所有页里拿掉。</p>
@@ -30,7 +30,6 @@ public final class BrewingCreativeTab {
     // 瓶装的只有内服和喷溅两种；涂、掷、扇、雾是功法对同一瓶药的用法。
     private static final List<BrewUse> BOTTLED_USES = List.of(BrewUse.DRINK, BrewUse.SPLASH);
     // 本仓自带的六张丹方，和 items/pill.json 里按丹方选模型的六支对应；数据包另加的丹方不进创造栏。
-    private static final List<String> PILL_ORDER = List.of("peiyuan", "tiegu", "tiebi", "zhuangjin", "yangxin", "gushen");
     private static final List<String> MATERIAL_ORDER = List.of(
             "withered_bush_ash",
             "dry_moss",
@@ -85,15 +84,17 @@ public final class BrewingCreativeTab {
         return List.copyOf(stacks);
     }
 
-    /** 丹炉炉心、六种丹（普通品质，品质只定出丹数）、丹渣。 */
+    /** 丹炉炉心、二阶和三阶丹炉、各种丹（普通品质，品质只定出丹数）、丹渣。 */
     static List<ItemStack> alchemy() {
         List<ItemStack> stacks = new ArrayList<>();
         stacks.add(new ItemStack(AlchemyRegistry.PILL_FURNACE));
-        for (String recipe : PILL_ORDER) {
+        stacks.add(new ItemStack(AlchemyRegistry.PILL_FURNACE_LV2));
+        stacks.add(new ItemStack(AlchemyRegistry.PILL_FURNACE_LV3));
+        for (String recipe : PillOrder.IDS) {
             stacks.add(PillItem.create(recipe, BrewQuality.COMMON, 1));
         }
         stacks.add(new ItemStack(AlchemyRegistry.PILL_DROSS));
-        for (String recipe : PILL_ORDER) {
+        for (String recipe : PillOrder.IDS) {
             stacks.add(PillScrollItem.stack(recipe));
         }
         return List.copyOf(stacks);
@@ -122,7 +123,8 @@ public final class BrewingCreativeTab {
     private static List<ItemLike> apparatus() {
         // 搭巫釜结构要用的器具排最前，便于直接取用。
         return List.of(BrewingBlocks.WITCH_CAULDRON, BrewingBlocks.COPPER_CAULDRON, BrewingBlocks.IRON_BRAZIER,
-                BrewingBlocks.IRON_STOVE, BrewingBlocks.HERB_CRATE);
+                BrewingBlocks.IRON_STOVE, MedicineFurnaces.block(1), MedicineFurnaces.block(2),
+                MedicineFurnaces.block(3), BrewingBlocks.HERB_CRATE);
     }
 
     private static List<ItemLike> materials() {

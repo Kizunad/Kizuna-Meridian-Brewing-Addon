@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:notice",
+  "type": "minecraft:confirmation",
   "title": {
     "translate": "guide.meridian_brewing.herbs.title"
   },
@@ -260,6 +260,63 @@
     {
       "type": "minecraft:item",
       "item": {
+        "id": "meridian_brewing:medicine_furnace_lv1"
+      },
+      "description": {
+        "contents": {
+          "translate": "block.meridian_brewing.medicine_furnace_lv1",
+          "extra": [
+            {
+              "text": "  "
+            },
+            {
+              "translate": "item.meridian_brewing.medicine_furnace_lv1.description"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "meridian_brewing:medicine_furnace_lv2"
+      },
+      "description": {
+        "contents": {
+          "translate": "block.meridian_brewing.medicine_furnace_lv2",
+          "extra": [
+            {
+              "text": "  "
+            },
+            {
+              "translate": "item.meridian_brewing.medicine_furnace_lv2.description"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "meridian_brewing:medicine_furnace_lv3"
+      },
+      "description": {
+        "contents": {
+          "translate": "block.meridian_brewing.medicine_furnace_lv3",
+          "extra": [
+            {
+              "text": "  "
+            },
+            {
+              "translate": "item.meridian_brewing.medicine_furnace_lv3.description"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
         "id": "meridian_brewing:pill_furnace"
       },
       "description": {
@@ -271,6 +328,44 @@
             },
             {
               "translate": "item.meridian_brewing.pill_furnace.description"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "meridian_brewing:pill_furnace_lv2"
+      },
+      "description": {
+        "contents": {
+          "translate": "block.meridian_brewing.pill_furnace_lv2",
+          "extra": [
+            {
+              "text": "  "
+            },
+            {
+              "translate": "item.meridian_brewing.pill_furnace_lv2.description"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "meridian_brewing:pill_furnace_lv3"
+      },
+      "description": {
+        "contents": {
+          "translate": "block.meridian_brewing.pill_furnace_lv3",
+          "extra": [
+            {
+              "text": "  "
+            },
+            {
+              "translate": "item.meridian_brewing.pill_furnace_lv3.description"
             }
           ]
         }
@@ -333,5 +428,22 @@
         }
       }
     }
-  ]
+  ],
+  "after_action": "wait_for_response",
+  "yes": {
+    "label": {
+      "translate": "guide.meridian_brewing.pills.open"
+    },
+    "width": 150,
+    "action": {
+      "type": "minecraft:custom",
+      "id": "meridian_brewing:pill_guide"
+    }
+  },
+  "no": {
+    "label": {
+      "translate": "gui.done"
+    },
+    "width": 150
+  }
 }

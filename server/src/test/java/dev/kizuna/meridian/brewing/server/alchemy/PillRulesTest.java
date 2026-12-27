@@ -58,7 +58,7 @@ public final class PillRulesTest {
         assertThrows(IllegalArgumentException.class, () -> new PillRecipe("x", FireKind.SUN_FIRE, stages(),
                 List.of("minecraft:nether_wart"), "minecraft:sugar", new TimingWindow(10, 20), "minecraft:ghast_tear",
                 new TimingWindow(30, 40), BrewQiRule.NONE, 0.5, List.of(new PillGrowth(LEFT, 0.01, 0.1)),
-                "meridian:void", 1, yields()));
+                "meridian:void", 1, yields(), Set.of()));
     }
 
     @Test
@@ -114,7 +114,7 @@ public final class PillRulesTest {
     private static PillRecipe recipe(List<PillGrowth> growth, TimingWindow accessory) {
         return new PillRecipe("zhuangjin", FireKind.SUN_FIRE, stages(), List.of("minecraft:nether_wart"),
                 "minecraft:sugar_cane", accessory, "minecraft:ghast_tear", new TimingWindow(35, 45),
-                BrewQiRule.NONE, 0.5, growth, "meridian:wood", 1, yields());
+                BrewQiRule.NONE, 0.5, growth, "meridian:wood", 1, yields(), Set.of());
     }
 
     private static Map<PillStage, PillStageRule> stages() {

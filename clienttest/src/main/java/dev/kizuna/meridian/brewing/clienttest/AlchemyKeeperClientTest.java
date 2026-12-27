@@ -45,49 +45,61 @@ public final class AlchemyKeeperClientTest implements FabricClientGameTest {
             stage.clear();
             BlockPos core = stage.block(CORE);
             stage.onServer(server -> PillKeeperScenes.build(server.overworld(), core));
-            stage.spectate();
-            stage.look(stage.at(WIDE_EYE), stage.at(WIDE_AT));
-            UUID golem = stage.computeOnServer(server -> PillKeeperScenes.spawnGolem(server.overworld(),
-                    stage.block(GOLEM)));
-            stage.pause(FORM_TICKS);
-            String started = stage.computeOnServer(server -> PillKeeperScenes.start(server.overworld(), core,
-                    server.getPlayerList().getPlayers().getFirst()));
-            if (!"GENTLE_FIRE".equals(started)) {
-                throw new AssertionError("三阶炉没起成火：" + started);
-            }
-            stage.shoot("alchemy_keeper_start");
-            try (var film = new FurnaceFilm(context, "alchemy_keeper", SPARSE_STRIDE, MAX_FRAMES)) {
-                String last = "";
-                boolean close = false;
-                for (int tick = 0; tick < MAX_TICKS; tick++) {
-                    String now = stage.computeOnServer(server -> PillKeeperScenes.status(server.overworld(), core,
-                            golem));
-                    boolean hanging = stage.computeOnServer(server -> PillKeeperScenes.hanging(server.overworld(),
-                            golem));
-                    boolean busy = now.startsWith("CLIMB") || now.startsWith("FEED") || now.startsWith("SEAL")
-                            || now.startsWith("TAKE") || now.startsWith("WAIT:route");
-                    if (!now.equals(last)) {
-                        LOGGER.info("golem_keeper 帧 {} 段 {}", film.frame(), label(now, busy));
-                        last = now;
-                    }
-                    film.dense(busy);
-                    boolean wantClose = hanging || now.startsWith("CLIMB");
-                    if (wantClose != close) {
-                        close = wantClose;
-                        stage.look(stage.at(close ? CLOSE_EYE : WIDE_EYE), stage.at(close ? CLOSE_AT : WIDE_AT));
-                    }
-                    if (stage.computeOnServer(server -> PillKeeperScenes.done(server.overworld(), core, golem))) {
-                        film.dense(true);
-                        LOGGER.info("golem_keeper 帧 {} 段 {}", film.frame(), "丹放进丹盒");
-                        stage.pause(TAIL_TICKS);
-                        LOGGER.info("golem_keeper 帧 {} 段 {}", film.frame(), "完");
-                        stage.shoot("alchemy_keeper_done");
-                        return;
-                    }
-                    stage.pause(1);
+            film(context, stage, core, new Shot("alchemy_keeper", GOLEM, WIDE_EYE, WIDE_AT, CLOSE_EYE, CLOSE_AT));
+        }
+    }
+
+    /** 一座三阶丹炉怎么拍：帧前缀、傀儡从哪一格出发、远景近景两个机位（相对场地原点）。 */
+    record Shot(String prefix, BlockPos golem, Vec3 wideEye, Vec3 wideAt, Vec3 closeEye, Vec3 closeAt) {
+    }
+
+    /** 炉子已经立好、火点着、箱子摆好：放一只傀儡，人投主药起火，拍到丹进丹盒；整座放下的炉也用它拍。 */
+    static void film(ClientGameTestContext context, Stage stage, BlockPos core, Shot shot) {
+        stage.spectate();
+        stage.look(stage.at(shot.wideEye()), stage.at(shot.wideAt()));
+        UUID golem = stage.computeOnServer(server -> PillKeeperScenes.spawnGolem(server.overworld(),
+                stage.block(shot.golem())));
+        stage.pause(FORM_TICKS);
+        String started = stage.computeOnServer(server -> PillKeeperScenes.start(server.overworld(), core,
+                server.getPlayerList().getPlayers().getFirst()));
+        if (!"GENTLE_FIRE".equals(started)) {
+            throw new AssertionError("三阶炉没起成火：" + started);
+        }
+        stage.shoot(shot.prefix() + "_start");
+        try (var film = new FurnaceFilm(context, shot.prefix(), SPARSE_STRIDE, MAX_FRAMES)) {
+            String last = "";
+            boolean close = false;
+            for (int tick = 0; tick < MAX_TICKS; tick++) {
+                String now = stage.computeOnServer(server -> PillKeeperScenes.status(server.overworld(), core,
+                        golem));
+                boolean hanging = stage.computeOnServer(server -> PillKeeperScenes.hanging(server.overworld(),
+                        golem));
+                boolean busy = now.startsWith("CLIMB") || now.startsWith("FEED") || now.startsWith("SEAL")
+                        || now.startsWith("TAKE") || now.startsWith("WAIT:route");
+                if (!now.equals(last)) {
+                    LOGGER.info("golem_keeper 帧 {} 段 {}", film.frame(), label(now, busy));
+                    last = now;
                 }
-                throw new AssertionError("傀儡 " + MAX_TICKS + " 刻没守完一炉，最后 " + last);
+                film.dense(busy);
+                // 整座放下的炉不挂墙，站到踏台上等火、做动作都算在炉门前。
+                boolean wantClose = hanging || now.startsWith("CLIMB") || now.startsWith("HANG")
+                        || now.startsWith("FEED") || now.startsWith("SEAL") || now.startsWith("TAKE");
+                if (wantClose != close) {
+                    close = wantClose;
+                    stage.look(stage.at(close ? shot.closeEye() : shot.wideEye()),
+                            stage.at(close ? shot.closeAt() : shot.wideAt()));
+                }
+                if (stage.computeOnServer(server -> PillKeeperScenes.done(server.overworld(), core, golem))) {
+                    film.dense(true);
+                    LOGGER.info("golem_keeper 帧 {} 段 {}", film.frame(), "丹放进丹盒");
+                    stage.pause(TAIL_TICKS);
+                    LOGGER.info("golem_keeper 帧 {} 段 {}", film.frame(), "完");
+                    stage.shoot(shot.prefix() + "_done");
+                    return;
+                }
+                stage.pause(1);
             }
+            throw new AssertionError("傀儡 " + MAX_TICKS + " 刻没守完一炉，最后 " + last);
         }
     }
 

@@ -43,7 +43,8 @@ import net.minecraft.world.level.storage.SavedDataStorage;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-public final class FurnacePortsGameTest {
+/** 锅沿和炉底的交接；整座放下的药炉由 {@link MedicineFurnacePortsGameTest} 跑同一份。 */
+public class FurnacePortsGameTest {
     private static final BlockPos SMALL = new BlockPos(3, 0, 4);
     private static final BlockPos MEDIUM = new BlockPos(5, 0, 5);
     private static final BlockPos LARGE = new BlockPos(8, 0, 8);
@@ -240,7 +241,7 @@ public final class FurnacePortsGameTest {
         var dose = drop(player, feed, primary(OFFERED));
         var wrong = drop(player, feed, new ItemStack(Items.REDSTONE));
         var outside = drop(player, layout.anchor().above(), primary(1));
-        var fuel = drop(player, first(layout, Role.HEARTH), new ItemStack(Items.OAK_LOG));
+        var fuel = drop(player, hearth(layout), new ItemStack(Items.OAK_LOG));
         player.setGameMode(GameType.SPECTATOR);
         ports.tickSecond();
         context.assertTrue(dose.getItem().getCount() == OFFERED && fuel.isAlive(), "旁观者的掉落物被收");
@@ -282,7 +283,7 @@ public final class FurnacePortsGameTest {
 
     @GameTest(structure = ARENA)
     public void automaticWaitsForWorker(GameTestHelper context) {
-        var layout = place(context, "lv3-auto", LARGE, Mirror.NONE, Rotation.NONE);
+        var layout = yard(context, "lv3-auto", LARGE, Mirror.NONE, Rotation.NONE);
         var player = BrewingTestPlayers.create(context);
         var ports = FurnacePorts.of(context.getLevel(), layout);
         BlockPos rim = first(layout, Role.RIM);
@@ -303,7 +304,7 @@ public final class FurnacePortsGameTest {
 
     @GameTest(structure = ARENA)
     public void lastBottleGoesToOneHandOrDrop(GameTestHelper context) {
-        var layout = place(context, "lv1", SMALL, Mirror.NONE, Rotation.NONE);
+        var layout = yard(context, "lv1", SMALL, Mirror.NONE, Rotation.NONE);
         var level = context.getLevel();
         var firstPlayer = BrewingTestPlayers.create(context);
         var secondPlayer = BrewingTestPlayers.create(context);
@@ -375,7 +376,7 @@ public final class FurnacePortsGameTest {
         int z = Math.floorDiv(yard.getZ(), CHUNK_WIDTH) * CHUNK_WIDTH;
         BlockPos corner = new BlockPos(x, yard.getY(), z);
         var placement = new Placement(corner, Mirror.NONE, Rotation.NONE);
-        var layout = BrewingStructureGameTest.placeAt(level, "lv1", SMALL, placement);
+        var layout = yardAt(level, "lv1", SMALL, placement);
         var player = BrewingTestPlayers.create(context);
         BlockPos rim = first(layout, Role.RIM);
         use(player, rim, new ItemStack(Items.WATER_BUCKET));
@@ -397,22 +398,36 @@ public final class FurnacePortsGameTest {
         });
     }
 
-    private static FurnaceLayout green(GameTestHelper context) {
-        return place(context, "lv2", MEDIUM, Mirror.FRONT_BACK, Rotation.CLOCKWISE_90);
+    /** 摆一座炉；整座放下的药炉跑同一份用例时换成放一座。 */
+    FurnaceLayout yard(GameTestHelper context, String suffix, BlockPos center, Mirror mirror, Rotation rotation) {
+        return place(context, suffix, center, mirror, rotation);
     }
 
-    private static ItemStack primary(int count) {
+    FurnaceLayout yardAt(ServerLevel level, String suffix, BlockPos center, Placement placement) {
+        return BrewingStructureGameTest.placeAt(level, suffix, center, placement);
+    }
+
+    private static BlockPos hearth(FurnaceLayout layout) {
+        // 整座放下的炉没有单独的炉膛格，火口就是炉膛。
+        return first(layout, layout.placed() ? Role.FIRES : Role.HEARTH);
+    }
+
+    private FurnaceLayout green(GameTestHelper context) {
+        return yard(context, "lv2", MEDIUM, Mirror.FRONT_BACK, Rotation.CLOCKWISE_90);
+    }
+
+    static ItemStack primary(int count) {
         return new ItemStack(BrewingItems.item("dry_moss"), count);
     }
 
-    private static void use(ServerPlayer player, BlockPos pos, ItemStack item) {
+    static void use(ServerPlayer player, BlockPos pos, ItemStack item) {
         player.setPos(Vec3.atCenterOf(pos.above()));
         player.setItemInHand(InteractionHand.MAIN_HAND, item);
         var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false /* inside */);
         player.gameMode.useItemOn(player, player.level(), item, InteractionHand.MAIN_HAND, hit);
     }
 
-    private static ItemEntity drop(ServerPlayer owner, BlockPos pos, ItemStack stack) {
+    static ItemEntity drop(ServerPlayer owner, BlockPos pos, ItemStack stack) {
         ServerLevel level = owner.level();
         var center = Vec3.atCenterOf(pos);
         var dropped = new ItemEntity(level, center.x, center.y, center.z, stack);

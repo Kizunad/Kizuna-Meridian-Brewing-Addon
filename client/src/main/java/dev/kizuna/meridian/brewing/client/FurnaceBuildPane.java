@@ -13,14 +13,16 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 /**
- * 炉子的搭法：一、二、三阶药炉和二阶丹炉各一段逐层搭起来的立体示范，底下一排按钮换着看。点到没成形的药炉时多一面
+ * 炉子的用法：三阶药炉和二、三阶丹炉各一段怎么放、怎么用的立体示范，底下一排按钮换着看。点到搭坏了的旧药炉时多一面
  * 「不对的格子」，整座炉按图样画出来，不对的格子套红框，可以切到某一层单看。
  */
 public final class FurnaceBuildPane implements GlassSubview {
     /** 「不对的格子」那一面的编号；一、二、三阶就用阶数。 */
     public static final int FAULTS = 0;
-    /** 二阶丹炉那一面的编号，排在三阶药炉后面。 */
+    /** 二阶丹炉那一面的编号，排在三阶药炉后面；三阶丹炉跟着它。 */
     public static final int PILL_FURNACE = BrewScenes.TIERS + 1;
+    public static final int GREAT_PILL_FURNACE = PILL_FURNACE + 1;
+    private static final int PILL_FIRST_TIER = 2;
     private static final String KEY = BrewNames.SCREEN + "demo.build.";
     private static final int GAP = 4;
     private static final int BUTTON_HEIGHT = 16;
@@ -50,13 +52,13 @@ public final class FurnaceBuildPane implements GlassSubview {
         scene.ifPresent(ScenePane::close);
         shown = page;
         Optional<SceneScript> script = page == FAULTS ? blueprint.map(BrewScenes::faults)
-                : page == PILL_FURNACE ? BrewScenes.buildPillFurnace() : BrewScenes.build(page);
+                : page >= PILL_FURNACE ? BrewScenes.buildPillFurnace(pillTier(page)) : BrewScenes.build(page);
         scene = script.map(found -> new ScenePane(found, BrewScenes.THEME));
     }
 
     @Override
     public Component title() {
-        return Component.translatable(KEY + (shown == PILL_FURNACE ? "pill_title" : "title"));
+        return Component.translatable(KEY + (shown >= PILL_FURNACE ? "pill_title" : "title"));
     }
 
     @Override
@@ -71,6 +73,7 @@ public final class FurnaceBuildPane implements GlassSubview {
             pages.add(tier);
         }
         pages.add(PILL_FURNACE);
+        pages.add(GREAT_PILL_FURNACE);
         Font font = Minecraft.getInstance().font;
         int[] widths = tabWidths(pages.stream().mapToInt(page -> font.width(label(page))).toArray(),
                 pages.stream().mapToInt(page -> twoLineWidth(label(page).getString(), font::width)).toArray(),
@@ -139,8 +142,12 @@ public final class FurnaceBuildPane implements GlassSubview {
         return true;
     }
 
+    private static int pillTier(int page) {
+        return page - PILL_FURNACE + PILL_FIRST_TIER;
+    }
+
     private static Component label(int page) {
-        String name = page == FAULTS ? "faults" : page == PILL_FURNACE ? "pill_tier2" : "tier" + page;
+        String name = page == FAULTS ? "faults" : page >= PILL_FURNACE ? "pill_tier" + pillTier(page) : "tier" + page;
         return Component.translatable(KEY + name);
     }
 
@@ -182,7 +189,7 @@ public final class FurnaceBuildPane implements GlassSubview {
         scene = Optional.empty();
     }
 
-    /** 现在看的是哪一面：{@link #FAULTS}、药炉的阶数，或 {@link #PILL_FURNACE}。 */
+    /** 现在看的是哪一面：{@link #FAULTS}、药炉的阶数，{@link #PILL_FURNACE} 或 {@link #GREAT_PILL_FURNACE}。 */
     public int shown() {
         return shown;
     }

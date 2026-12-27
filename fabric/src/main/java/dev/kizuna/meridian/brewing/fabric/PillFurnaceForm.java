@@ -18,7 +18,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -40,9 +39,21 @@ final class PillFurnaceForm {
     private PillFurnaceForm() {
     }
 
-    /** 认出来的一座二阶或三阶炉，坐标都是世界坐标；二阶的药箱、丹盒和傀儡那一列都是空的。 */
+    /**
+     * 整座放下的三阶炉上，傀儡走上台阶站着守炉的地方。
+     *
+     * @param cell 先走到这一格
+     * @param at 再挪到这一点，脚底中心
+     */
+    record Station(BlockPos cell, Vec3 at) {
+    }
+
+    /**
+     * 认出来的一座二阶或三阶炉，坐标都是世界坐标；二阶的药箱、丹盒和傀儡那一列都是空的。
+     * 搭的三阶炉傀儡挂在 {@code column} 那一列的墙上，整座放下的站在 {@code station}。
+     */
     record Formed(int tier, BlockPos core, Direction front, List<BlockPos> fires, List<BlockPos> inputs,
-                  List<BlockPos> outputs, List<BlockPos> column, List<BlockPos> vents) {
+                  List<BlockPos> outputs, List<BlockPos> column, List<BlockPos> vents, Optional<Station> station) {
         /** 这座炉由铜傀儡守（只有三阶）。 */
         boolean keptByGolem() {
             return tier == THIRD_TIER;
@@ -74,22 +85,17 @@ final class PillFurnaceForm {
          */
         HeatSourceKind heat(Level level, FireKind wanted) {
             if (tier == SECOND_TIER) {
-                Block campfire = wanted == FireKind.SOUL_FIRE ? Blocks.SOUL_CAMPFIRE : Blocks.CAMPFIRE;
-                boolean burning = fires.stream().map(level::getBlockState)
-                        .anyMatch(state -> state.is(campfire) && CampfireBlock.isLitCampfire(state));
-                if (!burning) {
-                    return HeatSourceKind.NONE;
-                }
-                return wanted == FireKind.SOUL_FIRE ? HeatSourceKind.SOUL_CAMPFIRE : HeatSourceKind.SUN_CAMPFIRE;
+                HeatSourceKind right = wanted == FireKind.SOUL_FIRE ? HeatSourceKind.SOUL_CAMPFIRE
+                        : HeatSourceKind.SUN_CAMPFIRE;
+                boolean burning = fires.stream().map(level::getBlockState).anyMatch(state -> burning(state) == right);
+                return burning ? right : HeatSourceKind.NONE;
             }
             HeatSourceKind kind = HeatSourceKind.NONE;
             for (BlockPos pos : fires) {
-                BlockState state = level.getBlockState(pos);
-                if (!CampfireBlock.isLitCampfire(state)) {
+                HeatSourceKind each = burning(level.getBlockState(pos));
+                if (each == HeatSourceKind.NONE) {
                     continue;
                 }
-                HeatSourceKind each = state.is(Blocks.SOUL_CAMPFIRE) ? HeatSourceKind.SOUL_CAMPFIRE
-                        : HeatSourceKind.SUN_CAMPFIRE;
                 if (kind != HeatSourceKind.NONE && kind != each) {
                     return HeatSourceKind.NONE;
                 }
@@ -97,6 +103,18 @@ final class PillFurnaceForm {
             }
             return kind;
         }
+    }
+
+    /** 一口火位上现在是什么火：搭的炉是点着的营火、魂火营火，整座放下的炉是点着的火口。 */
+    private static HeatSourceKind burning(BlockState state) {
+        if (state.getBlock() instanceof PillFurnacePartBlock) {
+            return PillFurnacePartBlock.burning(state);
+        }
+        if (!CampfireBlock.isLitCampfire(state)) {
+            return HeatSourceKind.NONE;
+        }
+        return state.is(Blocks.SOUL_CAMPFIRE) ? HeatSourceKind.SOUL_CAMPFIRE
+                : state.is(Blocks.CAMPFIRE) ? HeatSourceKind.SUN_CAMPFIRE : HeatSourceKind.NONE;
     }
 
     /** 从炉心认二、三阶炉；认不出返回空。两套角色格的火位高低不同，同一座炉不会两阶都对得上。 */
@@ -211,7 +229,7 @@ final class PillFurnaceForm {
             Direction front = rotate(Direction.SOUTH, turns);
             return Optional.of(new Formed(tier, core.immutable(), front, world(core, fires, turns, mirror),
                     world(core, inputs, turns, mirror), world(core, outputs, turns, mirror),
-                    world(core, column, turns, mirror), world(core, vents, turns, mirror)));
+                    world(core, column, turns, mirror), world(core, vents, turns, mirror), Optional.empty()));
         }
 
         /** 第一处不对的格；都对返回 null。 */

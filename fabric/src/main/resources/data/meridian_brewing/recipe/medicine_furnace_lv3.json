@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BKB",
+    "BFB",
+    "FFF"
+  ],
+  "key": {
+    "B": "minecraft:polished_blackstone",
+    "K": "meridian_brewing:medicine_furnace_lv2",
+    "F": "minecraft:campfire"
+  },
+  "result": {
+    "count": 1,
+    "id": "meridian_brewing:medicine_furnace_lv3"
+  }
+}

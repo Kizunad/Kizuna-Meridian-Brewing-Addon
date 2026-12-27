@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CBC",
+    "B B",
+    "CBC"
+  ],
+  "key": {
+    "C": "minecraft:copper_block",
+    "B": "minecraft:bricks"
+  },
+  "result": {
+    "count": 1,
+    "id": "meridian_brewing:pill_furnace"
+  }
+}

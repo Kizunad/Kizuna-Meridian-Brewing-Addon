@@ -60,7 +60,9 @@ public final class BrewSteps {
         var plan = recipe.ingredients();
         return switch (slot) {
             case PRIMARY -> {
-                String namespace = recipe.kind().elixir() ? "minecraft:" : "meridian_brewing:";
+                // 丹露和轻身散的主料是原版东西，直接下锅；其余主料先处理成本附属的药材。
+                boolean vanilla = recipe.kind().elixir() || recipe.kind().qinggong();
+                String namespace = vanilla ? "minecraft:" : "meridian_brewing:";
                 yield namespace + plan.preparedPrimary();
             }
             case BASE -> BrewCauldron.BASE_INGREDIENT_ID;

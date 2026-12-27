@@ -1,0 +1,86 @@
+{
+  "fire": "soul_fire",
+  "stages": {
+    "gentle_fire": {
+      "heat": [
+        62,
+        78
+      ],
+      "seconds": 45
+    },
+    "strong_fire": {
+      "heat": [
+        86,
+        96
+      ],
+      "seconds": 50
+    },
+    "tempering": {
+      "heat": [
+        80,
+        90
+      ],
+      "seconds": 120
+    }
+  },
+  "primaries": [
+    "minecraft:cornflower",
+    "meridian_brewing:berry_mash"
+  ],
+  "accessory": {
+    "item": "minecraft:azalea",
+    "window": [
+      14,
+      24
+    ]
+  },
+  "catalyst": {
+    "item": "minecraft:spore_blossom",
+    "window": [
+      34,
+      43
+    ]
+  },
+  "qi": {
+    "source": "any",
+    "min_ambient_concentration": 0,
+    "min_self_density": 0,
+    "min_furnace_tier": 1,
+    "attributes": []
+  },
+  "tempering_qi_per_second": 0.5,
+  "growth": [
+    {
+      "target": {
+        "type": "organ",
+        "id": "liver",
+        "stat": "recovery"
+      },
+      "amount": 0.02,
+      "recipe_cap": 0.2
+    },
+    {
+      "target": {
+        "type": "organ",
+        "id": "liver",
+        "stat": "throughput"
+      },
+      "amount": 0.02,
+      "recipe_cap": 0.2
+    }
+  ],
+  "toxin": {
+    "element": "meridian:wood",
+    "levels": 1
+  },
+  "yield": {
+    "poor": 1,
+    "common": 2,
+    "fine": 3,
+    "superior": 4
+  },
+  "sources": [
+    "apothecary",
+    "witch_hut"
+  ]
+}

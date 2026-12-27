@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CKC",
+    "CSC",
+    "SSS"
+  ],
+  "key": {
+    "C": [
+      "minecraft:weathered_copper",
+      "minecraft:oxidized_copper",
+      "minecraft:waxed_weathered_copper",
+      "minecraft:waxed_oxidized_copper"
+    ],
+    "K": "meridian_brewing:medicine_furnace_lv1",
+    "S": "minecraft:soul_campfire"
+  },
+  "result": {
+    "count": 1,
+    "id": "meridian_brewing:medicine_furnace_lv2"
+  }
+}

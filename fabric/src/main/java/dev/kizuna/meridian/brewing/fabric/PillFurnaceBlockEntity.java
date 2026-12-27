@@ -20,6 +20,7 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -27,6 +28,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -43,6 +45,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * 丹炉炉心的方块实体：把右键、炉下的火和温养的真元接到 {@link PillFurnace} 上。
@@ -61,7 +64,12 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
     private static final int TICKS_PER_SECOND = 20;
     private static final long DAY_TICKS = 24_000L;
     private static final int FIRST_TIER = 1;
-    private static final double ABOVE_FURNACE = 1.0;
+    /** 盖停下的方块事件号；其余事件号是动作序号加一。 */
+    private static final int LID_STOP = 0;
+    /** 方块事件只带一个字节，速度按二百分之一格传。 */
+    private static final float LID_RATE_STEPS = 200;
+    /** 站到炉门这一侧：人在主格前面至少这么远（格）。 */
+    private static final double DOOR_SIDE = 1.0;
     // 丹炉自己的几声，各挑一个原版声音，不借釜的。
     private static final BrewSounds.Cue FEED = new BrewSounds.Cue("pill_furnace.feed", 0.5F, 1.1F);
     private static final BrewSounds.Cue IGNITE = new BrewSounds.Cue("pill_furnace.ignite", 0.6F, 0.9F);
@@ -84,6 +92,10 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
     private UUID keeper;
     /** 玩家正在这座炉上做的那段动作；不存档，读档后没做完的就作废。 */
     private PillFurnaceMotions.Motion motion;
+    /** 客户端：整座放下的炉，盖正在放哪一段、从哪一刻起、多快；没在放就是 null。 */
+    private PillFurnaceLid.Clip lidClip;
+    private long lidStart;
+    private float lidRate;
     /** 这一炉是谁起的火（进武火时给他播武火诀）；不存档。 */
     private UUID igniter;
 
@@ -268,6 +280,9 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
             return new IgniteChoice(null, message("ignite.missing_primary"));
         }
         PillRecipe recipe = match.orElseThrow();
+        if (formed == null && model().isPresent()) {
+            return new IgniteChoice(null, message("ignite.no_boxes"));
+        }
         HeatSourceKind heat = heatSource(recipe.fire());
         if (heat.fireKind() != recipe.fire()) {
             return new IgniteChoice(null, message("ignite.wrong_fire"));
@@ -351,6 +366,10 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
             return;
         }
         ticks++;
+        if (formed == null && model().isPresent()) {
+            // 刚放下、刚读档就能用，不等满一秒。
+            formed = look(current);
+        }
         if (pending != null) {
             resumePending(((ServerLevel) current).getServer());
         }
@@ -358,7 +377,13 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
         if (ticks % TICKS_PER_SECOND != 0) {
             return;
         }
-        formed = PillFurnaceForm.match(current, worldPosition).orElse(null);
+        if (getBlockState().getBlock() instanceof PillFurnaceModelBlock placed
+                && !placed.intact(current, worldPosition, getBlockState())) {
+            // 有一格被悄悄换掉了（命令、别的模组），整座照拆掉算。
+            current.destroyBlock(worldPosition, true);
+            return;
+        }
+        formed = look(current);
         PillKeepers.tend((ServerLevel) current, this);
         updateLit();
         if (furnace == null) {
@@ -384,9 +409,14 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
             return;
         }
         if (ticks % TICKS_PER_SECOND == 0) {
-            formed = PillFurnaceForm.match(current, worldPosition).orElse(null);
+            formed = look(current);
         }
-        if (formed != null) {
+        if (formed != null && model().isPresent()) {
+            PillFurnaceModel shape = model().orElseThrow();
+            Vec3 smoke = lid().mouthOpen() ? shape.smokeOpen() : shape.smoke();
+            PillFurnaceFireLook.tickPlaced(current, worldPosition,
+                    PlacedShape.world(worldPosition, smoke, facing()), ticks);
+        } else if (formed != null) {
             PillFurnaceFireLook.tick(current, worldPosition, formed, ticks);
         }
         ticks++;
@@ -400,6 +430,18 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
         BlockState state = getBlockState();
         if (state.hasProperty(PillFurnaceBlock.LIT) && state.getValue(PillFurnaceBlock.LIT) != lit) {
             level.setBlock(worldPosition, state.setValue(PillFurnaceBlock.LIT, lit), Block.UPDATE_ALL);
+        }
+        updateFierce(lit);
+    }
+
+    /** 整座放下的炉，火苗的大小跟着火候：进了武火、还没封炉时，丹方用的那种火烧旺。 */
+    private void updateFierce(boolean lit) {
+        boolean strong = lit && (furnace.state() == PillFurnace.State.STRONG_FIRE
+                || furnace.state() == PillFurnace.State.AWAITING_SEAL);
+        PillFierceFire fierce = strong ? PillFierceFire.of(furnace.recipe().fire()) : PillFierceFire.NONE;
+        BlockState state = getBlockState();
+        if (state.hasProperty(PillFierceFire.FIERCE) && state.getValue(PillFierceFire.FIERCE) != fierce) {
+            level.setBlock(worldPosition, state.setValue(PillFierceFire.FIERCE, fierce), Block.UPDATE_CLIENTS);
         }
     }
 
@@ -460,6 +502,41 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
         motion = next;
     }
 
+    /** 服务端：告诉看得见的客户端，盖开始放 {@code clip} 这一段；给 null 就停下，照方块状态摆。别的炉没有这个。 */
+    void playLid(PillFurnaceLid.Clip clip, float rate) {
+        if (level == null || level.isClientSide() || model().isEmpty()) {
+            return;
+        }
+        int event = clip == null ? LID_STOP : clip.ordinal() + 1;
+        level.blockEvent(worldPosition, getBlockState().getBlock(), event, Math.round(rate * LID_RATE_STEPS));
+    }
+
+    @Override
+    public boolean triggerEvent(int event, int value) {
+        // 服务端答应了，这条才会发给客户端。
+        if (event < LID_STOP || event > PillFurnaceLid.Clip.values().length || model().isEmpty()) {
+            return super.triggerEvent(event, value);
+        }
+        if (level != null && level.isClientSide()) {
+            lidClip = event == LID_STOP ? null : PillFurnaceLid.Clip.values()[event - 1];
+            lidStart = level.getGameTime();
+            lidRate = Math.max(1, value) / LID_RATE_STEPS;
+        }
+        return true;
+    }
+
+    /** 盖此刻的姿势：正放着一段就按那一段，不然照方块状态。 */
+    PillFurnaceLid.Pose lidPose(double now) {
+        PillFurnaceLid motions = PillFurnaceLid.of(model().map(PillFurnaceModel::tier).orElse(FIRST_TIER));
+        double elapsed = (now - lidStart) * lidRate;
+        if (lidClip != null && elapsed >= 0 && elapsed <= motions.until(lidClip)) {
+            return motions.at(lidClip, elapsed);
+        }
+        // 刚放完一段就从那一刻起浮，接着末姿不会跳一下。
+        double since = lidClip == null ? now : now - lidStart - motions.until(lidClip) / lidRate;
+        return motions.resting(lid(), since);
+    }
+
     UUID igniter() {
         return igniter;
     }
@@ -480,8 +557,74 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
 
     /** 炉心正上方有方块、炉子又没往下沉（二、三阶的炉肩）：盖提高了会没进那个方块里。 */
     boolean roofed() {
+        if (model().isPresent()) {
+            // 整座放下的炉，盖在人头顶上，自己升起再移开，和炉心顶上有炉肩时走同一套位置。
+            return true;
+        }
         BlockPos above = worldPosition.above();
         return seatDrop() == 0 && !level.getBlockState(above).getShape(level, above).isEmpty();
+    }
+
+    /** 炉盖在人头顶上，手够不着：整座放下的炉。 */
+    boolean lidOverhead() {
+        return model().isPresent();
+    }
+
+    /** 整座放下的丹炉的尺寸表；一阶炉心和用方块搭的炉没有。 */
+    private Optional<PillFurnaceModel> model() {
+        return PillFurnaceModel.of(getBlockState().getBlock());
+    }
+
+    private Direction facing() {
+        return getBlockState().getValue(PillFurnaceModelBlock.FACING);
+    }
+
+    /** 人站多近才够得着，从这里量起：整座放下的炉从炉门底下的地面量，别的从炉心量。 */
+    Vec3 workPoint() {
+        return model().map(shape -> Vec3.atBottomCenterOf(
+                        PlacedShape.world(worldPosition, shape.door().atY(0), facing())))
+                .orElseGet(() -> Vec3.atBottomCenterOf(worldPosition));
+    }
+
+    /** 人是不是站在炉门这一侧、够得着：整座放下的炉只从炉门投药取丹；别的炉四面都行。 */
+    boolean atDoor(Player player) {
+        if (model().isEmpty()) {
+            return true;
+        }
+        Vec3 from = player.position().subtract(Vec3.atBottomCenterOf(worldPosition));
+        return from.x * facing().getStepX() + from.z * facing().getStepZ() >= DOOR_SIDE
+                && player.position().distanceTo(workPoint()) <= PillFurnaceMotions.REACH;
+    }
+
+    /** 炉门外那一格：整座放下的炉，倒出来的东西落在这里。 */
+    private Optional<BlockPos> outsideDoor() {
+        return model().map(shape -> PlacedShape.world(worldPosition, shape.door(), facing())
+                .relative(facing()));
+    }
+
+    /** 起火、出焦烟时冒火星和烟的地方：整座放下的炉在两口火上和炉门外，别的炉在炉心上，由调用方按炉心算。 */
+    List<Vec3> firePoints() {
+        return model().isEmpty() || formed == null ? List.of()
+                : formed.fires().stream().map(Vec3::atCenterOf).toList();
+    }
+
+    Optional<Vec3> doorPoint() {
+        return outsideDoor().map(Vec3::atCenterOf);
+    }
+
+    /** 整座放下的炉按尺寸表来，只看箱子放没放；搭的炉每秒认一次。 */
+    private PillFurnaceForm.Formed look(Level current) {
+        Optional<PillFurnaceModel> shape = model();
+        if (shape.isEmpty()) {
+            return PillFurnaceForm.match(current, worldPosition).orElse(null);
+        }
+        // 三阶的药箱、丹盒要玩家自己放，和搭的三阶炉一样，缺了就还不算一座能用的炉。
+        PillFurnaceForm.Formed whole = shape.orElseThrow().formed(worldPosition, facing());
+        return boxed(current, whole.inputs()) && boxed(current, whole.outputs()) ? whole : null;
+    }
+
+    private static boolean boxed(Level current, List<BlockPos> places) {
+        return places.stream().allMatch(pos -> current.getBlockEntity(pos) instanceof Container);
     }
 
     /** 炉子坐在火源上往下沉了几格。 */
@@ -575,9 +718,9 @@ public final class PillFurnaceBlockEntity extends BlockEntity {
     void dropAll(List<ItemStack> stacks) {
         NonNullList<ItemStack> drops = NonNullList.create();
         drops.addAll(stacks);
+        BlockPos at = outsideDoor().orElse(worldPosition.above());
         for (ItemStack stack : drops) {
-            Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY() + ABOVE_FURNACE,
-                    worldPosition.getZ(), stack);
+            Containers.dropItemStack(level, at.getX(), at.getY(), at.getZ(), stack);
         }
     }
 

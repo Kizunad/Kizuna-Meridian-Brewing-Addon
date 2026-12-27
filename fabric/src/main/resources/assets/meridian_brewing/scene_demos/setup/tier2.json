@@ -2,369 +2,393 @@
   "title": "screen.meridian_brewing.demo.build.tier2",
   "camera": {
     "yaw": 35,
-    "pitch": 30
+    "pitch": 25
   },
-  "structures": [
-    {
-      "id": "furnace",
-      "template": "meridian_brewing:cauldron-v2-lv2"
-    }
-  ],
   "steps": [
     {
-      "text": "screen.meridian_brewing.demo.build.base",
-      "ticks": 60,
-      "actions": [
-        {
-          "do": "build",
-          "structure": "furnace",
-          "layers": [
-            0,
-            0
-          ],
-          "to": 0.8
-        }
-      ]
-    },
-    {
-      "text": "screen.meridian_brewing.demo.build.hearth",
-      "detail": "screen.meridian_brewing.demo.build.hearth.soul",
-      "ticks": 70,
-      "actions": [
-        {
-          "do": "build",
-          "structure": "furnace",
-          "layers": [
-            1,
-            2
-          ],
-          "to": 0.7
-        },
-        {
-          "do": "highlight",
-          "box": [
-            5,
-            2,
-            4,
-            5,
-            2,
-            4
-          ],
-          "tone": "note",
-          "from": 0.7,
-          "label": "screen.meridian_brewing.demo.build.label.soul_campfire"
-        },
-        {
-          "do": "highlight",
-          "box": [
-            4,
-            2,
-            5,
-            4,
-            2,
-            5
-          ],
-          "tone": "note",
-          "from": 0.7
-        },
-        {
-          "do": "highlight",
-          "box": [
-            6,
-            2,
-            5,
-            6,
-            2,
-            5
-          ],
-          "tone": "note",
-          "from": 0.7
-        },
-        {
-          "do": "highlight",
-          "box": [
-            5,
-            2,
-            6,
-            5,
-            2,
-            6
-          ],
-          "tone": "note",
-          "from": 0.7
-        }
-      ]
-    },
-    {
-      "text": "screen.meridian_brewing.demo.build.deck",
-      "ticks": 40,
-      "actions": [
-        {
-          "do": "build",
-          "structure": "furnace",
-          "layers": [
-            3,
-            3
-          ],
-          "to": 0.8
-        }
-      ]
-    },
-    {
-      "text": "screen.meridian_brewing.demo.build.bottom",
-      "detail": "screen.meridian_brewing.demo.build.bottom.detail",
+      "text": "screen.meridian_brewing.demo.build.med.place",
+      "detail": "screen.meridian_brewing.demo.build.med.place.tier2",
       "ticks": 80,
       "actions": [
         {
-          "do": "build",
-          "structure": "furnace",
-          "layers": [
-            4,
-            6
+          "do": "block",
+          "at": [
+            0,
+            0,
+            0
           ],
-          "to": 0.7
+          "state": "minecraft:air"
         },
         {
-          "do": "highlight",
-          "box": [
-            3,
-            6,
-            3,
-            7,
-            6,
-            4
-          ],
-          "tone": "note",
-          "label": "screen.meridian_brewing.demo.build.label.bottom",
-          "from": 0.7
-        },
-        {
-          "do": "highlight",
-          "box": [
-            3,
-            6,
-            6,
-            7,
-            6,
-            7
-          ],
-          "tone": "note",
-          "from": 0.7
-        },
-        {
-          "do": "highlight",
-          "box": [
+          "do": "block",
+          "at": [
             2,
-            6,
-            5,
-            8,
-            6,
-            5
-          ],
-          "tone": "note",
-          "from": 0.7
-        },
-        {
-          "do": "highlight",
-          "box": [
-            5,
-            6,
             2,
-            5,
-            6,
             2
           ],
-          "tone": "note",
-          "from": 0.7
+          "state": "minecraft:air"
         },
         {
           "do": "highlight",
           "box": [
-            5,
-            6,
-            8,
-            5,
-            6,
-            8
+            0,
+            0,
+            0,
+            2,
+            0,
+            2
           ],
-          "tone": "note",
-          "from": 0.7
+          "tone": "place",
+          "from": 0,
+          "label": "screen.meridian_brewing.demo.build.label.footprint",
+          "to": 0.5
+        },
+        {
+          "do": "item",
+          "item": "meridian_brewing:medicine_furnace_lv2",
+          "path": [
+            [
+              1.5,
+              4,
+              5
+            ],
+            [
+              1.5,
+              0.8,
+              1.5
+            ]
+          ],
+          "from": 0,
+          "to": 0.45,
+          "arc": 1,
+          "size": 2
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "state": "meridian_brewing:medicine_furnace_lv2[facing=south]",
+          "from": 0.5
         }
       ]
     },
     {
-      "text": "screen.meridian_brewing.demo.build.wall",
-      "detail": "screen.meridian_brewing.demo.build.wall.detail",
-      "ticks": 60,
+      "text": "screen.meridian_brewing.demo.build.med.fire",
+      "detail": "screen.meridian_brewing.demo.build.med.fire.detail",
+      "ticks": 100,
       "actions": [
         {
-          "do": "build",
-          "structure": "furnace",
-          "layers": [
-            7,
-            7
-          ],
-          "to": 0.7
+          "do": "camera",
+          "yaw": 20,
+          "pitch": 12,
+          "to": 0.3
         },
         {
           "do": "highlight",
           "box": [
-            3,
-            7,
-            3,
-            7,
-            7,
-            4
-          ],
-          "tone": "place",
-          "label": "screen.meridian_brewing.demo.build.label.liquid",
-          "from": 0.7
-        },
-        {
-          "do": "highlight",
-          "box": [
-            3,
-            7,
-            6,
-            7,
-            7,
-            7
-          ],
-          "tone": "place",
-          "from": 0.7
-        },
-        {
-          "do": "highlight",
-          "box": [
+            1,
+            0,
             2,
-            7,
-            5,
-            8,
-            7,
-            5
-          ],
-          "tone": "place",
-          "from": 0.7
-        },
-        {
-          "do": "highlight",
-          "box": [
-            5,
-            7,
-            2,
-            5,
-            7,
+            1,
+            0,
             2
           ],
-          "tone": "place",
-          "from": 0.7
+          "tone": "note",
+          "from": 0.1,
+          "label": "screen.meridian_brewing.demo.build.label.mouth"
         },
         {
           "do": "highlight",
           "box": [
-            5,
-            7,
-            8,
-            5,
-            7,
-            8
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
           ],
-          "tone": "place",
-          "from": 0.7
+          "tone": "note",
+          "from": 0.1
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            0,
+            1,
+            2,
+            0,
+            1
+          ],
+          "tone": "note",
+          "from": 0.1
+        },
+        {
+          "do": "highlight",
+          "box": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "tone": "note",
+          "from": 0.1
+        },
+        {
+          "do": "item",
+          "item": "minecraft:coal",
+          "path": [
+            [
+              1.5,
+              3.2,
+              4.5
+            ],
+            [
+              1.5,
+              1.2,
+              2.9
+            ]
+          ],
+          "from": 0.1,
+          "to": 0.35,
+          "arc": 0.4
+        },
+        {
+          "do": "item",
+          "item": "minecraft:flint_and_steel",
+          "path": [
+            [
+              1.5,
+              3.2,
+              4.5
+            ],
+            [
+              1.5,
+              1.2,
+              3.0
+            ]
+          ],
+          "from": 0.45,
+          "to": 0.65
+        },
+        {
+          "do": "particles",
+          "kind": "spark",
+          "at": [
+            1.5,
+            0.9,
+            2.5
+          ],
+          "spread": [
+            0.2,
+            0.1,
+            0.2
+          ],
+          "count": 5,
+          "from": 0.65,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "spark",
+          "at": [
+            0.5,
+            0.9,
+            1.5
+          ],
+          "spread": [
+            0.2,
+            0.1,
+            0.2
+          ],
+          "count": 5,
+          "from": 0.8,
+          "keep": true
         }
       ]
     },
     {
-      "text": "screen.meridian_brewing.demo.build.rim",
-      "detail": "screen.meridian_brewing.demo.build.rim.detail",
-      "ticks": 60,
+      "text": "screen.meridian_brewing.demo.build.med.kettle",
+      "detail": "screen.meridian_brewing.demo.build.med.kettle.detail",
+      "ticks": 100,
       "actions": [
         {
-          "do": "build",
-          "structure": "furnace",
-          "layers": [
-            8,
-            8
-          ],
-          "to": 0.7
+          "do": "camera",
+          "yaw": 35,
+          "pitch": 40,
+          "to": 0.3
         },
         {
           "do": "highlight",
           "box": [
-            3,
-            8,
-            3,
-            7,
-            8,
-            4
-          ],
-          "tone": "place",
-          "label": "screen.meridian_brewing.demo.build.label.feed",
-          "from": 0.7
-        },
-        {
-          "do": "highlight",
-          "box": [
-            3,
-            8,
-            6,
-            7,
-            8,
-            7
-          ],
-          "tone": "place",
-          "from": 0.7
-        },
-        {
-          "do": "highlight",
-          "box": [
+            0,
+            1,
+            0,
             2,
-            8,
-            5,
-            8,
-            8,
-            5
-          ],
-          "tone": "place",
-          "from": 0.7
-        },
-        {
-          "do": "highlight",
-          "box": [
-            5,
-            8,
-            2,
-            5,
-            8,
+            1,
             2
           ],
-          "tone": "place",
-          "from": 0.7
+          "tone": "note",
+          "from": 0.1,
+          "label": "screen.meridian_brewing.demo.build.label.kettle"
         },
         {
-          "do": "highlight",
-          "box": [
-            5,
-            8,
-            8,
-            5,
-            8,
-            8
+          "do": "item",
+          "item": "minecraft:water_bucket",
+          "path": [
+            [
+              1.5,
+              3.2,
+              4.5
+            ],
+            [
+              1.5,
+              2,
+              1.8
+            ]
           ],
-          "tone": "place",
-          "from": 0.7
+          "from": 0.1,
+          "to": 0.4,
+          "arc": 0.6
+        },
+        {
+          "do": "item",
+          "item": "minecraft:glowstone_dust",
+          "path": [
+            [
+              1.5,
+              3.2,
+              4.5
+            ],
+            [
+              1.5,
+              2,
+              1.8
+            ]
+          ],
+          "from": 0.5,
+          "to": 0.8,
+          "arc": 0.6
         }
       ]
     },
     {
-      "text": "screen.meridian_brewing.demo.build.done",
-      "detail": "screen.meridian_brewing.demo.build.done.detail",
+      "text": "screen.meridian_brewing.demo.build.med.window",
+      "detail": "screen.meridian_brewing.demo.build.med.window.detail",
       "ticks": 80,
       "actions": [
         {
           "do": "camera",
-          "yaw": 395,
-          "pitch": 30
+          "yaw": 35,
+          "pitch": 25,
+          "to": 0.3
+        },
+        {
+          "do": "particles",
+          "kind": "smoke",
+          "at": [
+            1.5,
+            2.2,
+            1.5
+          ],
+          "spread": [
+            0.3,
+            0.1,
+            0.3
+          ],
+          "count": 4,
+          "keep": true
+        }
+      ]
+    },
+    {
+      "text": "screen.meridian_brewing.demo.build.med.take",
+      "detail": "screen.meridian_brewing.demo.build.med.take.detail",
+      "ticks": 80,
+      "actions": [
+        {
+          "do": "item",
+          "item": "minecraft:glass_bottle",
+          "path": [
+            [
+              1.5,
+              3.2,
+              4.5
+            ],
+            [
+              1.5,
+              2,
+              1.8
+            ]
+          ],
+          "from": 0.05,
+          "to": 0.4,
+          "arc": 0.5
+        },
+        {
+          "do": "item",
+          "item": "minecraft:potion",
+          "path": [
+            [
+              1.5,
+              2,
+              1.8
+            ],
+            [
+              1.5,
+              3.2,
+              4.5
+            ]
+          ],
+          "from": 0.5,
+          "to": 0.85,
+          "arc": 0.5
+        }
+      ]
+    },
+    {
+      "text": "screen.meridian_brewing.demo.build.med.break",
+      "detail": "screen.meridian_brewing.demo.build.med.break.detail",
+      "ticks": 80,
+      "actions": [
+        {
+          "do": "clear"
+        },
+        {
+          "do": "block",
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "state": "minecraft:air",
+          "from": 0.4
+        },
+        {
+          "do": "item",
+          "item": "meridian_brewing:medicine_furnace_lv2",
+          "path": [
+            [
+              1.5,
+              1,
+              1.5
+            ],
+            [
+              1.5,
+              2,
+              4
+            ]
+          ],
+          "from": 0.4,
+          "to": 1,
+          "arc": 1,
+          "size": 2,
+          "keep": true
         }
       ]
     }

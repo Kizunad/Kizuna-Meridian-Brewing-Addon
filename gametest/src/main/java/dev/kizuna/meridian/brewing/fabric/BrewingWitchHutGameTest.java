@@ -1,6 +1,7 @@
 package dev.kizuna.meridian.brewing.fabric;
 
 import dev.kizuna.meridian.brewing.server.BrewKind;
+import dev.kizuna.meridian.brewing.server.alchemy.PillSource;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -107,10 +108,11 @@ public final class BrewingWitchHutGameTest {
         context.assertFalse(opened.isEmpty(), "打开的小屋箱子是空的");
         List<String> unexpected = opened.stream()
                 .filter(stack -> !stack.is(BrewingItems.item("brew_recipe")) && !stack.is(scroll())
-                        && !stack.is(BrewingItems.item("brew_manual")) && !materials().contains(stack.getItem()))
+                        && !stack.is(BrewingItems.item("brew_manual")) && !hutFormula(level, stack)
+                        && !materials().contains(stack.getItem()))
                 .map(stack -> BuiltInRegistries.ITEM.getKey(stack.getItem()).toString())
                 .toList();
-        context.assertTrue(unexpected.isEmpty(), "小屋箱子里有药方、熬药卷轴、熬药总纲和炼药材料以外的东西：" + unexpected);
+        context.assertTrue(unexpected.isEmpty(), "小屋箱子里有药方、丹方、熬药卷轴、熬药总纲和炼药材料以外的东西：" + unexpected);
         context.succeed();
     }
 
@@ -129,7 +131,7 @@ public final class BrewingWitchHutGameTest {
                 + " 箱；药方 " + recipes
                 + "；有熬药卷轴 " + chestsWithScroll + " 箱；材料（组数）" + materials);
         context.assertTrue(unexpected.isEmpty(),
-                "小屋箱子抽出了药方、熬药卷轴、熬药总纲和炼药材料以外的东西：" + unexpected);
+                "小屋箱子抽出了药方、丹方、熬药卷轴、熬药总纲和炼药材料以外的东西：" + unexpected);
         context.assertTrue(chestsWithScroll >= MIN_SCROLL_CHESTS && chestsWithScroll <= MAX_SCROLL_CHESTS,
                 "有熬药卷轴的箱数偏离占位概率 0.25：" + chestsWithScroll + " / " + LOOT_ROLLS);
         context.assertTrue(mostScrolls == 1, "一箱里不该有不止一卷熬药卷轴：" + mostScrolls);
@@ -140,6 +142,12 @@ public final class BrewingWitchHutGameTest {
         context.assertTrue(materials.keySet().size() == materials().size(),
                 "200 箱里没有出齐每种炼药材料：" + materials);
         context.succeed();
+    }
+
+    /** 写了「沼泽小屋」这处来路的丹方；别处的丹方、没记是哪张的都不算。 */
+    private static boolean hutFormula(ServerLevel level, ItemStack stack) {
+        return stack.is(AlchemyRegistry.PILL_SCROLL) && PillScrollItem.recipeId(stack)
+                .filter(PillLoot.recipes(level.getServer(), PillSource.WITCH_HUT)::contains).isPresent();
     }
 
     private static ChestDraw drawRecipeChests(GameTestHelper context) {
@@ -164,7 +172,7 @@ public final class BrewingWitchHutGameTest {
                     scrolls += stack.getCount();
                 } else if (materials().contains(stack.getItem())) {
                     materials.merge(id, 1, Integer::sum);
-                } else if (!stack.is(manual)) {
+                } else if (!stack.is(manual) && !hutFormula(context.getLevel(), stack)) {
                     unexpected.add(id);
                 }
             }

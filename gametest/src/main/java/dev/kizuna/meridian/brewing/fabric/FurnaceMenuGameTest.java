@@ -26,7 +26,8 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.Vec3;
 
-public final class FurnaceMenuGameTest {
+/** 炉窗；整座放下的药炉由 {@link MedicineFurnaceMenuGameTest} 跑同一份。 */
+public class FurnaceMenuGameTest {
     private static final BlockPos SMALL = new BlockPos(3, 0, 4);
     private static final BlockPos MEDIUM = new BlockPos(5, 0, 5);
     private static final BlockPos LARGE = new BlockPos(8, 0, 8);
@@ -40,7 +41,7 @@ public final class FurnaceMenuGameTest {
 
     @GameTest(structure = ARENA)
     public void unreadChoiceAndDetailsArePrivate(GameTestHelper context) {
-        var layout = place(context, "lv1", SMALL, Mirror.NONE, Rotation.NONE);
+        var layout = yard(context, "lv1", SMALL, Mirror.NONE, Rotation.NONE);
         var learner = BrewingTestPlayers.create(context);
         BrewingTestPlayers.readRecipes(learner, BITTER, BITTER);
         var firstMenu = open(learner, layout);
@@ -68,7 +69,7 @@ public final class FurnaceMenuGameTest {
 
     @GameTest(structure = ARENA)
     public void pausedReaderCanStudyHeldScrollWithoutUnlock(GameTestHelper context) {
-        var layout = place(context, "lv1", SMALL, Mirror.NONE, Rotation.NONE);
+        var layout = yard(context, "lv1", SMALL, Mirror.NONE, Rotation.NONE);
         var player = BrewingTestPlayers.create(context);
         BrewingTestPlayers.readRecipes(player, BITTER);
         BrewingBodyGameTest.pauseAfterLogin(context, player, () -> {
@@ -89,7 +90,7 @@ public final class FurnaceMenuGameTest {
 
     @GameTest(structure = ARENA)
     public void staleSelectionRefreshesWithoutChangingNext(GameTestHelper context) {
-        var layout = place(context, "lv1", SMALL, Mirror.NONE, Rotation.NONE);
+        var layout = yard(context, "lv1", SMALL, Mirror.NONE, Rotation.NONE);
         var firstPlayer = BrewingTestPlayers.create(context);
         var secondPlayer = BrewingTestPlayers.create(context);
         BrewingTestPlayers.readRecipes(firstPlayer, BITTER);
@@ -112,7 +113,7 @@ public final class FurnaceMenuGameTest {
 
     @GameTest(structure = ARENA)
     public void reclaimReturnsOriginalStackBeforeRecipeChange(GameTestHelper context) {
-        var layout = place(context, "lv1", SMALL, Mirror.NONE, Rotation.NONE);
+        var layout = yard(context, "lv1", SMALL, Mirror.NONE, Rotation.NONE);
         var player = BrewingTestPlayers.create(context);
         BrewingTestPlayers.readRecipes(player, BITTER, BrewKind.QI_GATHER);
         var menu = open(player, layout);
@@ -146,12 +147,12 @@ public final class FurnaceMenuGameTest {
 
     @GameTest(structure = ARENA)
     public void smallManualBatch(GameTestHelper context) {
-        manual(context, place(context, "lv1", SMALL, Mirror.NONE, Rotation.NONE), SMALL_BOTTLES);
+        manual(context, yard(context, "lv1", SMALL, Mirror.NONE, Rotation.NONE), SMALL_BOTTLES);
     }
 
     @GameTest(structure = ARENA)
     public void missedDosesAdvanceWithTheFurnaceClock(GameTestHelper context) {
-        var layout = place(context, "lv1", SMALL, Mirror.NONE, Rotation.NONE);
+        var layout = yard(context, "lv1", SMALL, Mirror.NONE, Rotation.NONE);
         var player = BrewingTestPlayers.create(context);
         BrewingTestPlayers.readRecipes(player, BITTER);
         BrewingTestPlayers.stockQi(player);
@@ -213,7 +214,12 @@ public final class FurnaceMenuGameTest {
 
     @GameTest(structure = ARENA)
     public void mediumManualBatch(GameTestHelper context) {
-        manual(context, place(context, "lv2", MEDIUM, Mirror.NONE, Rotation.NONE), MEDIUM_BOTTLES);
+        manual(context, yard(context, "lv2", MEDIUM, Mirror.NONE, Rotation.NONE), MEDIUM_BOTTLES);
+    }
+
+    /** 摆一座炉；整座放下的药炉跑同一份用例时换成放一座。 */
+    FurnaceLayout yard(GameTestHelper context, String suffix, BlockPos center, Mirror mirror, Rotation rotation) {
+        return place(context, suffix, center, mirror, rotation);
     }
 
     private static void manual(GameTestHelper context, FurnaceLayout layout, int bottles) {
@@ -291,7 +297,7 @@ public final class FurnaceMenuGameTest {
 
     @GameTest(structure = ARENA)
     public void automaticSelectionWaitsForGolem(GameTestHelper context) {
-        var layout = place(context, "lv3-auto", LARGE, Mirror.NONE, Rotation.NONE);
+        var layout = yard(context, "lv3-auto", LARGE, Mirror.NONE, Rotation.NONE);
         var player = BrewingTestPlayers.create(context);
         BrewingTestPlayers.readRecipes(player, BITTER, BrewKind.FIRE_ELIXIR);
         var menu = open(player, layout);

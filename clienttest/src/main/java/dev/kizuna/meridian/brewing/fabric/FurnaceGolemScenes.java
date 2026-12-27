@@ -45,7 +45,9 @@ public final class FurnaceGolemScenes {
         var ports = FurnacePorts.of(level, layout);
         ports.batch().next = new FurnaceOrder(BrewKind.BITTER_YELLOW, BrewForm.DRINK, UUID.randomUUID());
         ports.batch().version++;
-        CopperGolem golem = EntityTypes.COPPER_GOLEM.spawn(level, west.east(), EntitySpawnReason.COMMAND);
+        // 整座放下的炉，进料箱和出药箱只隔一格；傀儡放在炉前空地上，免得还没被招来就先按原版习惯去翻箱子。
+        BlockPos feet = layout.placed() ? layout.world(new BlockPos(0, 0, -5)) : west.east();
+        CopperGolem golem = EntityTypes.COPPER_GOLEM.spawn(level, feet, EntitySpawnReason.COMMAND);
         return golem.getUUID();
     }
 

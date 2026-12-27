@@ -1,0 +1,548 @@
+{
+  "title": "screen.meridian_brewing.demo.build.pill_tier3",
+  "camera": {
+    "yaw": 35,
+    "pitch": 22
+  },
+  "steps": [
+    {
+      "text": "screen.meridian_brewing.demo.build.great.place",
+      "detail": "screen.meridian_brewing.demo.build.great.place.detail",
+      "ticks": 80,
+      "actions": [
+        {
+          "do": "block",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "block",
+          "at": [
+            8,
+            8,
+            8
+          ],
+          "state": "minecraft:air"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            0,
+            0,
+            0,
+            8,
+            0,
+            8
+          ],
+          "tone": "place",
+          "from": 0,
+          "label": "screen.meridian_brewing.demo.build.label.footprint",
+          "to": 0.5
+        },
+        {
+          "do": "item",
+          "item": "meridian_brewing:pill_furnace_lv3",
+          "path": [
+            [
+              4.5,
+              8,
+              11
+            ],
+            [
+              4.5,
+              2,
+              4.5
+            ]
+          ],
+          "from": 0,
+          "to": 0.45,
+          "arc": 1,
+          "size": 5
+        },
+        {
+          "do": "block",
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "state": "meridian_brewing:pill_furnace_lv3[facing=south]",
+          "from": 0.5
+        }
+      ]
+    },
+    {
+      "text": "screen.meridian_brewing.demo.build.great.boxes",
+      "detail": "screen.meridian_brewing.demo.build.great.boxes.detail",
+      "ticks": 100,
+      "actions": [
+        {
+          "do": "camera",
+          "yaw": 20,
+          "pitch": 25,
+          "to": 0.3
+        },
+        {
+          "do": "block",
+          "at": [
+            2,
+            2,
+            6
+          ],
+          "state": "minecraft:chest[facing=south]",
+          "from": 0.2
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            2,
+            6,
+            2,
+            2,
+            6
+          ],
+          "tone": "note",
+          "from": 0.3,
+          "label": "screen.meridian_brewing.demo.build.label.input"
+        },
+        {
+          "do": "block",
+          "at": [
+            6,
+            2,
+            6
+          ],
+          "state": "minecraft:copper_chest[facing=south]",
+          "from": 0.5
+        },
+        {
+          "do": "highlight",
+          "box": [
+            6,
+            2,
+            6,
+            6,
+            2,
+            6
+          ],
+          "tone": "note",
+          "from": 0.6,
+          "label": "screen.meridian_brewing.demo.build.label.output"
+        }
+      ]
+    },
+    {
+      "text": "screen.meridian_brewing.demo.build.great.light",
+      "detail": "screen.meridian_brewing.demo.build.great.light.detail",
+      "ticks": 110,
+      "actions": [
+        {
+          "do": "camera",
+          "yaw": 60,
+          "pitch": 12,
+          "to": 0.3
+        },
+        {
+          "do": "highlight",
+          "box": [
+            2,
+            2,
+            4,
+            2,
+            2,
+            4
+          ],
+          "tone": "note",
+          "from": 0.1,
+          "label": "screen.meridian_brewing.demo.build.label.mouth"
+        },
+        {
+          "do": "highlight",
+          "box": [
+            6,
+            2,
+            4,
+            6,
+            2,
+            4
+          ],
+          "tone": "note",
+          "from": 0.1
+        },
+        {
+          "do": "highlight",
+          "box": [
+            3,
+            2,
+            2,
+            3,
+            2,
+            2
+          ],
+          "tone": "note",
+          "from": 0.1
+        },
+        {
+          "do": "highlight",
+          "box": [
+            5,
+            2,
+            2,
+            5,
+            2,
+            2
+          ],
+          "tone": "note",
+          "from": 0.1
+        },
+        {
+          "do": "item",
+          "item": "minecraft:flint_and_steel",
+          "path": [
+            [
+              0,
+              4,
+              7
+            ],
+            [
+              2.4,
+              2.8,
+              4.6
+            ]
+          ],
+          "from": 0.1,
+          "to": 0.3
+        },
+        {
+          "do": "particles",
+          "kind": "flame",
+          "at": [
+            2.75,
+            2.5,
+            4.2
+          ],
+          "spread": [
+            0.2,
+            0.1,
+            0.2
+          ],
+          "count": 5,
+          "from": 0.3,
+          "keep": false,
+          "to": 0.6
+        },
+        {
+          "do": "particles",
+          "kind": "flame",
+          "at": [
+            6.25,
+            2.5,
+            4.2
+          ],
+          "spread": [
+            0.2,
+            0.1,
+            0.2
+          ],
+          "count": 5,
+          "from": 0.3,
+          "keep": false,
+          "to": 0.6
+        },
+        {
+          "do": "particles",
+          "kind": "flame",
+          "at": [
+            3.44,
+            2.5,
+            3
+          ],
+          "spread": [
+            0.2,
+            0.1,
+            0.2
+          ],
+          "count": 5,
+          "from": 0.3,
+          "keep": false,
+          "to": 0.6
+        },
+        {
+          "do": "particles",
+          "kind": "flame",
+          "at": [
+            5.56,
+            2.5,
+            3
+          ],
+          "spread": [
+            0.2,
+            0.1,
+            0.2
+          ],
+          "count": 5,
+          "from": 0.3,
+          "keep": false,
+          "to": 0.6
+        },
+        {
+          "do": "item",
+          "item": "minecraft:soul_sand",
+          "path": [
+            [
+              0,
+              4,
+              7
+            ],
+            [
+              2.4,
+              2.8,
+              4.6
+            ]
+          ],
+          "from": 0.4,
+          "to": 0.6,
+          "arc": 0.4
+        },
+        {
+          "do": "particles",
+          "kind": "spark",
+          "at": [
+            2.75,
+            2.5,
+            4.2
+          ],
+          "spread": [
+            0.2,
+            0.1,
+            0.2
+          ],
+          "count": 5,
+          "from": 0.6,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "spark",
+          "at": [
+            6.25,
+            2.5,
+            4.2
+          ],
+          "spread": [
+            0.2,
+            0.1,
+            0.2
+          ],
+          "count": 5,
+          "from": 0.6,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "spark",
+          "at": [
+            3.44,
+            2.5,
+            3
+          ],
+          "spread": [
+            0.2,
+            0.1,
+            0.2
+          ],
+          "count": 5,
+          "from": 0.6,
+          "keep": true
+        },
+        {
+          "do": "particles",
+          "kind": "spark",
+          "at": [
+            5.56,
+            2.5,
+            3
+          ],
+          "spread": [
+            0.2,
+            0.1,
+            0.2
+          ],
+          "count": 5,
+          "from": 0.6,
+          "keep": true
+        }
+      ]
+    },
+    {
+      "text": "screen.meridian_brewing.demo.build.great.start",
+      "detail": "screen.meridian_brewing.demo.build.great.start.detail",
+      "ticks": 100,
+      "actions": [
+        {
+          "do": "camera",
+          "yaw": 15,
+          "pitch": 18,
+          "to": 0.3
+        },
+        {
+          "do": "highlight",
+          "box": [
+            4,
+            3,
+            6,
+            4,
+            3,
+            6
+          ],
+          "tone": "note",
+          "from": 0.1,
+          "label": "screen.meridian_brewing.demo.build.label.door"
+        },
+        {
+          "do": "item",
+          "item": "minecraft:dried_kelp",
+          "path": [
+            [
+              4.5,
+              4.5,
+              10.5
+            ],
+            [
+              4.5,
+              3.6,
+              6.7
+            ]
+          ],
+          "from": 0.15,
+          "to": 0.45,
+          "arc": 0.5
+        },
+        {
+          "do": "item",
+          "item": "minecraft:wheat_seeds",
+          "path": [
+            [
+              4.5,
+              4.5,
+              10.5
+            ],
+            [
+              4.5,
+              3.6,
+              6.7
+            ]
+          ],
+          "from": 0.5,
+          "to": 0.8,
+          "arc": 0.5
+        }
+      ]
+    },
+    {
+      "text": "screen.meridian_brewing.demo.build.great.golem",
+      "detail": "screen.meridian_brewing.demo.build.great.golem.detail",
+      "ticks": 110,
+      "actions": [
+        {
+          "do": "highlight",
+          "box": [
+            4,
+            3,
+            7,
+            4,
+            3,
+            7
+          ],
+          "tone": "note",
+          "from": 0.05,
+          "label": "screen.meridian_brewing.demo.build.label.golem"
+        },
+        {
+          "do": "item",
+          "item": "minecraft:glow_berries",
+          "path": [
+            [
+              2.5,
+              3.2,
+              6.5
+            ],
+            [
+              4.5,
+              3.6,
+              6.7
+            ]
+          ],
+          "from": 0.15,
+          "to": 0.4,
+          "arc": 0.6
+        },
+        {
+          "do": "item",
+          "item": "meridian_brewing:pill",
+          "path": [
+            [
+              4.5,
+              3.6,
+              6.7
+            ],
+            [
+              6.5,
+              3.2,
+              6.5
+            ]
+          ],
+          "from": 0.6,
+          "to": 0.9,
+          "arc": 0.6
+        }
+      ]
+    },
+    {
+      "text": "screen.meridian_brewing.demo.build.great.break",
+      "detail": "screen.meridian_brewing.demo.build.great.break.detail",
+      "ticks": 80,
+      "actions": [
+        {
+          "do": "clear"
+        },
+        {
+          "do": "block",
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "state": "minecraft:air",
+          "from": 0.4
+        },
+        {
+          "do": "item",
+          "item": "meridian_brewing:pill_furnace_lv3",
+          "path": [
+            [
+              4.5,
+              2,
+              4.5
+            ],
+            [
+              4.5,
+              3,
+              9
+            ]
+          ],
+          "from": 0.4,
+          "to": 1,
+          "arc": 1,
+          "size": 5,
+          "keep": true
+        }
+      ]
+    }
+  ]
+}

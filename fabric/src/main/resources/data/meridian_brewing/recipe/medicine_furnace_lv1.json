@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CKC",
+    "CDC",
+    "FDF"
+  ],
+  "key": {
+    "C": "minecraft:copper_block",
+    "K": "meridian_brewing:copper_cauldron",
+    "D": "minecraft:deepslate_bricks",
+    "F": "minecraft:campfire"
+  },
+  "result": {
+    "count": 1,
+    "id": "meridian_brewing:medicine_furnace_lv1"
+  }
+}

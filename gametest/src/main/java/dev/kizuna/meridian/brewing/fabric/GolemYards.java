@@ -39,7 +39,7 @@ public final class GolemYards {
     /** 撤掉 {@code keep} 以外所有药炉登记（只撤登记、不动方块，免得碰到和本场地重叠的旧结构）；{@code keep} 可为 null。 */
     static void retireOtherBrewingFurnaces(ServerLevel level, BlockPos keep) {
         var register = FurnaceRegister.of(level);
-        var patterns = FurnacePatterns.all(level.getServer());
+        var patterns = FurnacePatterns.known(level.getServer());
         for (var other : register.sites()) {
             if (other.anchor().equals(keep)) {
                 continue;

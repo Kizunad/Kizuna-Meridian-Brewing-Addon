@@ -46,6 +46,8 @@ final class FurnaceWorker {
     private static final double REACH = 1.0;
     private static final double REACH_UP = 0.5;
     private static final double WALK_SPEED = 1.0;
+    /** 离脚印不到这么远就算站好了。 */
+    private static final double ARRIVED = 1.0e-3;
     private static final int TOSS_TICKS = 16;
     private static final int TOSS_RELEASE = 9;
     private static final int SCOOP_TICKS = 18;
@@ -170,6 +172,7 @@ final class FurnaceWorker {
             retry--;
             return;
         }
+        boolean working = task != Task.IDLE;
         switch (task) {
             case IDLE -> decide(ports, golem);
             case FETCH -> fetch(ports, golem);
@@ -178,6 +181,10 @@ final class FurnaceWorker {
             case AT_RIM -> atRim(ports, golem);
             case CLIMB_DOWN -> climbDown(golem);
             case DELIVER -> deliver(ports, golem);
+        }
+        if (working && task == Task.IDLE && retry == 0) {
+            // 一件活做完当刻就排下一件：空出哪怕一刻，原版搬运就会接手，把刚放进出药箱的药又拿出来。
+            decide(ports, golem);
         }
     }
 
@@ -215,12 +222,18 @@ final class FurnaceWorker {
             task = product(hand) ? Task.DELIVER : Task.CLIMB_UP;
             return;
         }
+        var batch = ports.batch();
+        var order = batch.active != null ? batch.active : batch.next;
+        if (order != null && product(hand) && golem.getState() == CopperGolemState.IDLE) {
+            // 闲着时从出药箱拿了药、又没有别的木箱可送：来了新单先放回出药箱，不然一直占着手，炉子没人管。
+            carrying = true;
+            task = Task.DELIVER;
+            return;
+        }
         // 原版大脑正在开箱或手上有它自己的货时不接管，等它放下。
         if (!hand.isEmpty() || golem.getState() != CopperGolemState.IDLE) {
             return;
         }
-        var batch = ports.batch();
-        var order = batch.active != null ? batch.active : batch.next;
         if (order == null) {
             waiting = "";
             return;
@@ -263,7 +276,7 @@ final class FurnaceWorker {
     }
 
     private boolean available(FurnacePorts ports, Errand wanted) {
-        return FurnaceWorkers.inputs(ports.layout()).stream()
+        return FurnaceWorkers.inputs(ports).stream()
                 .anyMatch(pos -> container(ports.level(), pos).filter(box -> holds(box, wanted)).isPresent());
     }
 
@@ -348,7 +361,7 @@ final class FurnaceWorker {
 
     private void startFetch(FurnacePorts ports, CopperGolem golem, Errand next) {
         errand = next;
-        var source = FurnaceWorkers.inputs(ports.layout()).stream()
+        var source = FurnaceWorkers.inputs(ports).stream()
                 .filter(pos -> container(ports.level(), pos).filter(this::holdsWanted).isPresent())
                 .min(Comparator.comparingDouble(pos -> pos.distToCenterSqr(golem.position())));
         if (source.isEmpty()) {
@@ -529,8 +542,7 @@ final class FurnaceWorker {
     private static BlockPos station(FurnacePorts ports, CopperGolem golem) {
         // 离自己最近、上面能站住的锅沿格。
         Vec3 here = golem.position();
-        return FurnaceWorkers.rims(ports.layout()).stream()
-                .flatMap(rim -> java.util.stream.Stream.of(rim, rim.above()))
+        return FurnaceWorkers.stations(ports.layout()).stream()
                 .filter(cell -> CopperClimb.standable(golem, cell))
                 .min(Comparator.comparingDouble(cell -> {
                     double dx = cell.getX() + 0.5 - here.x;
@@ -574,6 +586,9 @@ final class FurnaceWorker {
         }
         GolemWorkPose.set(golem, GolemWorkPose.NONE, false);
         facePot(ports, golem);
+        if (!settled(ports, golem)) {
+            return;
+        }
         var batch = ports.batch();
         ItemStack hand = golem.getMainHandItem();
         if (carrying && !hand.isEmpty() && !product(hand)) {
@@ -640,6 +655,26 @@ final class FurnaceWorker {
         }
     }
 
+    /** 整座放下的炉：上了踏台再走到锅边的脚印上，够得着锅；到了返回 true。被挡住就在原地干活。 */
+    private boolean settled(FurnacePorts ports, CopperGolem golem) {
+        Vec3 spot = station == null ? null : FurnaceWorkers.footing(ports.layout(), station).orElse(null);
+        if (spot == null) {
+            return true;
+        }
+        Vec3 left = spot.subtract(golem.position()).multiply(1, 0, 1);
+        double step = CopperClimb.speed(golem);
+        if (left.length() <= ARRIVED) {
+            return true;
+        }
+        Vec3 move = left.length() <= step ? left : left.normalize().scale(step);
+        if (!golem.level().noCollision(golem, golem.getBoundingBox().move(move))) {
+            return true;
+        }
+        golem.setPos(golem.position().add(move));
+        golem.calculateEntityAnimation(false /* includeHeight */);
+        return false;
+    }
+
     private void leave(CopperGolem golem) {
         task = Task.CLIMB_DOWN;
         CopperClimb.of(golem).descend(golem);
@@ -690,8 +725,8 @@ final class FurnaceWorker {
     }
 
     private static Vec3 potCenter(FurnacePorts ports, CopperGolem golem) {
-        BlockPos anchor = ports.anchor();
-        return new Vec3(anchor.getX() + 0.5, golem.getY(), anchor.getZ() + 0.5);
+        Vec3 middle = ports.layout().middle();
+        return new Vec3(middle.x, golem.getY(), middle.z);
     }
 
     // ---------------------------------------------------------------- 动作结算
@@ -831,8 +866,8 @@ final class FurnaceWorker {
             return;
         }
         var level = ports.level();
-        if (chest == null || !FurnaceWorkers.outputs(ports.layout()).contains(chest)) {
-            chest = FurnaceWorkers.outputs(ports.layout()).stream()
+        if (chest == null || !FurnaceWorkers.outputs(ports).contains(chest)) {
+            chest = FurnaceWorkers.outputs(ports).stream()
                     .filter(pos -> !tried.contains(pos))
                     .filter(pos -> container(level, pos).filter(c -> room(c, golem.getMainHandItem())).isPresent())
                     .min(Comparator.comparingDouble(pos -> pos.distToCenterSqr(golem.position())))

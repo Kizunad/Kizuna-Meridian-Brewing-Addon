@@ -7,7 +7,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /**
- * 「药炉怎么搭」的独立画面：药方书末页的「搭法」打开它；空手点到没成形的药炉时，服务端发来哪些格子不对，
+ * 「药炉怎么放、怎么用」的独立画面：药方书末页的「用法」打开它；空手点到没成形的药炉时，服务端发来哪些格子不对，
  * 也是这个画面，先看「不对的格子」那一面（见 {@link FurnaceBuildPane}）。
  */
 public final class FurnaceBuildScreen extends GlassSubviewScreen<FurnaceBuildPane> {

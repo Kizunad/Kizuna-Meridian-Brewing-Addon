@@ -294,8 +294,16 @@
     "subtitle": "subtitles.meridian_brewing.pill_furnace.burning",
     "sounds": [
       {
-        "name": "minecraft:block.fire.ambient",
-        "type": "event"
+        "name": "meridian_sounds:ambience/furnace/smolder_a",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "meridian_sounds:ambience/furnace/smolder_b",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "meridian_sounds:ambience/furnace/smolder_c",
+        "attenuation_distance": 8
       }
     ]
   },

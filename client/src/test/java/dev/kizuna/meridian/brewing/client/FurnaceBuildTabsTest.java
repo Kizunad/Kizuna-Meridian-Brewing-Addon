@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import java.util.Arrays;
 import org.junit.Test;
 
-/** 搭法底下那排各阶按钮的宽：短字不变窄，长字按字放宽，一排放不下时先保证两行字放得下。 */
+/** 用法底下那排各阶按钮的宽：短字不变窄，长字按字放宽，一排放不下时先保证两行字放得下。 */
 public final class FurnaceBuildTabsTest {
     @Test
     public void shortLabelsKeepTheOldWidth() {
@@ -24,12 +24,21 @@ public final class FurnaceBuildTabsTest {
     }
 
     @Test
-    public void fiveEnglishTabsFitInTwoLinesOnTheSmallestScreen() {
-        // 854×480、比例 2 的英文界面：不对的格子、三阶药炉、二阶丹炉共五个，一共只有 316 宽。
-        // 「Tier 3 automatic」那半行宽 80，只按整行字宽比例分时它的按钮里只剩 74，字会被截断。
+    public void sixEnglishTabsFitInTwoLinesOnTheSmallestScreen() {
+        // 854×480、比例 2 的英文界面：不对的格子、三阶药炉、两座丹炉共六个，一共只有 312 宽。
+        int[] twoLines = {32, 41, 41, 41, 48, 48};
+        int[] widths = FurnaceBuildPane.tabWidths(new int[] {66, 75, 75, 75, 93, 93}, twoLines, 312);
+        assertTrue(Arrays.toString(widths), Arrays.stream(widths).sum() <= 312);
+        for (int index = 0; index < widths.length; index++) {
+            assertTrue(Arrays.toString(widths), widths[index] - GlassButton.LABEL_MARGIN * 2 >= twoLines[index]);
+        }
+    }
+
+    @Test
+    public void oneLongHalfLineIsNotCutShort() {
+        // 有一个按钮的半行字特别长：只按整行字宽比例分时它会不够宽，字被截断。
         int[] twoLines = {32, 41, 41, 80, 48};
         int[] widths = FurnaceBuildPane.tabWidths(new int[] {66, 75, 75, 113, 93}, twoLines, 316);
-        assertTrue(Arrays.toString(widths), Arrays.stream(widths).sum() <= 316);
         for (int index = 0; index < widths.length; index++) {
             assertTrue(Arrays.toString(widths), widths[index] - GlassButton.LABEL_MARGIN * 2 >= twoLines[index]);
         }

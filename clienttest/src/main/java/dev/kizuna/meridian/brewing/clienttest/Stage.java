@@ -53,9 +53,9 @@ final class Stage {
 
     /** 这一场要不要跑：构建参数 {@code -PclienttestOnly=<场景>} 只跑那一场，缺省全部都跑。 */
     static boolean selected(String scene) {
-        // 每一场各自建世界；单看一场时不用等别的场景拍完。
+        // 每一场各自建世界；只看几场时用逗号隔开，不用等别的场景拍完，几场也只开一次客户端。
         String only = System.getProperty(ONLY_PROPERTY, ALL_SCENES);
-        return only.equals(ALL_SCENES) || only.equals(scene);
+        return only.equals(ALL_SCENES) || java.util.List.of(only.split(",")).contains(scene);
     }
 
     static Stage prepare(ClientGameTestContext context, TestSingleplayerContext world) {

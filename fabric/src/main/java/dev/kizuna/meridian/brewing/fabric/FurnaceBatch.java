@@ -89,14 +89,23 @@ final class FurnaceBatch {
         return "";
     }
 
-    boolean reclaim(ServerPlayer player) {
+    /** 取出还没起熬的料，原物交还；已经起熬或本来就空，什么也没有。 */
+    List<ItemStack> takeUnbrewed() {
         if (active != null || cauldron.state() != BrewCauldronState.RAW) {
-            return false;
+            return List.of();
         }
         cauldron.reclaimIngredients();
         var returned = List.copyOf(refundable);
         refundable.clear();
         version++;
+        return returned;
+    }
+
+    boolean reclaim(ServerPlayer player) {
+        if (active != null || cauldron.state() != BrewCauldronState.RAW) {
+            return false;
+        }
+        var returned = takeUnbrewed();
         returned.forEach(stack -> BrewingItemReturns.giveOrDrop(player, stack));
         return true;
     }

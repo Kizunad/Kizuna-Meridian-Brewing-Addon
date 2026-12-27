@@ -21,6 +21,8 @@ public final class CopperClimb {
     private static final int RETRY_TICKS = 10;
     private static final int REPLAN_TICKS = 60;
     private static final int ROUND_TRIP_PAUSE = 20;
+    /** 原版生物一步迈得上的高度。 */
+    private static final double STEP = 0.6;
     private BlockPos target;
     /** 挂墙的点（脚底中心，贴着墙面）；null 表示爬到能站住的格。 */
     private Vec3 hang;
@@ -68,9 +70,29 @@ public final class CopperClimb {
         return active() && status == Status.AT_TARGET;
     }
 
-    /** 身体此刻离开地面贴在墙上或底面上（供动作选择）。 */
+    /** 身体此刻离开地面贴在墙上或底面上（供动作选择）；半格高的台阶照走路算。 */
     public boolean clinging(CopperGolem golem) {
-        return active() && !golem.onGround();
+        return active() && !golem.onGround() && !stepping();
+    }
+
+    /** 正在上下的这一段立面不比一步高：它前后都是平地。 */
+    private boolean stepping() {
+        if (cursor + 1 >= path.size() || !vertical(cursor)) {
+            return false;
+        }
+        int first = cursor;
+        while (first > 0 && vertical(first - 1)) {
+            first--;
+        }
+        int last = cursor + 1;
+        while (last + 1 < path.size() && vertical(last)) {
+            last++;
+        }
+        return Math.abs(path.get(last).y - path.get(first).y) <= STEP;
+    }
+
+    private boolean vertical(int from) {
+        return !ClimbSurfaces.near(path.get(from).y, path.get(from + 1).y);
     }
 
     public BlockPos target() {
@@ -306,17 +328,24 @@ public final class CopperClimb {
     }
 
     private void broken(CopperGolem golem) {
-        // 棱上转面的一瞬间可能只有线接触，用轻微膨胀的碰撞箱判断是否还抓得住。
-        var touch = golem.getBoundingBox().inflate(ClimbSurfaces.EPS * 10);
-        boolean holding = golem.level().getBlockCollisions(golem, touch).iterator().hasNext();
-        if (!holding) {
-            path = List.of();
-            search = null;
-            golem.setOnGround(false);
-            status = Status.ROUTE_BROKEN;
+        if (!holding(golem)) {
+            fall(golem);
             return;
         }
         hold(golem, Status.ROUTE_BROKEN);
+    }
+
+    private static boolean holding(CopperGolem golem) {
+        // 棱上转面的一瞬间可能只有线接触，用轻微膨胀的碰撞箱判断是否还抓得住。
+        var touch = golem.getBoundingBox().inflate(ClimbSurfaces.EPS * 10);
+        return golem.level().getBlockCollisions(golem, touch).iterator().hasNext();
+    }
+
+    private void fall(CopperGolem golem) {
+        path = List.of();
+        search = null;
+        golem.setOnGround(false);
+        status = Status.ROUTE_BROKEN;
     }
 
     private Status hold(CopperGolem golem, Status reason) {
@@ -369,6 +398,11 @@ public final class CopperClimb {
         roundTrip = false;
         leg = Leg.DOWN;
         pause = 0;
+        if (!golem.onGround() && !holding(golem)) {
+            // 脚下和手边的方块都没了（整座炉被收走）：没有路可退，照原版落地。
+            fall(golem);
+            return;
+        }
         status = plan(golem);
     }
 

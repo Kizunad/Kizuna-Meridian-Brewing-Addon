@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** 空手点锅体或锅沿认炉；箱子继续用原版交互。 */
+/** 空手点锅体或锅沿认炉，搭的和整座放下的都从这里进；箱子继续用原版交互。 */
 final class BrewingFurnaces {
     private static final List<Mirror> MIRRORS = List.of(Mirror.NONE, Mirror.FRONT_BACK);
     private static final int RECHECK_TICKS = 20;
@@ -78,6 +78,10 @@ final class BrewingFurnaces {
     }
 
     static Inspection inspect(ServerLevel level, BlockPos clicked) {
+        var placed = MedicineFurnaceBlock.at(level, clicked);
+        if (placed.isPresent()) {
+            return inspectPlaced(level, placed.orElseThrow());
+        }
         Block base = FurnaceLayout.base(level.getBlockState(clicked).getBlock());
         Inspection best = null;
         for (Pattern pattern : FurnacePatterns.all(level.getServer())) {
@@ -100,6 +104,16 @@ final class BrewingFurnaces {
             FurnaceRegister.of(level).forget(best.layout().anchor());
         }
         return best;
+    }
+
+    private static Inspection inspectPlaced(ServerLevel level, FurnaceLayout layout) {
+        // 有一截在没加载的区块里时先不认，等加载了再说。
+        Check check = layout.check(level);
+        if (check.status() != Status.FORMED) {
+            return null;
+        }
+        FurnaceRegister.of(level).remember(layout);
+        return new Inspection(layout, check);
     }
 
     private static Inspection find(ServerLevel level, FurnaceLayout orientation,
@@ -128,7 +142,7 @@ final class BrewingFurnaces {
 
     static void recheck(ServerLevel level) {
         FurnaceRegister register = FurnaceRegister.of(level);
-        var patterns = FurnacePatterns.all(level.getServer());
+        var patterns = FurnacePatterns.known(level.getServer());
         for (var site : register.sites()) {
             var current = patterns.stream().filter(pattern -> pattern.id().equals(site.definition())
                     && pattern.version() == site.version() && pattern.tier() == site.tier()).findFirst();

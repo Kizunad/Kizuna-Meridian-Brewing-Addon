@@ -15,6 +15,7 @@ import dev.kizuna.meridian.brewing.server.TimingWindow;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.Test;
 
 /** 丹炉四段工序：投药、文火、武火、封炉温养、开炉；评分多出控元和温养两项。 */
@@ -197,6 +198,6 @@ public final class PillFurnaceTest {
         return new PillRecipe("yangxin", FireKind.SUN_FIRE, stages, List.of(PRIMARY_A, PRIMARY_B), ACCESSORY,
                 new TimingWindow(10, 20), CATALYST, new TimingWindow(35, 45), BrewQiRule.NONE, 0.5,
                 List.of(new PillGrowth(new PillGrowth.Organ("heart", PillGrowth.OrganStat.RECOVERY), 0.02, 0.2)),
-                "meridian:fire", 1, yields);
+                "meridian:fire", 1, yields, Set.of());
     }
 }

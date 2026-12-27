@@ -38,16 +38,48 @@ public class BrewSceneFilesTest {
     @Test
     public void furnaceSetupStepsAreCaptionedInBothLanguages() throws IOException {
         for (int tier = 1; tier <= BrewSceneFiles.TIERS; tier++) {
-            captioned(tier + " 阶药炉", scene(BrewSceneFiles.setup(tier)),
-                    "meridian_brewing:cauldron-v2-lv" + tier + (tier == 3 ? "-auto" : ""));
+            placed(tier + " 阶药炉", scene(BrewSceneFiles.setup(tier)), "medicine_furnace_lv" + tier);
         }
-        captioned("二阶丹炉", scene(BrewSceneFiles.PILL_TIER_TWO), "meridian_brewing:pill-v1-lv2");
+        for (int tier : BrewSceneFiles.PILL_TIERS) {
+            placed(tier + " 阶丹炉", scene(BrewSceneFiles.pillSetup(tier)), "pill_furnace_lv" + tier);
+        }
     }
 
-    /** 一段搭法：每步有说明键、真的在搭方块、两种语言都有字、用的是对应那座炉的结构模板。 */
-    private static void captioned(String name, SceneDocument document, String template) throws IOException {
+    /** 炼法从哪一步放起都得看得见这一阶的炉，每种操作都有自己的一段，长短和游标走得一样快。 */
+    @Test
+    public void everyRecipeStepShowsItsOwnFurnace() throws IOException {
+        List<String> names = scene(BrewSceneFiles.CAULDRON_STEPS).steps().stream()
+                .map(SceneDocument.Step::name).toList();
+        for (int tier = 1; tier <= BrewSceneFiles.TIERS; tier++) {
+            SceneDocument document = scene(BrewSceneFiles.furnaceSteps(tier));
+            String state = "meridian_brewing:medicine_furnace_lv" + tier + "[";
+            assertEquals(tier + " 阶", names, document.steps().stream().map(SceneDocument.Step::name).toList());
+            for (SceneDocument.Step step : document.steps()) {
+                String name = tier + " 阶「" + step.name() + "」";
+                assertEquals(name, BrewScenes.STEP_TICKS, step.ticks());
+                assertTrue(name + "没有炉子", step.actions().stream().anyMatch(action ->
+                        action instanceof SceneDocument.SetBlock set && set.state().startsWith(state)));
+                assertTrue(name + "的汤面要画成圆的", step.actions().stream().allMatch(action ->
+                        !(action instanceof SceneDocument.Liquid soup) || soup.round()));
+            }
+        }
+    }
+
+    /** 一段用法：第一步放下的就是那一阶的炉，字也齐。 */
+    private static void placed(String name, SceneDocument document, String furnace) throws IOException {
+        translated(name, document);
+        assertTrue(name + "的示范里没放下炉子", document.steps().getFirst().actions().stream().anyMatch(action ->
+                action instanceof SceneDocument.SetBlock set
+                        && set.state().startsWith("meridian_brewing:" + furnace + "[")));
+        // 整座炉在示范里只算一格，不另撑开范围，镜头会贴到炉身上。
+        long corners = document.steps().getFirst().actions().stream().filter(action ->
+                action instanceof SceneDocument.SetBlock set && set.state().equals("minecraft:air")).count();
+        assertTrue(name + "的示范没有撑开镜头范围", corners == 2);
+    }
+
+    /** 每步有说明键，标题、说明、标签两种语言都有字。 */
+    private static void translated(String name, SceneDocument document) throws IOException {
         List<String> keys = new ArrayList<>(List.of(document.title()));
-        int built = 0;
         for (SceneDocument.Step step : document.steps()) {
             assertFalse(name + "有一步没有说明键", step.text().isEmpty());
             keys.add(step.text());
@@ -58,12 +90,8 @@ public class BrewSceneFilesTest {
                 if (action instanceof SceneDocument.Highlight mark && !mark.label().isEmpty()) {
                     keys.add(mark.label());
                 }
-                if (action instanceof SceneDocument.Build) {
-                    built++;
-                }
             }
         }
-        assertTrue(name + "一层方块都没搭", built > 0);
         for (String lang : LANGS) {
             JsonObject words = JsonParser.parseString(
                     read("assets/meridian_brewing/lang/" + lang + ".json")).getAsJsonObject();
@@ -71,7 +99,6 @@ public class BrewSceneFilesTest {
                 assertTrue(lang + " 缺 " + key, words.has(key));
             }
         }
-        assertEquals(template, document.structures().getFirst().template());
     }
 
     private static SceneDocument scene(Identifier id) throws IOException {

@@ -59,6 +59,7 @@ record ClimbSurfaces(List<AABB> boxes, List<AABB> hazards) {
 
     static boolean hurts(BlockState state) {
         return state.is(BlockTags.FIRE) || CampfireBlock.isLitCampfire(state) || state.is(Blocks.MAGMA_BLOCK)
+                || state.getBlock() instanceof ClimbHazard hazard && hazard.burns(state)
                 || state.is(Blocks.CACTUS) || state.is(Blocks.SWEET_BERRY_BUSH) || state.is(Blocks.WITHER_ROSE)
                 || state.getFluidState().is(FluidTags.LAVA);
     }
